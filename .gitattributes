@@ -1,0 +1,2 @@
+# Same line endings on every checkout: source guard tests match exact multi-line text.
+* text=auto eol=lf

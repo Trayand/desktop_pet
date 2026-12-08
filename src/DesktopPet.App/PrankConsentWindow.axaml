@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DesktopPet.App.PrankConsentWindow"
+        Title="Desktop Pet"
+        Width="380"
+        SizeToContent="Height"
+        CanResize="False"
+        CanMinimize="False"
+        CanMaximize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="10">
+    <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+    <StackPanel x:Name="Bullets" Spacing="6" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+      <Button x:Name="TurnOnButton" MinWidth="80" />
+      <Button x:Name="NotNowButton" MinWidth="80" IsDefault="True" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

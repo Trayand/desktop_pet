@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Example Pack",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "facesLeft": true,
+  "animations": {
+    "idle": { "file": "idle.png", "fps": 2, "loop": true },
+    "walk": { "file": "walk.png", "fps": 6, "loop": true },
+    "held": { "file": "held.png", "fps": 1, "loop": true },
+    "sleep": { "file": "sleep.png", "fps": 1, "loop": true }
+  }
+}

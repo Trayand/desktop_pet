@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "confirmQuit": true,
+  "firstRunDone": false,
+  "petScale": 100,
+  "activity": "normal",
+  "bubbles": true,
+  "chase": true,
+  "sound": {
+    "enabled": false,
+    "volume": 50
+  },
+  "skin": null,
+  "panicHotkey": "Ctrl\u002BAlt\u002BShift\u002BP",
+  "startWithWindows": false,
+  "pranks": {
+    "icons": false,
+    "cursor": false,
+    "windows": false,
+    "iconsAck": false,
+    "cursorAck": false,
+    "windowsAck": false
+  },
+  "autoUpdate": true,
+  "expressiveAnimations": true
+}

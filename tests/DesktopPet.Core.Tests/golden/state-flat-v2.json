@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "petX": 120,
+  "petY": 340,
+  "hunger": 61.5,
+  "energy": 72.25,
+  "happiness": 83.75,
+  "needsSavedUtc": "2026-12-06T10:00:00.0000000\u002B00:00",
+  "houseX": 1500,
+  "houseY": 1040,
+  "bowlX": 1700,
+  "bowlY": 1040,
+  "bowlHasFood": true,
+  "bowlFoodPlacedUtc": "2026-12-06T09:45:00.0000000\u002B00:00",
+  "skippedUpdateVersion": "1.2.3",
+  "lastNotifiedVersion": "1.2.4"
+}

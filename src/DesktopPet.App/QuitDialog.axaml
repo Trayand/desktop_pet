@@ -1,0 +1,61 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DesktopPet.App.QuitDialog"
+        Title="Desktop Pet"
+        Width="240"
+        SizeToContent="Height"
+        CanResize="False"
+        CanMinimize="False"
+        CanMaximize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        WindowStartupLocation="Manual">
+  <!-- Owner direction 2026-10-30: tiny, funny, cute. A small speech-bubble card with a little tail. -->
+  <Grid>
+    <Grid.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.ThemeDictionaries>
+          <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="BubbleBg" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="BubbleBorder" Color="#D0D0D0" />
+            <SolidColorBrush x:Key="BubbleText" Color="#1A1A1A" />
+            <SolidColorBrush x:Key="BubbleSubText" Color="#5C5C5C" />
+          </ResourceDictionary>
+          <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="BubbleBg" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="BubbleBorder" Color="#4A4A4A" />
+            <SolidColorBrush x:Key="BubbleText" Color="#F5F5F5" />
+            <SolidColorBrush x:Key="BubbleSubText" Color="#B8B8B8" />
+          </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
+      </ResourceDictionary>
+    </Grid.Resources>
+    <Border x:Name="Card" Margin="2,2,2,10" Padding="10" CornerRadius="12" BorderThickness="1"
+            Background="{DynamicResource BubbleBg}" BorderBrush="{DynamicResource BubbleBorder}">
+      <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Image x:Name="Face" Width="32" Height="32" VerticalAlignment="Top" />
+          <StackPanel Spacing="2" Width="150">
+            <TextBlock Text="Leaving already?" FontSize="14" FontWeight="SemiBold"
+                       Foreground="{DynamicResource BubbleText}" />
+            <TextBlock Text="Your cat will nap until you're back." FontSize="12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource BubbleSubText}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+          <Button x:Name="CancelButton" Content="Stay" IsCancel="True" Height="26" MinWidth="64"
+                  Padding="8,0" FontSize="12" VerticalContentAlignment="Center" />
+          <Button x:Name="QuitButton" Content="Bye!" IsDefault="True" Classes="accent" Height="26" MinWidth="64"
+                  Padding="8,0" FontSize="12" FontWeight="SemiBold" VerticalContentAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <!-- bubble tail -->
+    <Border Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="28,0,0,4"
+            RenderTransform="rotate(45deg)" BorderThickness="0,0,1,1"
+            Background="{DynamicResource BubbleBg}" BorderBrush="{DynamicResource BubbleBorder}" />
+  </Grid>
+</Window>

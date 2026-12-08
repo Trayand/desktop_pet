@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DesktopPet.App.FirstRunWindow"
+        Title="Welcome to Desktop Pet"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="True"
+        Topmost="False"
+        WindowStartupLocation="CenterScreen">
+  <StackPanel Margin="20" Spacing="12">
+    <TextBlock x:Name="HeadingText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <StackPanel Spacing="8">
+      <TextBlock x:Name="Bullet1" TextWrapping="Wrap" />
+      <TextBlock x:Name="Bullet2" TextWrapping="Wrap" />
+      <TextBlock x:Name="Bullet3" TextWrapping="Wrap" />
+      <TextBlock x:Name="Bullet4" TextWrapping="Wrap" />
+      <TextBlock x:Name="Bullet5" TextWrapping="Wrap" />
+      <TextBlock x:Name="Bullet6" TextWrapping="Wrap" />
+      <TextBlock x:Name="Bullet7" TextWrapping="Wrap" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="GotItButton" IsDefault="True" Classes="accent" MinWidth="88" TabIndex="0" />
+      <Button x:Name="OpenSettingsButton" MinWidth="88" TabIndex="1" />
+    </StackPanel>
+  </StackPanel>
+</Window>

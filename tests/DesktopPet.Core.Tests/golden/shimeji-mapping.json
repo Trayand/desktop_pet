@@ -1,0 +1,39 @@
+{
+  "targets": [
+    { "target": "idle", "mode": "looks", "loop": true, "sources": [ { "name": "Stand", "approximated": false }, { "name": "Stay", "approximated": false } ] },
+    { "target": "walk", "mode": "first", "loop": true, "sources": [ { "name": "Walk", "approximated": false } ] },
+    { "target": "held", "mode": "first", "loop": true, "sources": [ { "name": "Dragged", "approximated": false }, { "name": "Pinched", "approximated": false } ] },
+    { "target": "fall", "mode": "first", "loop": true, "sources": [ { "name": "Falling", "approximated": false }, { "name": "Fall", "approximated": false } ] },
+    { "target": "thrown", "mode": "first", "loop": true, "sources": [ { "name": "Thrown", "approximated": false } ] },
+    { "target": "sit", "mode": "looks", "loop": true, "sources": [ { "name": "Sit", "approximated": false }, { "name": "SitWhileDanglingLegs", "approximated": true } ] },
+    { "target": "sleep", "mode": "first", "loop": true, "sources": [ { "name": "LieDown", "approximated": false }, { "name": "Sleep", "approximated": false } ] },
+    { "target": "run", "mode": "looks", "loop": true, "sources": [ { "name": "Run", "approximated": false }, { "name": "Dash", "approximated": true } ] },
+    { "target": "jump", "mode": "first", "loop": false, "sources": [ { "name": "Jumping", "approximated": false }, { "name": "Jump", "approximated": false } ] },
+    { "target": "land", "mode": "first", "loop": false, "sources": [ { "name": "Bouncing", "approximated": true } ] },
+    { "target": "struggle", "mode": "first", "loop": true, "sources": [ { "name": "Resisting", "approximated": false } ] },
+    { "target": "grabbed", "mode": "first", "loop": false, "sources": [ { "name": "Pinched", "approximated": false } ] },
+    { "target": "climb", "mode": "first", "loop": true, "sources": [ { "name": "ClimbWall", "approximated": false }, { "name": "HoldOntoWall", "approximated": false } ] },
+    { "target": "fidget_look", "mode": "first", "loop": false, "sources": [ { "name": "SitAndLookUp", "approximated": true } ] },
+    { "target": "fidget_stretch", "mode": "first", "loop": false, "sources": [ { "name": "SitAndSpinHead", "approximated": true } ] }
+  ],
+  "dropped": {
+    "SitAndLookAtMouse": "cursor behaviour is app-owned",
+    "SitAndFaceMouse": "cursor behaviour is app-owned",
+    "ChaseMouse": "cursor chase is app-owned",
+    "ClimbCeiling": "no ceiling in this app",
+    "GrabCeiling": "no ceiling in this app",
+    "JumpFromLeftWall": "wall jump not supported by packs",
+    "JumpFromRightWall": "wall jump not supported by packs",
+    "GrabWall": "wall jump not supported by packs",
+    "ThrowIE": "moving other windows is unsafe",
+    "FallWithIE": "moving other windows is unsafe",
+    "WalkWithIE": "moving other windows is unsafe",
+    "RunWithIE": "moving other windows is unsafe",
+    "SplitIntoTwo": "breeding is not supported",
+    "PullUpShimeji": "breeding is not supported",
+    "Look": "internal helper",
+    "Offset": "internal helper",
+    "Crawl": "no matching action"
+  },
+  "otherNames": "no matching action in Desktop Pet"
+}

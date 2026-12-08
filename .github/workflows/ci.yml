@@ -1,0 +1,53 @@
+# Desktop Pet CI (Phase 8, D-25).
+# AUTHORED BUT NOT RUN. This workflow has never been executed by GitHub.
+# It reads the repository and runs build and tests only. No secrets, no upload, no signing.
+# Third-party actions are pinned to full 40-character commit SHAs; keep the version comment when updating.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+
+      # vpk is a global dotnet tool (the repo has no tool manifest). Pinned to the version in CLAUDE.md.
+      - name: Install vpk (pinned)
+        shell: pwsh
+        run: dotnet tool install --global vpk --version 1.2.161
+
+      - name: Restore
+        shell: pwsh
+        run: dotnet restore DesktopPet.sln
+
+      - name: Build
+        shell: pwsh
+        run: dotnet build DesktopPet.sln -c Release --no-restore
+
+      # One command per test project. Never a solution-level filter: it exits 8 when nothing matches.
+      - name: Test Core
+        shell: pwsh
+        run: dotnet test --project tests/DesktopPet.Core.Tests -c Release --no-build
+
+      - name: Test Platform.Windows
+        shell: pwsh
+        run: dotnet test --project tests/DesktopPet.Platform.Windows.Tests -c Release --no-build
+
+      - name: Check that the intended pack flags exist
+        shell: pwsh
+        run: ./scripts/pack.ps1 -CheckFlagsOnly
+
+      - name: Signature gate self-test
+        shell: pwsh
+        run: ./scripts/verify-signatures.ps1 -SelfTest

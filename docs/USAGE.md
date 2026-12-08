@@ -1,0 +1,266 @@
+# Desktop Pet: How to Use
+
+Desktop Pet puts a small animated cat on your Windows desktop. It wanders, falls, lands on the taskbar, and can be picked up and thrown. It never takes keyboard focus, never appears in the taskbar or Alt-Tab, and clicks on transparent pixels go to whatever is underneath.
+
+> **Status:** early development build (no tagged release yet). Items marked *unverified* are implemented and tested by the automated suite but still waiting for an on-screen check by a person.
+
+## Requirements
+
+- Windows 10 (build 17763) or later, 64-bit.
+- To build from source: the .NET SDK pinned in `global.json` (.NET 10).
+
+## Starting and stopping
+
+**From source**
+
+```
+dotnet build DesktopPet.sln
+src\DesktopPet.App\bin\Debug\net10.0-windows10.0.17763.0\DesktopPet.exe
+```
+
+**Installer:** download `DesktopPet-win-Setup.exe` from the Releases page and run it (SmartScreen may warn: choose More info, then Run anyway). No admin prompt. To build an unsigned one yourself, run `scripts\pack.ps1`, then `artifacts\releases\DesktopPet-win-Setup.exe`. See "Updates and uninstall" below for what uninstall removes.
+
+Only one copy runs at a time. Starting a second copy does nothing.
+
+The app does not start with Windows unless you turn that on (see "Start with Windows" below). Otherwise launch it yourself after each sign-in.
+
+## First run
+
+The first time you start the app, a small welcome window appears about a second and a half after the pet shows up. It has a few tips (click, drag, feed, the tray icon, quitting, the panic hotkey) and two buttons: **Got it** and **Open settings**. It is shown once and never again. These checks are covered by automated tests and a smoke script but have not been seen on screen by the owner.
+
+The welcome window also has a seventh tip: "Sometimes I'll dodge a click for fun. Turn that off in Settings."
+
+## The tray icon
+
+Left-click, right-click or double-click the tray icon (it may be in the overflow flyout) to open the menu. The underlined letter in each item is its keyboard shortcut while the menu is open:
+
+| Item (key) | What it does |
+|------------|--------------|
+| **Pause (P) / Resume (R)** | Freezes the pet in place with zero background wakeups. The tray icon dims while paused. |
+| **Hide pet (H) / Show pet (W)** | Hides the pet, house, bowl and bubbles on all monitors, or brings them back. |
+| **Feed the pet (F)** | Puts food in the bowl. Greyed out while the bowl already has food. |
+| **Settings... (S)** | Opens the settings window. |
+| **Restore my icons (I)** | Puts back any icons the pet moved and reports real counts: "No icon moves to undo.", how many icons were returned, or how many were returned and how many were left alone because you moved them yourself. Because the icon prank is off, you will normally see the "nothing to undo" message. |
+| **Quit (Q)** | Asks for confirmation with a speech bubble from the pet (Bye! / Stay), or the regular dialog (Enter = Quit, Esc = Cancel) if the pet cannot show the bubble. Then saves the pet and your needs and exits. |
+| Debug overlay (D) | Debug builds only. Shows a diagnostics overlay. |
+
+## Settings
+
+Open **Settings...** from the tray menu. Every change applies immediately and is saved; there is no OK button.
+
+| Section | Controls |
+|---------|----------|
+| General | Ask before quitting, Speech bubbles, Chase the cursor (each on or off). |
+| Appearance | Pet size 100%, 150% or 200%; Activity Calm, Normal or Chaotic (how often the pet moves and changes what it does); **Expressive animations** (on by default, applies immediately; turn it off to get the previous behaviour). Expressive visuals (moods, variants, grab, throw and landing poses) only show when a version 2 skin is loaded, such as the candidate pack described below; the shipped built-in pet looks the same with the checkbox on or off. |
+| Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
+| Sound | Play sounds (off by default) and a volume slider. |
+| Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Real switches that exist but stay off and disabled, with the status line "Off: not verified on this PC yet" (and "Not available yet" until verified). See Icon play and desktop pranks. |
+| Skin | The skin picker, Refresh and Open skins folder (see Custom skins). |
+| Panic hotkey | Shows the current combination and a Change button. |
+| Startup | Start with Windows (may be greyed out, see below). |
+| Updates | Check for updates automatically, a status line and Check now. |
+| Logs | Open logs folder. |
+| Pet | A Show pet button that brings the pet back after a panic hide. |
+
+**Reset to defaults** works in two steps: the first click asks, the second click (within a few seconds) resets. If you edit `settings.json` by hand while the app is running, the edit is applied at the next launch, not live.
+
+## Panic hotkey
+
+The default combination is **Ctrl+Alt+Shift+P**. Press it anywhere and the pet, house, bowl and bubbles vanish at once on every monitor. They stay hidden until you choose **Show pet** in the tray menu or press **Show pet** in Settings. A panic hide is not remembered across restarts: starting the app again shows the pet.
+
+To change it, open Settings, press **Change...** and press the new combination (at least two of Ctrl, Alt and Shift; the Windows key is not allowed; Esc cancels). If another program already uses that combination, the app says so and keeps the previous one.
+
+Note for some keyboard layouts: AltGr is treated by Windows as Ctrl+Alt, so a combination using Ctrl+Alt can type a character instead. If that happens, choose another combination. Some games read raw input and may bypass the hotkey; in a fullscreen game the pet is hidden anyway.
+
+## Start with Windows
+
+The Start with Windows switch is off by default. When it is on, a per-user entry starts the installed app (`current\DesktopPet.exe` inside the install folder) after you sign in, and it keeps working after updates. Uninstalling removes the entry, including the Task Manager startup record.
+
+The switch is only available in an installed copy; it stays **disabled** when you run from a build folder or the portable zip. The installed layout was checked with a scratch test, but a real sign-in launch has not been tried yet, so if the app does not start after sign-in, launch it yourself and please report it.
+
+## Updates and uninstall
+
+**Check for updates automatically** (Settings > Updates) is on by default. About two minutes after the pet first appears, and then every few hours, the app looks at the release page on GitHub. A new version is downloaded quietly and installed when you quit the app; it does not restart the app by itself. GitHub sees the requesting IP address and nothing else is sent (see `PRIVACY.md`). Switch the box off and no checks are made.
+
+The line under the switch tells you what happened, for example "You are up to date", "Version 0.2.0 is ready and installs when you quit", "Last check failed (offline)" or "Update failed verification; still on v0.1.0". Failures never open a pop-up. In a copy that was not installed (for example run from source) it says "Updates work in the installed version", and a build with no release page set says "Updates are not configured in this build".
+
+**Check now** runs a check immediately. It is greyed out when automatic updates are off, when updates are not configured, or when a check is already running.
+
+**Open logs folder** opens `%APPDATA%\DesktopPet\logs` in Explorer. Only that folder can be opened from here.
+
+**Uninstall** (Settings > Apps) removes the program, the Start Menu shortcut, `settings.json`, `state.json`, any `.bad` files, the logs, and the start-with-Windows entries. Your own skin packs in `%APPDATA%\DesktopPet\skins` are kept; if that folder is empty it is removed together with the data folder. A clean-machine uninstall has not been verified.
+
+## Interacting with the pet
+
+| You do | The pet |
+|--------|---------|
+| Leave it alone | Walks, runs, idles, sits, sleeps, jumps and climbs screen edges, with varied direction and distance. *Unverified on screen.* |
+| Click it (no movement) | Looks petted: a heart and a happier pet. Click it four times quickly and it gets annoyed, shakes and runs off briefly (this never hurts it). Right and middle buttons do nothing. |
+| Hover the cursor over it | A small heart, at most once every 30 seconds. |
+| Move the cursor around while you work | It looks at the cursor and sometimes chases it for a few seconds (same monitor only). |
+| Stop using the mouse and keyboard for 3 minutes | It naps. When you come back it stretches and shows a "!" (noticed within about 15 seconds, or at once if you click or hover over it). |
+| Press and drag (more than 4 px) | Is picked up, shows the held frame, swings with your cursor and struggles after a few seconds. *Unverified on screen.* |
+| Release slowly | Drops and falls. |
+| Flick and release while moving | Flies with your throw velocity, bounces, then lands. A flick toward a screen edge at mid-height can grab the wall for 1-3 s before falling. *Unverified on screen.* |
+| Drop it off-screen | Glides to the nearest valid spot. |
+
+The pet lands on the taskbar on any edge (including auto-hide) or the bottom of the work area. Screen edges and gaps between monitors act as walls.
+
+### Playful dodge and reactions
+
+These are covered by automated tests only; nothing here has been seen on screen by a person yet.
+
+- **Playful dodge.** Sometimes, when you click the pet, it hops away instead of being petted. It never dodges twice in a row, so the next click always works. There are at most a few dodges per hour, with at least 5 minutes between them. It is off when Activity is set to Calm, it never dodges while you hold or drag it, and never during a full-screen app.
+- **React to time of day.** The pet says "Good morning!" at 06:00 and "It's getting late" at 22:00.
+- **React to battery.** On battery power at 20 percent or below, the pet looks sad and says "Low battery, plug in?" once per discharge. PCs without a battery never trigger it.
+- **React to open windows.** Off by default. When on, the pet looks curious if three or more new windows open within a few seconds. It never shows a bubble for this, and it does not read what the windows are. When it is on, the pet also looks curious if three or more windows close within a few seconds, again with no bubble and no reading of what the windows are. PRIVACY.md (line 32) names only opened windows, so the count of closed windows is not yet covered by the draft privacy wording and awaits the owner sign-off.
+- Reactions stay quiet during full-screen apps and quiet time (also presentations and busy states): the bubble is not shown, though the pet may still make a small gesture.
+- Not in this version: reactions to notifications arriving. Notification reactions were left out because Windows offers no privacy-safe way to see them for an app like this one. The owner has not yet acknowledged this deferral; it does not block anything.
+
+See `PRIVACY.md` for exactly what is read (draft wording, not yet approved).
+
+## Living pet feel
+
+This section describes what the pet does when you leave and come back, when you are idle, and when it reaches your cursor. All of it is covered by automated tests only and is not seen on screen yet. It only runs when **Expressive animations** is on (Settings, Appearance); with it off the pet keeps the plain idle, walk and happy behaviour. The pet uses only the idle time and the cursor position it already reads; neither is stored (not stored, not logged and not sent anywhere).
+
+**Coming back.** The first input after you were away gives a greeting, at most once every 10 minutes, never while the pet is held or hidden by a fullscreen app:
+
+| You were idle for | The pet |
+|-------------------|---------|
+| Under 5 minutes | Nothing. |
+| 5 minutes up to 30 minutes | A small, short happy reaction. |
+| 30 minutes up to 4 hours | Happy and excited for a few seconds, and a "Welcome back" bubble. |
+| More than 4 hours (or the first input after the app started) | The "Welcome back" bubble only, no excited burst. |
+
+The bubble is skipped when **Speech bubbles** is off, and on **Calm** activity only the emotion shows, never the bubble. The greeting only adds a little affection and never raises an alarm. Two honest limits: after a long screen lock or a PC suspend the pet may show a shorter greeting tier than the real absence, because the greeting uses the longest idle time the pet itself observed; and the happy greeting can be outranked by a higher-priority emotion (for example scared or annoyed) and then not show.
+
+**While you are idle.** After about 60 seconds the pet yawns once, after about 2 minutes it looks sleepy and settles in place, and at 3 minutes it naps as before (5 minutes on Calm, where there is also no yawn). Each step plays once per idle stretch. When you move again the nap ends with a stretch. Hungry and other needs reactions outrank this ladder, and it never runs while the pet is held, falling, chasing or hidden. The steps are checked on the pet's existing slow idle check, so the yawn and the sleepy look can be up to about 15 seconds late.
+
+**Looking at the cursor.** When the pet is awake and resting, it turns to face the cursor, with a dead zone of 150 px so it does not flip back and forth, at most one glance per 8 seconds. It is off while napping, sleepy, held, in a fullscreen app and on Calm. It only flips the picture it already has; it needs a skin with a `fidget_look` or `turn` clip and does nothing without one.
+
+**Pounce and invite to play.** When a chase reaches the cursor the pet jumps (or shows the happy pose) and is excited for about 3 seconds, at most once per chase, under the existing Chase the cursor setting and cooldown. If you then keep the cursor still for 20 seconds and have not typed in the last 5 seconds, the pet sits near it looking curious for up to 15 seconds, then gives up and does not try again for 10 minutes. This shows no bubble and never happens with Chase the cursor off or in a fullscreen app. For the pet reaching a cursor that is above it, see Chase climbing below.
+
+A skin that lacks `fidget_yawn`, `fidget_look`, `fidget_stretch`, `turn` or `jump` falls back silently to a simpler clip (see [SKIN-PACKS.md](SKIN-PACKS.md)). None of this has been seen on screen: it is not seen on screen and rests on automated tests only.
+
+## Chase climbing
+
+When **Chase the cursor** is on, activity is not **Calm** and the cursor is above the pet (well above its head, on the same monitor), the pet may climb toward it instead of only walking along the floor. It either hops onto a low window top or walks to the nearest screen edge and climbs it up to the cursor's height, then lets go and drops. Honest limits:
+
+- It is one of the pet's random choices, so it does not happen every time the cursor is above it. The chase repeats at most once per 60 seconds.
+- Hops reach only low window tops (about 69 art px of rise), so most climbing happens on screen edges.
+- The pet ends beside the edge at the cursor's height, not at the cursor itself.
+- It only climbs an edge while no window covers that edge. If a window covers the edge, the pet drops to the floor, the taskbar top or the nearest window top and the chase ends.
+- Approaching takes up to 8 seconds and the climb up to 6 seconds, so a chase lasts at most 14 seconds. A normal chase along the floor now also runs for up to 8 seconds; before, it could be cut short by its own cooldown.
+- Desktop icons are not climbed to. Free wall-crawling is not built.
+- It never happens with Chase the cursor off or Calm activity, while the pet is held or dragged, or while a fullscreen app hides the pet.
+- A skin without a `climb` clip shows its idle picture while climbing and falls back silently (see [SKIN-PACKS.md](SKIN-PACKS.md)).
+
+The pet uses only the window positions and the cursor position it already reads. Nothing is stored or logged (not stored, not sent anywhere) and there are no screenshots. This is covered by automated tests only and is not seen on screen yet.
+
+## Windows, fullscreen apps and virtual desktops
+
+- The pet stands on the tops of visible windows (not maximized, minimized, hidden or other-desktop windows), hops onto low window tops on its own, and rides a window if you drag it. When that window closes, minimizes or gets covered it falls (a Win+D burst holds it up for up to 2 seconds first).
+- When a fullscreen app (video, game, slideshow) is in front on a monitor, the pet, house and bowl on that monitor hide and come back when the app exits. Other monitors are unaffected.
+- The pet follows you to the active virtual desktop.
+
+## Icon play and desktop pranks
+
+**Icon play (read-only).** Every so often (at most about once in 10 minutes at the Normal activity level) the pet walks to one of your desktop icons, hops on, sits for 5 to 8 seconds and pretends to push it. It only looks at where icons are. It never moves, selects, opens or changes an icon. If the desktop is hidden, an icon is covered by a window, or Explorer restarts, the pet quietly skips icon play. Icon play depends on Windows shell interfaces whose layout was taken from the official Windows metadata and has not been confirmed on this PC while running; if they cannot be used the pet simply does not do icon play.
+
+**Pranks are built but off.** Three opt-in pranks exist: moving up to two icons (with a saved undo file and an automatic return after 2 minutes), grabbing the cursor for at most 2 seconds, and nudging another window by 4 pixels. They were tested only with fakes and have not been verified on this PC, so the switches in Settings are disabled and show **Off: not verified on this PC yet** (and **Not available yet**). Nothing in the app can turn them on until a human verifies them (see `docs/ICON-SPIKE.md`).
+
+**Consent window.** When a prank can be enabled, turning it on first opens a confirmation window that describes exactly what it does. It is shown once per prank; Reset to defaults clears the confirmation.
+
+**Restore my icons.** The tray item replays the saved undo file and reports real counts (none, all returned, or some returned and some left alone). It works even when the prank switches are off.
+
+**Panic restores everything.** The panic hotkey, Pause, a fullscreen app on any monitor, locking the PC and a Remote Desktop disconnect all stop any running prank and undo it (icons back, cursor released, window back). Pranks are refused in a remote session.
+
+**Known limits.** Nothing about icon play or the pranks has been seen on screen by the owner. The coordinate origin, grid and auto-arrange detection, cursor handling, remote-session detection, the hidden-icons setting and the window snapping check are assumptions that the spike would check. Restoring after a crash trusts the undo file, which a program running as the same user could edit.
+
+## House, bowl and needs
+
+- A house and a food bowl appear next to the pet the first time you run it. Drag them anywhere on a floor or a window top.
+- Click the bowl to put food out; the pet walks over and eats. When it is tired it goes into the house and sleeps (click the house to wake it).
+- Hunger, energy and happiness slowly change what the pet chooses to do. They carry over when you quit; while the app is closed they change only a little (capped at 8 hours at half speed), and the pet never gets punished or dies.
+- Quitting from the tray menu makes the pet ask with a small speech bubble: click **Bye!** to quit or **Stay** to keep it (it also stays if you ignore it for 8 seconds). If the pet cannot show the bubble, the regular quit dialog appears instead.
+
+## Multiple pets
+
+By default you have one pet, exactly as before. Nothing adds a second pet for you, and an existing install keeps one pet (the file `pets.json` is not created until you add a pet). Extra pets are opt-in.
+
+- **Add pet.** Open Settings and expand **Pets**. You can have up to 3 pets. The section is hidden if the limit is 1. Each added pet has its own name, its own skin, its own hunger, energy and happiness and its own position. **The first pet stays** the original one: it cannot be removed. Its name can be changed only while other pets exist, and it is saved only while they exist (with one pet its name cannot be changed).
+- **Remove.** Removing an added pet asks for confirmation and takes only that pet away.
+- **Chase is the only pet-to-pet interaction.** When you have been idle for a few seconds one pet may chase another pet and then rest. Pets do not play together in any other way.
+- **One shared bowl and one house.** All pets share the single food bowl (one portion, so only one pet eats it) and the single house (one sleeper at a time). A tired pet that cannot get into the house naps where it is.
+- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick any skin pack but cannot switch back to the built-in pet.
+- **Per pet, with some sharing.** The pet feel of [Living pet feel](#living-pet-feel) (return greeting, idle ladder, looking at the cursor, pounce) and the chase climbing run for each pet separately, and only one pet speaks the welcome-back bubble. Each pet reads the idle and cursor state on the same shared check cadence, so extra pets add no extra wake-ups of their own.
+- **Safety gates apply to every pet.** A fullscreen app on one monitor hides only the pets on that monitor, and the panic hotkey and the tray hide switch hide all pets at once. Opt-in pranks stay off.
+- **Where it is stored.** `pets.json` in your data folder holds the added pets' names, skins, positions and needs. It stays on your PC and is never sent anywhere. It is not created while you have one pet.
+- **Idle CPU.** The goal is at most 0.5 percent of total machine CPU with the maximum number of pets. The limit of 3 is the provisional value: the multi-pet measurement was not run (the PC was not in a state that accepts it), so the maximum was not measured in the real app and that goal is not yet shown.
+
+This feature is verified by automated tests only (unit tests and source-scan guards). It was not seen on screen: the manual checks for it were skipped. Nothing about it is released yet.
+
+## Multiple monitors and DPI
+
+The pet is sized for the monitor it is on, and moves between monitors with different scaling. Two-monitor behavior is implemented but not yet checked on real hardware.
+
+## Sleep, lock, display changes and Explorer restarts
+
+The pet pauses itself while the PC is suspended, locked or the display is off, and re-checks its position afterwards. It does the same after resolution or DPI changes and after Explorer restarts. This is covered by an automated smoke test (`scripts\ovl06-smoke.ps1`) but real-world checks (Win+L, sleep, Explorer restart) are *unverified*.
+
+## Where your data lives
+
+Everything is under `%APPDATA%\DesktopPet`:
+
+| File / folder | Purpose |
+|---------------|---------|
+| `state.json` | Last pet position. Deleting it puts the pet back at the bottom right of the primary monitor. |
+| `settings.json` | Settings (written by the settings window). |
+| `pets.json` | Only when you add pets: the added pets' names, skins, positions and needs. Local only, never sent anywhere. Not created while you have one pet. |
+| `skins\` | Your custom skin packs, one folder each. |
+| `logs\` | Log file. Check here if something is rejected or misbehaves. |
+
+A corrupt or too-new file is renamed to `.bad` and defaults are used; nothing is overwritten.
+
+## Custom skins
+
+A skin is a folder with a `pack.json` and PNG sprite strips. See [SKIN-PACKS.md](SKIN-PACKS.md) for the full author guide and `examples\example-pack` for a working pack.
+
+**Candidate expressive pack.** The repository also holds `assets/builtin-pack-v2`, a version 2 skin with moods and extra poses. It is a candidate, not the default: art provenance/licence OO-1 and swap OO-2 still pending, and it has not been checked on screen by the owner. To try it, copy its contents into a new folder inside the skins folder (below), press **Refresh** and pick it; remove the folder to go back.
+
+To use a pack: put its folder inside `%APPDATA%\DesktopPet\skins` (the folder name is 1 to 32 characters: lowercase letters, digits, underscore or hyphen), open Settings, press **Refresh** (or **Open skins folder** to get there), and pick the skin. A pack that fails validation is refused with the first reason shown and your previous skin stays. If a saved skin later becomes invalid, the built-in cat is used for that session and your choice is kept, so fixing the pack restores it.
+
+Developers can still set an environment variable and restart; it overrides the picker and locks it:
+
+```
+set DESKTOPPET_PACK_DIR=C:\path\to\my-pack
+```
+
+Unsafe or malformed packs are rejected and the built-in cat is used instead. The built-in pack has only idle, walk and held animations, so sit, sleep, jump and climb reuse idle frames.
+
+## Troubleshooting
+
+**The pet disappeared.**
+1. Check Task Manager for `DesktopPet.exe`. If it is not running, start it again (it does not autostart).
+2. If it is running, it may be hidden because a fullscreen app is in front on its monitor (it comes back when the app exits), or asleep inside its house (click the house to wake it).
+3. Look at the newest file in `%APPDATA%\DesktopPet\logs`. Crashes and unexpected failures are now logged there (no window titles or input are ever logged). Report what you find.
+
+**The pet is frozen.** Open the tray menu; if it says *Resume*, click it. Also click the pet once, which clears a stuck system-pause.
+
+**A skin did not load.** Read the log in `%APPDATA%\DesktopPet\logs`; every rejection reason is written there.
+
+## Developer switches (environment variables)
+
+| Variable | Effect |
+|----------|--------|
+| `DESKTOPPET_PACK_DIR` | Load a custom skin pack from this folder. |
+| `DESKTOPPET_DATA_DIR` | Use this folder instead of `%APPDATA%\DesktopPet`. Use it for tests so your real data is untouched. |
+| `DESKTOPPET_PROBE=1` | Log taskbar/work-area diagnostics (`PROBE` lines) for auto-hide checks. |
+| `DESKTOPPET_SHELL=none` | Use a null desktop shell: the app never reads or writes the real desktop icons. Used by every smoke script and the idle-CPU run. |
+| `DESKTOPPET_REST_ONLY=1` | Pet only idles, sits and sleeps. Used only by the idle-CPU measurement; do not set it normally. |
+
+Handy scripts in `scripts\`: `measure-idle-cpu.ps1 -RestOnly` (idle CPU gate, limit 0.5%), `ovl06-smoke.ps1` (survival smoke test), `check-single-instance.ps1`, `pack.ps1`.
+
+## Not available yet
+
+Desktop icon play is live and read-only (see Icon play and desktop pranks). The opt-in pranks are built and tested with fakes but wait for verification on a real PC: their toggles are off and disabled ("Off: not verified on this PC yet"). Start with Windows stays disabled until it is verified on an installed copy, and a clean-machine install and uninstall has not been verified.

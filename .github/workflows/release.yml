@@ -1,0 +1,194 @@
+# Desktop Pet release pipeline (Phase 8, D-16, D-25, D-26).
+#
+# AUTHORED BUT NOT RUN. This workflow has never been executed by GitHub, SignPath or Velopack.
+# Pushing a tag like v0.1.0 builds, signs, packs, verifies and uploads a DRAFT release. It never publishes.
+#
+# Signing order (from 08-SIGN-SPIKE.md, SIGNING_ORDER: two-stage): sign our binaries, pack unsigned with Velopack,
+# then sign Setup.exe and the Portable zip contents, then gate on scripts/verify-signatures.ps1 -RequireTimestamp.
+# Static check only: whether the signed Setup.exe still finds its bundle at run time is unproven, so the owner
+# installs the signed Setup.exe once on a machine of their choice before publishing the draft.
+#
+# Owner steps before the first tag (details in docs/RELEASE-CHECKLIST.md):
+#   1. Add the MIT LICENSE file and publish the repository.
+#   2. Apply to SignPath Foundation, publish the code signing policy, create the project and policies.
+#   3. Create the GitHub Environment named release-signing with required reviewers and the secret SIGNPATH_API_TOKEN;
+#      set repository variable SIGNPATH_ORG_ID.
+#   4. Actions are pinned to commit SHAs; re-check them when bumping a version.
+#   5. The update feed URL is set in src/DesktopPet.App/VelopackUpdateSource.cs.
+#   6. Push the tag, approve the two SignPath requests, review the draft, then publish it yourself.
+#
+# SignPath action inputs below are ASSUMED from documentation searches. Check the action's own action.yml before use.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # The tag text reaches the shell only through env, and is checked against a SemVer pattern before use.
+      - name: Validate tag and derive version
+        id: ver
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if ($env:TAG_NAME -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$') {
+            Write-Error 'Tag is not a SemVer tag like v0.1.0'
+            exit 1
+          }
+          $v = $Matches[1]
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+
+      - name: Install vpk (pinned)
+        shell: pwsh
+        run: dotnet tool install --global vpk --version 1.2.161
+
+      - name: Restore
+        shell: pwsh
+        run: dotnet restore DesktopPet.sln
+
+      - name: Build
+        shell: pwsh
+        run: dotnet build DesktopPet.sln -c Release --no-restore
+
+      - name: Test Core
+        shell: pwsh
+        run: dotnet test --project tests/DesktopPet.Core.Tests -c Release --no-build
+
+      - name: Test Platform.Windows
+        shell: pwsh
+        run: dotnet test --project tests/DesktopPet.Platform.Windows.Tests -c Release --no-build
+
+      - name: Check that the intended pack flags exist
+        shell: pwsh
+        run: ./scripts/pack.ps1 -CheckFlagsOnly
+
+      - name: Signature gate self-test
+        shell: pwsh
+        run: ./scripts/verify-signatures.ps1 -SelfTest
+
+  sign-pack-draft:
+    needs: build-test
+    runs-on: windows-latest
+    # GitHub Environment holding the SignPath token, with required reviewers.
+    environment: release-signing
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build-test.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+
+      - name: Install vpk (pinned)
+        shell: pwsh
+        run: dotnet tool install --global vpk --version 1.2.161
+
+      - name: Publish with the tag version
+        shell: pwsh
+        run: |
+          dotnet publish src/DesktopPet.App -c Release -r win-x64 --self-contained true "-p:Version=$env:VERSION" -o artifacts/publish
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Check the published version equals the tag
+        shell: pwsh
+        run: |
+          $pv = [System.Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path 'artifacts/publish/DesktopPet.exe').Path).ProductVersion
+          $core = ($pv -split '\+')[0]
+          if ($core -cne $env:VERSION) { Write-Error ('ProductVersion {0} does not equal {1}' -f $pv, $env:VERSION); exit 1 }
+
+      - name: Upload publish folder for signing
+        id: upload-publish
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: publish-unsigned
+          path: artifacts/publish
+
+      # ASSUMED inputs (SignPath GitHub action). Owner approves this request in SignPath.
+      - name: Sign own binaries (SignPath, stage 1)
+        uses: signpath/github-action-submit-signing-request@ced31329c0317e779dad2eec2a7c3bb46ea1343e # v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: desktop-pet
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: publish
+          github-artifact-id: ${{ steps.upload-publish.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: artifacts/publish-signed
+
+      # Same arguments as scripts/pack.ps1, but over the signed publish folder (pack.ps1 would publish again).
+      - name: Pack with Velopack (unsigned installer)
+        shell: pwsh
+        run: |
+          vpk pack -u DesktopPet -v $env:VERSION -p artifacts/publish-signed -e DesktopPet.exe -o artifacts/releases --icon assets/placeholder/app.ico --shortcuts StartMenuRoot --packTitle 'Desktop Pet' --packAuthors 'Desktop Pet contributors'
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Upload installer files for signing
+        id: upload-installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: installer-unsigned
+          path: |
+            artifacts/releases/*Setup.exe
+            artifacts/releases/*Portable.zip
+
+      # ASSUMED inputs. Second owner approval: Setup.exe, and in the Portable zip the root stub (named "Desktop Pet.exe" because of --packTitle; verified locally by verify-portable-layout.ps1) and Update.exe. Owner: use that exact name in the SignPath artifact configuration.
+      - name: Sign installer and stub (SignPath, stage 2)
+        uses: signpath/github-action-submit-signing-request@ced31329c0317e779dad2eec2a7c3bb46ea1343e # v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: desktop-pet
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: artifacts/installer-signed
+
+      - name: Replace unsigned installer files with the signed ones
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts/installer-signed -File | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path 'artifacts/releases' $_.Name) -Force }
+
+      - name: Check portable layout
+        shell: pwsh
+        run: ./scripts/verify-portable-layout.ps1 -Zip 'artifacts/releases/*-Portable.zip'
+
+      - name: Verify every executable is signed and timestamped
+        shell: pwsh
+        run: ./scripts/verify-signatures.ps1 -Root artifacts/releases -RequireTimestamp -IncludeZips
+
+      - name: Generate third-party notices for review
+        shell: pwsh
+        run: |
+          dotnet restore src/DesktopPet.App
+          ./scripts/generate-third-party-notices.ps1
+
+      # Draft only. The owner reviews, runs VirusTotal and publishes by hand. The token comes from env and is never printed.
+      - name: Upload DRAFT release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          vpk upload github -o artifacts/releases --repoUrl $env:REPO_URL --token $env:GITHUB_TOKEN --tag "v$env:VERSION" --releaseName "Desktop Pet $env:VERSION"
+          if ($LASTEXITCODE -ne 0) { exit 1 }

@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DesktopPet.App.SettingsWindow"
+        Title="Desktop Pet Settings"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="True"
+        WindowStartupLocation="CenterScreen">
+  <ScrollViewer MaxHeight="640" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16" Spacing="8">
+      <TextBlock Text="General" FontWeight="SemiBold" />
+      <ToggleSwitch x:Name="ConfirmQuitSwitch" Content="Ask before quitting" AutomationProperties.Name="Ask before quitting" />
+      <ToggleSwitch x:Name="BubblesSwitch" Content="Speech bubbles" AutomationProperties.Name="Speech bubbles" />
+      <ToggleSwitch x:Name="ChaseSwitch" Content="Chase the cursor" AutomationProperties.Name="Chase the cursor" />
+
+      <TextBlock Text="Appearance" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <TextBlock Text="Pet size" />
+      <ComboBox x:Name="ScaleBox" AutomationProperties.Name="Pet size">
+        <ComboBoxItem Content="100%" />
+        <ComboBoxItem Content="150%" />
+        <ComboBoxItem Content="200%" />
+      </ComboBox>
+      <TextBlock Text="Activity" />
+      <ComboBox x:Name="ActivityBox" AutomationProperties.Name="Activity">
+        <ComboBoxItem Content="Calm" />
+        <ComboBoxItem Content="Normal" />
+        <ComboBoxItem Content="Chaotic" />
+      </ComboBox>
+      <CheckBox x:Name="ExpressiveCheck" Content="Expressive animations" AutomationProperties.Name="Expressive animations" />
+
+      <TextBlock Text="Playful" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <TextBlock Text="I stay quiet during full-screen apps and quiet time." TextWrapping="Wrap" />
+      <ToggleSwitch x:Name="PlayfulDodgeSwitch" Content="Playful dodge" AutomationProperties.Name="Playful dodge" />
+      <TextBlock Text="Now and then I dash off when you click. The next click always works." TextWrapping="Wrap" Opacity="0.7" />
+      <ToggleSwitch x:Name="ReactTimeOfDaySwitch" Content="React to time of day" AutomationProperties.Name="React to time of day" />
+      <TextBlock Text="I say good morning at 6:00 and get sleepy at 22:00." TextWrapping="Wrap" Opacity="0.7" />
+      <ToggleSwitch x:Name="ReactBatterySwitch" Content="React to battery" AutomationProperties.Name="React to battery" />
+      <TextBlock Text="I mention it once when your battery drops to 20% or less." TextWrapping="Wrap" Opacity="0.7" />
+      <ToggleSwitch x:Name="ReactWindowsSwitch" Content="React to open windows" AutomationProperties.Name="React to open windows" />
+      <TextBlock Text="I perk up when several windows open at once. I never read their names." TextWrapping="Wrap" Opacity="0.7" />
+
+      <TextBlock Text="Sound" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <ToggleSwitch x:Name="SoundSwitch" Content="Play sounds" AutomationProperties.Name="Play sounds" />
+      <TextBlock Text="Volume" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="300" AutomationProperties.Name="Volume" />
+        <TextBlock x:Name="VolumeText" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <TextBlock Text="Desktop pranks" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <TextBlock Text="Pranks are opt-in and off by default." TextWrapping="Wrap" />
+      <ToggleSwitch x:Name="IconPranks" IsEnabled="False" IsChecked="False" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock x:Name="IconPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="IconPrankNote" Text="Not available yet" Opacity="0.7" />
+      </StackPanel>
+      <ToggleSwitch x:Name="CursorPranks" IsEnabled="False" IsChecked="False" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock x:Name="CursorPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="CursorPrankNote" Text="Not available yet" Opacity="0.7" />
+      </StackPanel>
+      <ToggleSwitch x:Name="WindowPranks" IsEnabled="False" IsChecked="False" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock x:Name="WindowPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="WindowPrankNote" Text="Not available yet" Opacity="0.7" />
+      </StackPanel>
+
+      <TextBlock Text="Skin" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <ComboBox x:Name="SkinBox" AutomationProperties.Name="Pet skin" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="RefreshSkinsButton" Content="Refresh" />
+        <Button x:Name="OpenSkinsButton" Content="Open skins folder" />
+        <Button x:Name="OpenLogsButton" Content="Open logs folder" AutomationProperties.Name="Open logs folder" />
+      </StackPanel>
+      <TextBlock x:Name="SkinStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+
+      <Expander x:Name="PetsSection" Header="Pets" IsExpanded="False" Margin="0,8,0,0" AutomationProperties.Name="Pets">
+        <StackPanel Spacing="8">
+          <StackPanel x:Name="PetsList" Spacing="8" />
+          <Button x:Name="AddPetButton" Content="Add pet" AutomationProperties.Name="Add pet" />
+          <TextBlock x:Name="AddPetHint" TextWrapping="Wrap" Opacity="0.7" />
+          <TextBlock x:Name="PetsStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </Expander>
+
+      <TextBlock Text="Panic hotkey" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <TextBlock x:Name="PanicStatus" TextWrapping="Wrap" />
+      <TextBlock x:Name="ComboText" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="ChangeHotkeyButton" Content="Change..." />
+        <Button x:Name="SetHotkeyButton" Content="Set" IsEnabled="False" />
+      </StackPanel>
+      <TextBlock x:Name="CaptureText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Text="Some keyboard layouts use Ctrl+Alt to type characters. If that happens, choose another combination." TextWrapping="Wrap" Opacity="0.7" />
+
+      <TextBlock Text="Startup" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <ToggleSwitch x:Name="AutostartSwitch" Content="Start with Windows" AutomationProperties.Name="Start with Windows" />
+      <TextBlock x:Name="AutostartNote" TextWrapping="Wrap" Opacity="0.7" />
+
+      <TextBlock Text="Updates" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <CheckBox x:Name="AutoUpdateCheck" Content="Check for updates automatically" AutomationProperties.Name="Check for updates automatically" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="CheckNowButton" Content="Check now" AutomationProperties.Name="Check now" />
+        <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" VerticalAlignment="Center"
+                   AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Update status" />
+      </StackPanel>
+
+      <TextBlock Text="Pet" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <Button x:Name="ShowPetButton" Content="Show pet" />
+      <Button x:Name="ResetButton" Content="Reset to defaults" />
+
+      <TextBlock Text="Changes apply immediately. Edits made to settings.json while Desktop Pet is running apply at the next launch."
+                 TextWrapping="Wrap" Opacity="0.7" Margin="0,8,0,0" />
+      <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Settings status" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>
