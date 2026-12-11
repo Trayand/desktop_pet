@@ -30,6 +30,13 @@ public sealed class AnimationFallbackTests
     }
 
     [Fact]
+    public void Cling_holds_the_first_climb_frame_or_idle_frame_zero()
+    {
+        AnimationChains.For(Pack("idle", "climb"), "cling").ShouldBe(new AnimationChoice("climb", 1.0, HoldKind.FirstFrame));
+        AnimationChains.For(Pack("idle", "walk", "held"), "cling").ShouldBe(new AnimationChoice("idle", 1.0, HoldKind.FirstFrame));
+    }
+
+    [Fact]
     public void Declared_animations_win()
     {
         var p = Pack(All);

@@ -15,7 +15,7 @@ public readonly record struct CursorTarget(double X, bool ChaseAllowed, double? 
 
 public enum AgentPhase { Falling, Resting, Walking, Running, Jumping, ClimbApproach, Clinging, Stunned, Held, Frozen, Crouching }
 
-/// <summary>Anim is a logical name for AnimationChains.For: idle walk run sit sleep jump climb fall held.</summary>
+/// <summary>Anim is a logical name for AnimationChains.For: idle walk run sit sleep jump climb cling fall held.</summary>
 public readonly record struct AgentView(string Anim, bool FacingLeft, TimeSpan AnimStart, bool Moving);
 
 /// <summary>
@@ -1066,6 +1066,7 @@ public sealed class PetAgent
         if (_route == RouteKind.Wall)
         {
             TickRouteClimb(r);
+            SyncClingPose();
             return;
         }
         if (_now >= _clingEnd)
@@ -1086,6 +1087,17 @@ public sealed class PetAgent
             _sim.SetClimbVelocity(_climbDir * ClimbSpeedArt);
             ResampleFlip();
         }
+        SyncClingPose();
+    }
+
+    /// <summary>
+    /// A pet clinging to a wall without moving shows the still "cling" pose (the climb strip held on one frame), so the paws
+    /// do not keep stepping while the body stays put; it steps again ("climb") as soon as it moves up or down.
+    /// </summary>
+    private void SyncClingPose()
+    {
+        if (Phase != AgentPhase.Clinging || _sim.State != MotionState.Climbing) return;
+        SetAnim(_sim.ClimbVelocityArt == 0 ? "cling" : "climb");
     }
 
     // ----- transitions -----

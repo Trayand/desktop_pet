@@ -204,6 +204,9 @@ public sealed class PetSimulation
 
     public void SetClimbVelocity(double vyArt) => _climbVArt = double.IsFinite(vyArt) ? vyArt : 0;
 
+    /// <summary>Vertical climb speed in art px/s (negative is up); 0 while clinging still or when not climbing.</summary>
+    public double ClimbVelocityArt => _climbVArt;
+
     public void EndClimb(double outwardPushArt)
     {
         if (!double.IsFinite(outwardPushArt)) outwardPushArt = 0;

@@ -26,7 +26,7 @@ public class DodgeSimulationTests
     {
         public List<Release> Releases = new();
         public int PressCount;
-        public int DecideCallsOnPress; // G-A: stays 0, the harness has no code path that decides on a press
+        public int DecideCallsOnPress = 0; // G-A: stays 0, the harness has no code path that decides on a press
         public int DecideCalls;
     }
 

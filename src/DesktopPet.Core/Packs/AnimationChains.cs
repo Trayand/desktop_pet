@@ -104,6 +104,9 @@ public static class AnimationChains
             case "climb":
                 // Frame 0 of idle is eyes-open; the last idle frame is the blink, so never LastFrame here (PR-24).
                 return Has(logical) ? new(logical, 1.0, HoldKind.None) : new("idle", 1.0, HoldKind.FirstFrame);
+            case "cling":
+                // A still hold on the wall: the climb strip frozen on its first frame (idle frame 0 without climb art).
+                return Has("climb") ? new("climb", 1.0, HoldKind.FirstFrame) : new("idle", 1.0, HoldKind.FirstFrame);
             case "fall":
             case "struggle":
                 if (Has(logical)) return new(logical, 1.0, HoldKind.None);

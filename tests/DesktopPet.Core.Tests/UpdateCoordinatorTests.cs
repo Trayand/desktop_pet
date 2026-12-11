@@ -62,7 +62,7 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig();
         r.Source.Configured = false;
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(UpdateCadence.Interval);
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(UpdateCadence.Interval);
         r.C.Status.ShouldBe(UpdateStatus.NotConfigured);
         r.Source.Checks.ShouldBe(0);
         r.C.StatusText.ShouldBe("Updates are not configured in this build");
@@ -72,7 +72,7 @@ public sealed class UpdateCoordinatorTests
     public async Task Auto_update_off_makes_no_source_call_even_when_manual()
     {
         var r = new Rig { Auto = false };
-        await r.C.RunCheckAsync(true, default);
+        await r.C.RunCheckAsync(true, TestContext.Current.CancellationToken);
         r.C.Status.ShouldBe(UpdateStatus.Off);
         r.Source.Checks.ShouldBe(0);
     }
@@ -82,12 +82,12 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig();
         r.Source.CheckThrows = new HttpRequestException();
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromMinutes(15));
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromMinutes(15));
         r.Source.CheckThrows = null;
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(UpdateCadence.Interval);
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(UpdateCadence.Interval);
         r.C.Status.ShouldBe(UpdateStatus.UpToDate);
         r.Source.CheckThrows = new HttpRequestException();
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromMinutes(15));
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromMinutes(15));
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig { Skipped = "0.2.0" };
         r.Source.Offer = Offer("0.2.0");
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.Source.Downloads.ShouldBe(0);
         r.C.Status.ShouldBe(UpdateStatus.UpToDate);
     }
@@ -105,7 +105,7 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig();
         r.Source.Offer = Offer("0.2.0");
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(UpdateCadence.Interval);
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(UpdateCadence.Interval);
         r.C.Status.ShouldBe(UpdateStatus.Staged);
         r.C.StagedVersion.ShouldBe("0.2.0");
         r.C.LastCheckUtc.ShouldNotBeNull();
@@ -119,7 +119,7 @@ public sealed class UpdateCoordinatorTests
         var r = new Rig();
         r.Source.Offer = Offer("0.2.0");
         r.Source.DownloadThrows = new ChecksumFailedException();
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(UpdateCadence.Interval);
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(UpdateCadence.Interval);
         r.C.Status.ShouldBe(UpdateStatus.VerificationFailed);
         r.C.StagedVersion.ShouldBeNull();
         r.Skipped.ShouldBe("0.2.0");
@@ -128,7 +128,7 @@ public sealed class UpdateCoordinatorTests
 
         // and the skipped version is never downloaded again
         r.Source.DownloadThrows = null;
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.Source.Downloads.ShouldBe(1);
     }
 
@@ -137,16 +137,16 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig();
         r.Source.CheckThrows = new HttpRequestException();
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromMinutes(15));
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromMinutes(15));
         r.C.Status.ShouldBe(UpdateStatus.CheckFailedOffline);
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromHours(1));
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromHours(6));
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromHours(6));
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromHours(1));
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromHours(6));
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromHours(6));
         r.Logs.ShouldAllBe(l => l.Level == "WARN");
         r.Source.CheckThrows = null;
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.Source.CheckThrows = new HttpRequestException();
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromMinutes(15));
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromMinutes(15));
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public sealed class UpdateCoordinatorTests
         var r = new Rig();
         r.Source.Offer = Offer("0.2.0");
         r.Source.DownloadThrows = new HttpRequestException();
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromMinutes(15));
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromMinutes(15));
         r.C.Status.ShouldBe(UpdateStatus.CheckFailedOffline);
         r.C.StagedVersion.ShouldBeNull();
     }
@@ -165,10 +165,10 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig();
         r.Source.CheckThrows = new NotInstalledException();
-        (await r.C.RunCheckAsync(false, default)).ShouldBeNull();
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBeNull();
         r.C.Status.ShouldBe(UpdateStatus.Disabled);
         r.Source.CheckThrows = null;
-        (await r.C.RunCheckAsync(true, default)).ShouldBeNull();
+        (await r.C.RunCheckAsync(true, TestContext.Current.CancellationToken)).ShouldBeNull();
         r.Source.Checks.ShouldBe(1);
         r.C.StatusText.ShouldBe("Updates work in the installed version");
     }
@@ -179,7 +179,7 @@ public sealed class UpdateCoordinatorTests
         var r = new Rig();
         r.C.TakeNotification(false).ShouldBeNull();
         r.Source.Offer = Offer("0.2.0");
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.C.TakeNotification(true).ShouldBeNull();
         r.Notified.ShouldBeNull();
         r.C.TakeNotification(false).ShouldBe("0.2.0");
@@ -192,7 +192,7 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig { Notified = "0.2.0" };
         r.Source.Offer = Offer("0.2.0");
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.C.Status.ShouldBe(UpdateStatus.Staged);
         r.C.TakeNotification(false).ShouldBeNull();
     }
@@ -204,7 +204,7 @@ public sealed class UpdateCoordinatorTests
         r.C.ApplyOnQuit();
         r.Source.Applies.ShouldBe(0);
         r.Source.Offer = Offer("0.2.0");
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.C.ApplyOnQuit();
         r.C.ApplyOnQuit();
         r.Source.Applies.ShouldBe(1);
@@ -216,7 +216,7 @@ public sealed class UpdateCoordinatorTests
         var r = new Rig();
         r.Source.Offer = Offer("0.2.0");
         r.Source.ApplyThrows = new InvalidOperationException("boom");
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         Should.NotThrow(() => r.C.ApplyOnQuit());
         r.Logs.ShouldContain(l => l.Level == "ERROR");
     }
@@ -230,7 +230,7 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig(current);
         r.Source.Offer = Offer(offered);
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.Source.Downloads.ShouldBe(0);
         r.C.Status.ShouldBe(UpdateStatus.UpToDate);
     }
@@ -244,7 +244,7 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig(current);
         r.Source.Offer = Offer(offered);
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.Source.Downloads.ShouldBe(1);
     }
 
@@ -253,7 +253,7 @@ public sealed class UpdateCoordinatorTests
     {
         var r = new Rig();
         r.Source.Offer = Offer("not-a-version");
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         r.Source.Downloads.ShouldBe(0);
     }
 
@@ -268,7 +268,7 @@ public sealed class UpdateCoordinatorTests
         r.C.Status.ShouldNotBe(UpdateStatus.CheckFailedOffline);
         r.Source.CheckThrows = null;
         r.Source.CheckThrows = new HttpRequestException();
-        (await r.C.RunCheckAsync(false, default)).ShouldBe(TimeSpan.FromMinutes(15)); // counter was not advanced
+        (await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken)).ShouldBe(TimeSpan.FromMinutes(15)); // counter was not advanced
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public sealed class UpdateCoordinatorTests
         var r = new Rig();
         var n = 0;
         r.C.Changed += () => n++;
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         n.ShouldBeGreaterThan(0);
     }
 
@@ -308,7 +308,7 @@ public sealed class UpdateCoordinatorTests
         var r = new Rig();
         r.Source.Offer = Offer("0.2.0");
         r.Source.DownloadThrows = new HttpRequestException("https://example.invalid/x C:\\Users\\bob");
-        await r.C.RunCheckAsync(false, default);
+        await r.C.RunCheckAsync(false, TestContext.Current.CancellationToken);
         foreach (var l in r.Logs)
         {
             l.Text.ShouldNotContain("http");

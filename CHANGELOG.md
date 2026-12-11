@@ -23,6 +23,11 @@ The first public version (planned). Release pipeline files are written but have 
 
 ## [Unreleased]
 
+### Still pose while holding on a wall (2026-12-11)
+
+#### Fixed
+- When the pet climbs a wall to chase the cursor and holds still at the cursor's height, it now shows a still clinging pose instead of moving its paws in place. It steps again as soon as it climbs up or down.
+
 ### Pranks show up when you step away (2026-12-11)
 
 #### Fixed

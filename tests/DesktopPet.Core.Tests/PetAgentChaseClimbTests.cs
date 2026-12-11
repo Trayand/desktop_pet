@@ -352,6 +352,67 @@ public class PetAgentChaseClimbTests
     }
 
     [Fact]
+    public void Wall_route_hold_shows_the_still_cling_pose_and_steps_only_while_moving()
+    {
+        var (a, s) = Setup(Narrow(), 150, 452);
+        a.SetCursor(0, Above(30, 200));
+        Force(a, ChasePlan);
+        RunUntil(a, () => a.Phase == AgentPhase.Clinging, 9);
+        a.Phase.ShouldBe(AgentPhase.Clinging);
+        a.View.Anim.ShouldBe("climb");
+
+        var prev = s.FeetY;
+        var climbTicks = 0;
+        var clingTicks = 0;
+        TimeSpan? clingStart = null;
+        while (a.Phase == AgentPhase.Clinging)
+        {
+            a.Tick(Dt);
+            if (a.Phase != AgentPhase.Clinging) break;
+            var moved = Math.Abs(s.FeetY - prev) > 1e-9;
+            prev = s.FeetY;
+            var view = a.View;
+            if (view.Anim == "cling")
+            {
+                clingTicks++;
+                clingStart ??= view.AnimStart;
+                view.AnimStart.ShouldBe(clingStart.Value); // one still pose for the whole hold, never restarted
+                s.ClimbVelocityArt.ShouldBe(0);
+            }
+            else
+            {
+                view.Anim.ShouldBe("climb");
+                moved.ShouldBeTrue(); // the climb strip only plays while the body moves
+                climbTicks++;
+            }
+        }
+        climbTicks.ShouldBeGreaterThan(0);
+        clingTicks.ShouldBeGreaterThan(0);
+        clingTicks.ShouldBeLessThanOrEqualTo((int)(PetAgent.ChaseHoldSeconds / Dt) + 2);
+        a.Phase.ShouldBe(AgentPhase.Falling);
+        a.View.Anim.ShouldBe("fall");
+    }
+
+    [Fact]
+    public void Wander_cling_keeps_stepping_because_it_always_moves()
+    {
+        var (a, s) = Setup(Narrow(), 150, 452);
+        Force(a, c => new BehaviorPlan(Behavior.Climb, -1, 0, TimeSpan.FromSeconds(4)));
+        RunUntil(a, () => a.Phase == AgentPhase.Clinging, 9);
+        a.Phase.ShouldBe(AgentPhase.Clinging);
+        var ticks = 0;
+        while (a.Phase == AgentPhase.Clinging)
+        {
+            a.Tick(Dt);
+            if (a.Phase != AgentPhase.Clinging) break;
+            a.View.Anim.ShouldBe("climb");
+            s.ClimbVelocityArt.ShouldNotBe(0);
+            ticks++;
+        }
+        ticks.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
     public void Unreachable_cursor_height_is_capped_by_the_cling_limit()
     {
         var (a, s) = Setup(Narrow(), 150, 452);

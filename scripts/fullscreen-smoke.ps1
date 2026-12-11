@@ -8,6 +8,9 @@ param(
 # pet's centre, asserts the pet window hides, measures pet CPU while hidden (<= 0.5%), closes the helper and asserts the
 # pet window is visible again. Uses a temp DESKTOPPET_DATA_DIR (never the real %APPDATA%\DesktopPet), refuses to run if
 # DesktopPet is already running, and kills only the PIDs it started. Reads no window titles.
+# Timing: the 5 s hide budget starts when the helper window is actually on screen (the helper writes a marker file from
+# its Shown event), not when its PowerShell process is launched: a cold or busy PowerShell start can take several
+# seconds and used to eat the whole budget. The pet window is looked up by the started PID only.
 $ErrorActionPreference = 'Stop'
 
 Add-Type -TypeDefinition @"
@@ -16,6 +19,17 @@ using System.Runtime.InteropServices;
 public static class FsNative {
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string cls, string title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    // The pet window owned by the given PID only (never a pet window of another DesktopPet process).
+    public static IntPtr FindForPid(string cls, uint ownerPid) {
+        IntPtr h = IntPtr.Zero;
+        while ((h = FindWindowEx(IntPtr.Zero, h, cls, null)) != IntPtr.Zero) {
+            uint pid; GetWindowThreadProcessId(h, out pid);
+            if (pid == ownerPid) return h;
+        }
+        return IntPtr.Zero;
+    }
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
@@ -44,7 +58,7 @@ try {
     Start-Sleep -Seconds 3
     if ($pet.HasExited) { Fail "pet exited during startup" }
 
-    $hwnd = [FsNative]::FindWindow("DesktopPet.PetWindow", $null)
+    $hwnd = [FsNative]::FindForPid("DesktopPet.PetWindow", [uint32]$pet.Id)
     if ($hwnd -eq [IntPtr]::Zero) { Fail "pet window not found" }
     if (-not [FsNative]::IsWindowVisible($hwnd)) { Fail "pet window not visible before the fullscreen window" }
 
@@ -56,6 +70,7 @@ try {
     if ($null -eq $mon) { Write-Output "FAIL fullscreen-smoke (pet centre not on any monitor)"; exit 1 }
 
     $helperScript = Join-Path $dataDir 'helper.ps1'
+    $shownMarker = Join-Path $dataDir 'helper-shown.txt'
     @"
 Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class H { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }'
 [void][H]::SetProcessDPIAware()
@@ -66,18 +81,31 @@ Add-Type -AssemblyName System.Windows.Forms
 `$f.TopMost = `$true
 `$f.ShowInTaskbar = `$false
 `$f.Bounds = New-Object System.Drawing.Rectangle $($mon.X), $($mon.Y), $($mon.Width), $($mon.Height)
+`$f.Add_Shown({ Set-Content -Path '$shownMarker' -Value 'shown' })
 `$f.Show()
 `$f.Activate()
 [System.Windows.Forms.Application]::Run(`$f)
 "@ | Set-Content -Path $helperScript -Encoding UTF8
     $helper = Start-Process -FilePath powershell -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', $helperScript) -PassThru -WindowStyle Hidden
 
+    # Wait (up to 60 s) for the helper window to be shown before starting the hide budget.
+    $launch = [Diagnostics.Stopwatch]::StartNew()
+    while (-not (Test-Path $shownMarker)) {
+        if ($helper.HasExited) { Fail "fullscreen helper exited before its window was shown" }
+        if ($launch.Elapsed.TotalSeconds -gt 60) { Fail "fullscreen helper window was not shown within 60 s" }
+        Start-Sleep -Milliseconds 50
+    }
+    $helperStartMs = $launch.ElapsedMilliseconds
+
+    # Same budget as before (25 x 200 ms = 5 s), now measured from the moment the window is on screen.
     $hidden = $false
+    $shownAt = [Diagnostics.Stopwatch]::StartNew()
     for ($i = 0; $i -lt 25; $i++) {
         Start-Sleep -Milliseconds 200
         if (-not [FsNative]::IsWindowVisible($hwnd)) { $hidden = $true; break }
     }
-    if (-not $hidden) { Fail "pet window did not hide under the monitor-sized window" }
+    if (-not $hidden) { Fail "pet window did not hide under the monitor-sized window (helper start $helperStartMs ms, waited $($shownAt.ElapsedMilliseconds) ms after it was shown)" }
+    $hideMs = $shownAt.ElapsedMilliseconds
 
     $pet.Refresh()
     $cpu0 = $pet.TotalProcessorTime
@@ -105,7 +133,7 @@ Add-Type -AssemblyName System.Windows.Forms
     if (-not ($lines | Where-Object { $_ -match 'Fullscreen hide' })) { Fail "no 'Fullscreen hide' log line" }
     if (-not ($lines | Where-Object { $_ -match 'Fullscreen show' })) { Fail "no 'Fullscreen show' log line" }
 
-    Write-Output ("PASS fullscreen-smoke (hid and returned; hidden CPU {0:N3}% over {1} s)" -f $pct, $CpuSeconds)
+    Write-Output ("PASS fullscreen-smoke (hid and returned; helper start {2} ms, hid within {3} ms; hidden CPU {0:N3}% over {1} s)" -f $pct, $CpuSeconds, $helperStartMs, $hideMs)
     $code = 0
 }
 catch {

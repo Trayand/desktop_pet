@@ -181,12 +181,12 @@ public sealed class AppSettingsTests
         SettingsMigration.Normalize(raw, all, all).Pranks
             .ShouldBe(new PrankSettings(true, false, false, true, false, false));
         // Verified but not implemented stays false.
-        SettingsMigration.Normalize(raw, all, _ => false).Pranks.Icons.ShouldBeFalse();
+        SettingsMigration.Normalize(raw, all, _ => false).Pranks!.Icons.ShouldBeFalse();
         // Real verified constant (true by owner decision) with its ack: on; without its ack: off.
-        SettingsMigration.Normalize(raw, null, all).Pranks.Icons.ShouldBeTrue();
-        SettingsMigration.Normalize(raw, null, all).Pranks.Cursor.ShouldBeFalse();
+        SettingsMigration.Normalize(raw, null, all).Pranks!.Icons.ShouldBeTrue();
+        SettingsMigration.Normalize(raw, null, all).Pranks!.Cursor.ShouldBeFalse();
         // Implemented but unverified stays false.
-        SettingsMigration.Normalize(raw, _ => false, all).Pranks.Icons.ShouldBeFalse();
+        SettingsMigration.Normalize(raw, _ => false, all).Pranks!.Icons.ShouldBeFalse();
     }
 
     [Fact]

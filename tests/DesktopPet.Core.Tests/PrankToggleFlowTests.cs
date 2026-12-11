@@ -87,9 +87,9 @@ public sealed class PrankToggleFlowTests
     public void Acknowledged_but_unverified_flag_is_normalised_off_after_consent_result()
     {
         var r = PrankToggleFlow.CompleteConsent(D, PrankKind.Icons, true, Yes, Yes);
-        SettingsMigration.Normalize(r, No, Yes).Pranks.Icons.ShouldBeFalse();
-        SettingsMigration.Normalize(r, Yes, Yes).Pranks.Icons.ShouldBeTrue();
-        SettingsMigration.Normalize(r).Pranks.Icons.ShouldBeTrue(); // real constants are true (owner decision 2026-12-11)
-        SettingsMigration.Normalize(r with { Pranks = r.Pranks! with { IconsAck = false } }).Pranks.Icons.ShouldBeFalse();
+        SettingsMigration.Normalize(r, No, Yes).Pranks!.Icons.ShouldBeFalse();
+        SettingsMigration.Normalize(r, Yes, Yes).Pranks!.Icons.ShouldBeTrue();
+        SettingsMigration.Normalize(r).Pranks!.Icons.ShouldBeTrue(); // real constants are true (owner decision 2026-12-11)
+        SettingsMigration.Normalize(r with { Pranks = r.Pranks! with { IconsAck = false } }).Pranks!.Icons.ShouldBeFalse();
     }
 }

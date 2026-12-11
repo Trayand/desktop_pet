@@ -12,8 +12,12 @@ param(
 # owned by the started PID) is visible. Afterwards: no ERROR/FATAL log line, settings.json parses with schemaVersion 2
 # and the four values unchanged, state.json parses and no property name matches dodge, react, battery, notif, title or
 # process, no .bad file, every log line containing 'React:' matches the allowlist ('React: dodge', 'React: time morning',
-# 'React: time night', 'React: battery low', 'React: windows burst', nothing after them), the OFF run has zero React:
-# lines. Fewer than 60% visible samples = INCONCLUSIVE (exit 3), never PASS (D-30). Prints hide-reason counts only.
+# 'React: time night', 'React: battery low', 'React: windows burst', 'React: window closed', nothing after them), the
+# OFF run has zero React: lines. Fewer than 60% visible samples = INCONCLUSIVE (exit 3), never PASS (D-30). Prints
+# hide-reason counts only.
+# Both runs seed activity "calm": HouseNapPolicy never starts a spontaneous house nap on Calm, and a 30-90 s nap inside
+# the house used to hide the pet for most of the 25 s run (INCONCLUSIVE). Calm does not gate the time-of-day, battery or
+# window reactions; it does turn off the playful dodge, which this smoke cannot trigger anyway (it never moves the mouse).
 # Never touches the real %APPDATA%\DesktopPet, refuses to run when DesktopPet is already running, kills only the PID
 # it started, creates no registry key, prints no coordinates and no window titles.
 $ErrorActionPreference = 'Stop'
@@ -49,7 +53,7 @@ public static class P10Native {
 Add-Type -AssemblyName System.Windows.Forms
 
 $privacyPattern = 'dodge|react|battery|notif|title|process'
-$reactAllow = 'React: (dodge|time morning|time night|battery low|windows burst)\s*$'
+$reactAllow = 'React: (dodge|time morning|time night|battery low|windows burst|window closed)\s*$'
 
 function Test-HasPrivateProperty($node) {
     if ($null -eq $node) { return $false }
@@ -82,7 +86,7 @@ function Invoke-Launch([string]$label, [bool]$playfulOn) {
         $settingsPath = Join-Path $dataDir 'settings.json'
         Set-Content -Path $statePath -Value $state -Encoding UTF8
         $flag = $(if ($playfulOn) { 'true' } else { 'false' })
-        $sv = '{"schemaVersion":2,"firstRunDone":true,"playfulDodge":' + $flag + ',"reactTimeOfDay":' + $flag + ',"reactBattery":' + $flag + ',"reactWindows":' + $flag + '}'
+        $sv = '{"schemaVersion":2,"firstRunDone":true,"activity":"calm","playfulDodge":' + $flag + ',"reactTimeOfDay":' + $flag + ',"reactBattery":' + $flag + ',"reactWindows":' + $flag + '}'
         Set-Content -Path $settingsPath -Value $sv -Encoding UTF8
 
         $pet = Start-Process -FilePath $ExePath -PassThru
@@ -113,7 +117,7 @@ function Invoke-Launch([string]$label, [bool]$playfulOn) {
         $reactLines = @($lines | Where-Object { $_ -match 'React:' })
         $res.ReactCount = $reactLines.Count
         $hideSummary = "hide log lines: Fullscreen hide=$fs, Prop hide=$ph, sleep start=$ss, sleep end=$se; React lines=$($reactLines.Count)"
-        Write-Output ("  [{0}] visible samples {1} of {2} (need >= {3}); {4}" -f $label, $res.Samples, $RunSeconds, $minVisible, $hideSummary)
+        Write-Host ("  [{0}] visible samples {1} of {2} (need >= {3}); {4}" -f $label, $res.Samples, $RunSeconds, $minVisible, $hideSummary)
 
         $fail = $null
         if (@($lines | Where-Object { $_ -match '^\S+\s+(ERROR|FATAL)\b' }).Count -gt 0) { $fail = "log contains an ERROR or FATAL line" }
@@ -126,6 +130,7 @@ function Invoke-Launch([string]$label, [bool]$playfulOn) {
             try {
                 $s = Get-Content -Raw -Path $settingsPath | ConvertFrom-Json
                 if ($s.schemaVersion -ne 2) { $fail = "settings.json schemaVersion is not 2" }
+                elseif ($s.activity -ne 'calm') { $fail = "settings.json activity is not the seeded calm (house naps could have run)" }
                 elseif (([bool]$s.playfulDodge -ne $playfulOn) -or ([bool]$s.reactTimeOfDay -ne $playfulOn) -or
                         ([bool]$s.reactBattery -ne $playfulOn) -or ([bool]$s.reactWindows -ne $playfulOn)) { $fail = "settings.json playful values changed" }
             } catch { $fail = "settings.json does not parse" }
