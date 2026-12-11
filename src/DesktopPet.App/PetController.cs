@@ -1625,11 +1625,13 @@ public sealed partial class PetController : IDisposable
     /// Any-monitor fullscreen for pranks and the per-monitor hide of the pet are separate rules (D-17).
     /// </summary>
     public PrankDecision EvaluatePrank(PrankKind kind) =>
-        PrankEvaluation.Evaluate(kind, CheapPrankContext(kind), () => PrankEnvironmentFor(kind));
+        PrankEvaluation.Evaluate(kind, CheapPrankContext(kind), () => PrankEnvironmentFor(kind, refreshShell: true));
 
     /// <summary>Live status text under a prank toggle (D-10). The environment is only queried when it could matter.</summary>
     public string PrankStatusText(PrankKind kind) =>
-        PrankEvaluation.Status(kind, CheapPrankContext(kind), () => PrankEnvironmentFor(kind));
+        PrankStatusLine.WithCadence(
+            PrankEvaluation.Status(kind, CheapPrankContext(kind), () => PrankEnvironmentFor(kind, refreshShell: false)),
+            _prank.IsRunning(kind), _prank.UntilDue(kind));
 
     /// <summary>True when the toggle may be switched on (implemented and verified on this PC).</summary>
     public bool PrankToggleAvailable(PrankKind kind) =>
@@ -1650,7 +1652,8 @@ public sealed partial class PetController : IDisposable
     }
 
     /// <summary>The expensive part of the gate context; built lazily, only after the cheap checks pass (OVL-05).</summary>
-    private PrankEnvironment PrankEnvironmentFor(PrankKind kind)
+    /// <param name="refreshShell">True only on the loop thread (the gate): the UI thread never makes a shell COM call.</param>
+    private PrankEnvironment PrankEnvironmentFor(PrankKind kind, bool refreshShell)
     {
         var p = _settings?.Pranks;
         var ack = kind switch
@@ -1661,8 +1664,9 @@ public sealed partial class PetController : IDisposable
             _ => false,
         };
         var idle = IdleProbe.TryGetIdleMs(out var ms) ? TimeSpan.FromMilliseconds(ms) : TimeSpan.Zero;
+        var iconSnap = kind == PrankKind.Icons ? PrankIconSnapshot(idle, refreshShell) : null; // refresh first, then read the health it reported
         var iconShell = kind == PrankKind.Icons && _iconPlay is not null
-            ? ShellPreconditions.Evaluate(_iconPlay.Health.State, _iconPlay.LatestSnapshot)
+            ? ShellPreconditions.Evaluate(_iconPlay.Health.State, iconSnap)
             : IconShellState.NotReady;
         return new PrankEnvironment(
             Acknowledged: ack,
@@ -1671,6 +1675,28 @@ public sealed partial class PetController : IDisposable
             UserIdle: idle,
             ForegroundSafe: kind != PrankKind.Icons && ForegroundSafeCached(),
             IconShell: iconShell);
+    }
+
+    private DesktopSnapshot? _prankSnap;
+    private TimeSpan? _prankSnapAt;
+
+    /// <summary>
+    /// The icon prank's own view of the desktop shell. It used to borrow the icon-play snapshot, which is only read when
+    /// the pet decides to visit an icon (minutes apart, never while icon play is gated), so the icon prank sat at
+    /// "desktop not ready" and then on a stale Align-to-grid answer. Read at most once per snapshot throttle (10 s), and only
+    /// while the user is idle long enough for a prank to matter; otherwise the newest known snapshot is used.
+    /// </summary>
+    private DesktopSnapshot? PrankIconSnapshot(TimeSpan idle, bool refresh)
+    {
+        var known = _prankSnap ?? _iconPlay?.LatestSnapshot;
+        if (!refresh || _iconPlay is null || idle < PrankGate.MinIdle || !_iconPlay.Health.CanAttempt()) return known;
+        var now = _proc.Elapsed;
+        if (_prankSnapAt is { } at && now - at < IconPlayDirector.SnapshotThrottle) return known;
+        _prankSnapAt = now;
+        var r = _shell.ReadSnapshot();
+        _iconPlay.Health.Report(r);
+        if (r.Ok && r.Snapshot is not null) _prankSnap = r.Snapshot;
+        return _prankSnap ?? _iconPlay.LatestSnapshot;
     }
 
     private bool ShellQuietCached()
@@ -1782,6 +1808,7 @@ public sealed partial class PetController : IDisposable
         {
             _prankInfo = _prank.Tick();
             _prankDueAt = _prankInfo.Until is { } u ? _proc.Elapsed + u : null;
+            LogPrankWhy();
         }
         catch (Exception ex)
         {
@@ -1790,6 +1817,15 @@ public sealed partial class PetController : IDisposable
             _prankDueAt = null;
             try { _prank.OnPause(); } catch { }
         }
+    }
+
+    private readonly PrankWhyLog _prankWhy = new();
+
+    /// <summary>One INFO line per change of a kind's reason (blocked, waiting, could not start, running).</summary>
+    private void LogPrankWhy()
+    {
+        foreach (var k in new[] { PrankKind.Icons, PrankKind.Cursor, PrankKind.Windows })
+            if (_prankWhy.Next(k, _prank.Explain(k)) is { } line) LocalLog.Default.Write("INFO", line);
     }
 
     /// <summary>The prank deadline for the single loop slot: null when nothing could ever run (blocked kinds request no wakeups).</summary>

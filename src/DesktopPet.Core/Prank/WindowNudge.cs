@@ -9,7 +9,8 @@ public enum EligibilityResult
 /// <summary>Which windows the nudge prank may touch (D-05, D-12). Pure.</summary>
 public static class WindowEligibility
 {
-    public const int Amplitude = 4;
+    /// <summary>12 px (was 4, too small to notice; owner report 2026-12-11). Still well inside the work area check below.</summary>
+    public const int Amplitude = 12;
     public const int MinWidth = 300;
     public const int MinHeight = 200;
     private const int EdgeSlackPx = 2;
@@ -51,6 +52,14 @@ public static class WindowEligibility
         foreach (var c in list)
             if (Check(c, ownPid, ineligible) == EligibilityResult.Ok) ok.Add(c);
         return ok.Count == 0 ? null : ok[rng.Next(ok.Count)];
+    }
+
+    /// <summary>Counts of the reasons candidates were refused, e.g. "Maximized x3, Snapped x1" (diagnostics; no titles).</summary>
+    public static string Tally(IReadOnlyList<WindowCandidate> list, int ownPid, ISet<long> ineligible)
+    {
+        if (list.Count == 0) return "no windows";
+        return string.Join(", ", list.Select(c => Check(c, ownPid, ineligible))
+            .GroupBy(r => r).OrderByDescending(g => g.Count()).Select(g => g.Key + " x" + g.Count()));
     }
 
     /// <summary>Heuristic snap detection. UNVERIFIED (T-16).</summary>

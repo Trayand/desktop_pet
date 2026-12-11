@@ -23,6 +23,18 @@ The first public version (planned). Release pipeline files are written but have 
 
 ## [Unreleased]
 
+### Pranks show up when you step away (2026-12-11)
+
+#### Fixed
+- Turning the pranks on and using the pet for ten minutes could show nothing: the cursor and window pranks fired once at the first idle moment (often while Settings was still open, and the window nudge was only 4 pixels), then waited 20 to 30 minutes; the icon prank waited 10 minutes after every launch and then read a desktop state that was only refreshed by icon play.
+- A prank you turn on now waits a short warm-up (45 s Chaotic, 90 s Normal, 3 min Calm) and then fires the next time you leave the PC alone for 10 seconds. Repeat waits are shorter (Normal: icons 8, cursor 10, windows 6 minutes; Calm twice that; Chaotic 4, 5 and 3 minutes), with at least the warm-up time between any two pranks.
+- The window nudge is now 12 pixels, so you can see it.
+- The icon prank reads the desktop itself (at most every 10 seconds, only while you are idle) instead of waiting for icon play.
+- The status line under each prank says plainly what it waits for ("Waiting: you're using the PC", "On: next prank in about 4 min", "Off: desktop icons snap to a grid ...") and updates while Settings is open. The log records each change of a prank's reason once, including why a prank could not start (for example no window it may nudge because every window is maximized).
+
+#### Changed
+- Every safety rule stays: consent per prank, the panic hotkey, pause, fullscreen, lock, remote session, administrator window in front, and the Auto arrange / Align to grid skip.
+
 ### Finer pet size (2026-12-11)
 
 #### Changed

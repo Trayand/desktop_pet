@@ -118,10 +118,10 @@ public class WorldGeometryTests
         var wa = g.WorkAreas[0];
         switch (edge)
         {
-            case TaskbarEdge.Bottom: wa.Bottom.ShouldBe(1080); break;
-            case TaskbarEdge.Top: wa.Top.ShouldBe(0); break;
-            case TaskbarEdge.Left: wa.Left.ShouldBe(0); break;
-            case TaskbarEdge.Right: wa.Right.ShouldBe(1920); break;
+            case TaskbarEdge.Bottom: wa.Bottom.ShouldBe(b); break;
+            case TaskbarEdge.Top: wa.Top.ShouldBe(t); break;
+            case TaskbarEdge.Left: wa.Left.ShouldBe(l); break;
+            case TaskbarEdge.Right: wa.Right.ShouldBe(r); break;
         }
     }
 

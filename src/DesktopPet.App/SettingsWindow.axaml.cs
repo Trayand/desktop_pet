@@ -36,6 +36,7 @@ public partial class SettingsWindow : Window
     private readonly TextBlock _updateStatus;
     private readonly HotkeyCapture _capture = new();
     private DispatcherTimer? _resetTimer;
+    private DispatcherTimer? _prankStatusTimer;
     private int _skinIndex;
     private List<SkinEntry> _skins = new();
     private readonly Expander _petsSection;
@@ -136,8 +137,14 @@ public partial class SettingsWindow : Window
         host.Session.Changed += OnChanged;
         host.UpdateStatusChanged += OnUpdateStatusChanged;
         host.PetsChanged += OnPetsChanged;
+        // The prank status lines follow the live state (using the PC, next prank in N min) while the window is open.
+        _prankStatusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _prankStatusTimer.Tick += (_, _) => RefreshPrankStatusLines();
+        _prankStatusTimer.Start();
         Closed += (_, _) =>
         {
+            _prankStatusTimer?.Stop();
+            _prankStatusTimer = null;
             host.Session.Changed -= OnChanged;
             host.UpdateStatusChanged -= OnUpdateStatusChanged;
             host.PetsChanged -= OnPetsChanged;
@@ -261,6 +268,25 @@ public partial class SettingsWindow : Window
     {
         var p = c.Pranks ?? new PrankSettings();
         return kind switch { PrankKind.Icons => p.Icons, PrankKind.Cursor => p.Cursor, _ => p.Windows };
+    }
+
+    /// <summary>Status text only (toggles untouched), so a refresh never interferes with a click in progress.</summary>
+    private void RefreshPrankStatusLines()
+    {
+        try
+        {
+            foreach (var kind in PrankKinds)
+            {
+                var status = _host.PrankStatus(kind);
+                var block = PrankStatusBlock(kind);
+                if (block.Text != status) block.Text = status;
+            }
+        }
+        catch (Exception ex)
+        {
+            DesktopPet.Core.Logging.LocalLog.Default.Write("WARN", "prank status refresh failed", ex);
+            _prankStatusTimer?.Stop();
+        }
     }
 
     private void RefreshPranks()

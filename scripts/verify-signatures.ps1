@@ -104,11 +104,13 @@ function Invoke-SelfTest {
         $dirEmpty = Join-Path $scratch 'empty'
         New-Item -ItemType Directory -Force -Path $dirUnsigned, $dirSigned, $dirEmpty | Out-Null
 
-        # Harmless unsigned PE: a tiny console app compiled on the fly (copying powershell.exe would copy a valid Microsoft signature).
-        $exe = Join-Path $scratch 'harmless.exe'
-        Add-Type -TypeDefinition 'public static class HarmlessProbe { public static int Main() { return 0; } }' -OutputAssembly $exe -OutputType ConsoleApplication
-        Copy-Item -LiteralPath $exe -Destination (Join-Path $dirUnsigned 'harmless.exe')
-        $signedExe = Join-Path $dirSigned 'harmless-signed.exe'
+        # Harmless unsigned PE: a tiny class library compiled on the fly (copying powershell.exe would copy a valid
+        # Microsoft signature). Library is the only -OutputType both Windows PowerShell 5.1 and PowerShell 7 accept
+        # (7 rejects ConsoleApplication/WindowsApplication); the gate treats .dll and .exe the same.
+        $exe = Join-Path $scratch 'harmless.dll'
+        Add-Type -TypeDefinition 'public static class HarmlessProbe { public static int Run() { return 0; } }' -OutputAssembly $exe -OutputType Library
+        Copy-Item -LiteralPath $exe -Destination (Join-Path $dirUnsigned 'harmless.dll')
+        $signedExe = Join-Path $dirSigned 'harmless-signed.dll'
         Copy-Item -LiteralPath $exe -Destination $signedExe
 
         $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject ('CN=DesktopPetTest-' + [guid]::NewGuid().ToString('N')) -CertStoreLocation 'Cert:\CurrentUser\My'
@@ -135,11 +137,16 @@ function Invoke-SelfTest {
         Assert-That ($r4.ExitCode -eq 1) 'zero PE files fails closed'
 
         # The script as a whole must exit 1 (child process, so the real exit code is observed).
-        $psExe = Join-Path $PSHOME 'powershell.exe'
-        & $psExe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Root $dirUnsigned | Out-Null
-        Assert-That ($LASTEXITCODE -eq 1) 'script exits 1 on the unsigned folder'
-        & $psExe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Root $dirSigned -RequireTimestamp | Out-Null
-        Assert-That ($LASTEXITCODE -eq 1) 'script exits 1 on the self-signed folder with -RequireTimestamp'
+        # The same PowerShell edition that runs this self-test: pwsh.exe under 7 (CI uses shell: pwsh), powershell.exe
+        # under 5.1. The child must also print its SUMMARY line, so a child that failed to launch cannot pass as "exit 1".
+        $psName = 'powershell.exe'
+        if ($PSVersionTable.PSEdition -eq 'Core') { $psName = 'pwsh.exe' }
+        $psExe = Join-Path $PSHOME $psName
+        Assert-That (Test-Path -LiteralPath $psExe) ('child PowerShell found: ' + $psName)
+        $out1 = (& $psExe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Root $dirUnsigned) | Out-String
+        Assert-That (($LASTEXITCODE -eq 1) -and ($out1 -match 'SUMMARY:')) 'script exits 1 on the unsigned folder'
+        $out2 = (& $psExe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Root $dirSigned -RequireTimestamp) | Out-String
+        Assert-That (($LASTEXITCODE -eq 1) -and ($out2 -match 'SUMMARY:')) 'script exits 1 on the self-signed folder with -RequireTimestamp'
     }
     catch {
         Write-Host ("SELFTEST: exception: " + $_.Exception.Message)

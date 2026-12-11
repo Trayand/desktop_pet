@@ -83,7 +83,7 @@ public class WindowNudgeTests
         return new WindowNudgeRun(w);
     }
 
-    [Fact] public void Amplitude() => Assert.Equal(4, WindowEligibility.Amplitude);
+    [Fact] public void Amplitude() => Assert.Equal(12, WindowEligibility.Amplitude);
 
     [Fact] public void FullSequenceCompletesExactly()
     {
@@ -92,18 +92,18 @@ public class WindowNudgeTests
 
         var c = run.Start(o);
         Assert.Equal(NudgeAction.Move, c.Action);
-        Assert.Equal((o.Left + 4, o.Top), (c.X, c.Y));
-        c = run.AfterWrite(o.Offset(4, 0));
+        Assert.Equal((o.Left + WindowEligibility.Amplitude, o.Top), (c.X, c.Y));
+        c = run.AfterWrite(o.Offset(WindowEligibility.Amplitude, 0));
         Assert.Equal(NudgeAction.Wait, c.Action);
         total += c.WaitFor!.Value;
 
-        c = run.Due(total, o.Offset(4, 0));
-        Assert.Equal((o.Left - 4, o.Top), (c.X, c.Y));
-        c = run.AfterWrite(o.Offset(-4, 0));
+        c = run.Due(total, o.Offset(WindowEligibility.Amplitude, 0));
+        Assert.Equal((o.Left - WindowEligibility.Amplitude, o.Top), (c.X, c.Y));
+        c = run.AfterWrite(o.Offset(-WindowEligibility.Amplitude, 0));
         Assert.Equal(NudgeAction.Wait, c.Action);
         total += c.WaitFor!.Value;
 
-        c = run.Due(total, o.Offset(-4, 0));
+        c = run.Due(total, o.Offset(-WindowEligibility.Amplitude, 0));
         Assert.Equal(NudgeAction.Move, c.Action);
         Assert.Equal((o.Left, o.Top), (c.X, c.Y));
         c = run.AfterWrite(o);
@@ -124,7 +124,7 @@ public class WindowNudgeTests
     {
         var run = NewRun(out var o);
         run.Start(o);
-        run.AfterWrite(o.Offset(4, 0));
+        run.AfterWrite(o.Offset(WindowEligibility.Amplitude, 0));
         var c = run.Due(TimeSpan.FromMilliseconds(200), o.Offset(30, 10));
         Assert.Equal(NudgeAction.Done, c.Action);
         Assert.Equal(NudgeEnd.UserMoved, c.End);
@@ -134,7 +134,7 @@ public class WindowNudgeTests
     {
         var run = NewRun(out var o);
         run.Start(o);
-        run.AfterWrite(o.Offset(4, 0));
+        run.AfterWrite(o.Offset(WindowEligibility.Amplitude, 0));
         Assert.Equal(NudgeEnd.UserMoved, run.Due(TimeSpan.Zero, o.Offset(5, 0)).End);
     }
 
@@ -142,7 +142,7 @@ public class WindowNudgeTests
     {
         var run = NewRun(out var o);
         run.Start(o);
-        run.AfterWrite(o.Offset(4, 0));
+        run.AfterWrite(o.Offset(WindowEligibility.Amplitude, 0));
         var c = run.Due(TimeSpan.Zero, null);
         Assert.Equal(NudgeEnd.Missing, c.End);
     }
@@ -151,7 +151,7 @@ public class WindowNudgeTests
     {
         var run = NewRun(out var o);
         run.Start(o);
-        var c = run.AfterWrite(o.Offset(6, 0));
+        var c = run.AfterWrite(o.Offset(WindowEligibility.Amplitude + 2, 0));
         Assert.Equal(NudgeAction.Wait, c.Action);
     }
 
@@ -159,7 +159,7 @@ public class WindowNudgeTests
     {
         var run = NewRun(out var o);
         run.Start(o);
-        var c = run.AfterWrite(o.Offset(7, 0));
+        var c = run.AfterWrite(o.Offset(WindowEligibility.Amplitude + 3, 0));
         Assert.Equal(NudgeAction.Move, c.Action);
         Assert.Equal((o.Left, o.Top), (c.X, c.Y));
         Assert.Equal(NudgeEnd.VerifyFailed, c.End);
@@ -180,10 +180,10 @@ public class WindowNudgeTests
     {
         var run = NewRun(out var o);
         run.Start(o);
-        run.AfterWrite(o.Offset(4, 0));
-        run.Due(TimeSpan.Zero, o.Offset(4, 0));
-        run.AfterWrite(o.Offset(-4, 0));
-        run.Due(TimeSpan.Zero, o.Offset(-4, 0));
+        run.AfterWrite(o.Offset(WindowEligibility.Amplitude, 0));
+        run.Due(TimeSpan.Zero, o.Offset(WindowEligibility.Amplitude, 0));
+        run.AfterWrite(o.Offset(-WindowEligibility.Amplitude, 0));
+        run.Due(TimeSpan.Zero, o.Offset(-WindowEligibility.Amplitude, 0));
         var c = run.AfterWrite(o.Offset(1, 0));
         Assert.Equal(NudgeEnd.RestoreFailed, c.End);
     }

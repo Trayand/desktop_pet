@@ -53,6 +53,11 @@ public sealed class PrankCoordinator : IDisposable
     private readonly PrankNoticeQueue _notices = new();
     private readonly HashSet<long> _ineligible = new();
     private readonly TimeSpan[] _nextBegin = new TimeSpan[3];
+    private readonly string[] _why = { "", "", "" };
+    private readonly string[] _beginFail = { "", "", "" };
+    private readonly string[] _last = { "", "", "" };
+    private readonly bool?[] _wasOn = new bool?[3]; // null until the first look: kinds on at launch are not "switched on"
+    private readonly long[] _untilDueTicks = new long[3];
     private IconPrankRunner _icons;
 
     private PrankKind? _active;
@@ -83,6 +88,12 @@ public sealed class PrankCoordinator : IDisposable
     public bool RestorePending => _restorePending;
 
     public IDisposable Subscribe(Action<PrankNotice> h) => _notices.Subscribe(h);
+
+    /// <summary>
+    /// Plain-English reason why a kind is or is not running, as of the last Tick (empty before the first one).
+    /// Stable text (no countdowns), so a caller can log it once per change. Never contains names or titles.
+    /// </summary>
+    public string Explain(PrankKind kind) => _why[(int)kind];
 
     // ---- startup ----
 
@@ -232,6 +243,21 @@ public sealed class PrankCoordinator : IDisposable
 
         var d = new PrankDecision[3];
         foreach (var k in AllKinds) d[(int)k] = Safe(k);
+        _scheduler.SetActivity(_in.Activity());
+        foreach (var k in AllKinds)
+        {
+            // A kind that was just switched on gets its own warm-up, so it never fires while Settings is still open.
+            var on = d[(int)k].Reason is not (PrankBlockReason.ToggleOff or PrankBlockReason.NotImplemented
+                or PrankBlockReason.KindNotVerified or PrankBlockReason.NotAcknowledged);
+            if (on && _wasOn[(int)k] == false) _scheduler.NoteEnabled(k);
+            _wasOn[(int)k] = on;
+        }
+
+        foreach (var k in AllKinds)
+        {
+            _why[(int)k] = WhyBase(k, d[(int)k], now);
+            Volatile.Write(ref _untilDueTicks[(int)k], _scheduler.UntilDue(k).Ticks);
+        }
 
         TimeSpan? until;
         var fast = false;
@@ -300,7 +326,11 @@ public sealed class PrankCoordinator : IDisposable
                 CursorGrabTick t;
                 try { t = _cursor.Tick(allowed); }
                 catch { _cursor.Release(CursorReleaseReason.ReadFailed); t = new CursorGrabTick(false, CursorReleaseReason.ReadFailed); }
-                if (!t.Active) _active = null;
+                if (!t.Active)
+                {
+                    _active = null;
+                    _last[(int)PrankKind.Cursor] = "pulled the cursor, released: " + (t.Released?.ToString() ?? "unknown");
+                }
                 return t.Active ? CursorGrabMachine.TickInterval : IdleWake(d, now);
         }
     }
@@ -350,7 +380,8 @@ public sealed class PrankCoordinator : IDisposable
         foreach (var k in AllKinds)
         {
             if (!d[(int)k].Allowed || !_scheduler.IsDue(k) || now < _nextBegin[(int)k]) continue;
-            if (BeginKind(k)) return;
+            if (BeginKind(k)) { _why[(int)k] = "running"; return; }
+            _why[(int)k] = _beginFail[(int)k];
             _nextBegin[(int)k] = now + BeginRetryGap;
         }
     }
@@ -363,36 +394,102 @@ public sealed class PrankCoordinator : IDisposable
             {
                 case PrankKind.Icons:
                 {
-                    if (_icons.Begin(_in.WorkAreas(), _in.Occluders(), _in.Layout(), _in.NowUtcText()) != IconAbortReason.None)
+                    var abort = _icons.Begin(_in.WorkAreas(), _in.Occluders(), _in.Layout(), _in.NowUtcText());
+                    if (abort != IconAbortReason.None)
+                    {
+                        _beginFail[(int)k] = "could not start: " + abort;
                         return false;
+                    }
                     _scheduler.TryClaim(PrankKind.Icons);
                     _active = PrankKind.Icons;
                     return true;
                 }
                 case PrankKind.Windows:
                 {
-                    var pick = WindowEligibility.Pick(_p.Windows.EnumerateCandidates(), _in.OwnPid(), _ineligible, _p.Rng);
-                    if (pick is null) return false;
-                    if (_nudge.Begin(pick, _in.Layout(), _in.NowUtcText(), _ineligible) != NudgeBeginResult.Started) return false;
+                    var candidates = _p.Windows.EnumerateCandidates();
+                    var pick = WindowEligibility.Pick(candidates, _in.OwnPid(), _ineligible, _p.Rng);
+                    if (pick is null)
+                    {
+                        _beginFail[(int)k] = "could not start: no window it may nudge ("
+                            + WindowEligibility.Tally(candidates, _in.OwnPid(), _ineligible) + ")";
+                        return false;
+                    }
+
+                    var nb = _nudge.Begin(pick, _in.Layout(), _in.NowUtcText(), _ineligible);
+                    if (nb != NudgeBeginResult.Started)
+                    {
+                        _beginFail[(int)k] = "could not start: " + nb;
+                        return false;
+                    }
                     _scheduler.TryClaim(PrankKind.Windows);
                     _active = PrankKind.Windows;
                     return true;
                 }
                 default:
                 {
-                    if (_in.PetCursorTarget() is not { } target || _in.PetMonitorWork() is not { } work) return false;
-                    if (_cursor.Begin(target, work) != CursorStartCheck.Ok) return false;
+                    if (_in.PetCursorTarget() is not { } target || _in.PetMonitorWork() is not { } work)
+                    {
+                        _beginFail[(int)k] = "could not start: the pet is not on a monitor";
+                        return false;
+                    }
+
+                    var cs = _cursor.Begin(target, work);
+                    if (cs != CursorStartCheck.Ok)
+                    {
+                        _beginFail[(int)k] = "could not start: " + cs;
+                        return false;
+                    }
                     _scheduler.TryClaim(PrankKind.Cursor);
                     _active = PrankKind.Cursor;
                     return true;
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
+            _beginFail[(int)k] = "could not start: " + ex.GetType().Name;
             return false;
         }
     }
+
+    /// <summary>The explanation before this tick's begin attempt (a begin attempt overwrites it).</summary>
+    private string WhyBase(PrankKind k, PrankDecision d, TimeSpan now)
+    {
+        if (_active == k) return "running";
+        if (d.Reason == PrankBlockReason.ToggleOff) return "off";
+        if (d.Reason == PrankBlockReason.UserActive)
+        {
+            // Quiet log: "you are using the PC" flips with every pause, so it only counts when it is what holds the
+            // prank back. Before the kind is due, the cadence is the reason; after a setting-type block (the gate checks
+            // idle first), that block stays the reason until the user is idle long enough to re-check it.
+            var prev = _why[(int)k];
+            if (prev.StartsWith("blocked: AutoArrangeOn", StringComparison.Ordinal)
+                || prev.StartsWith("blocked: AlignToGridOn", StringComparison.Ordinal)
+                || prev.StartsWith("blocked: IconsHidden", StringComparison.Ordinal))
+                return prev;
+            if (!_scheduler.IsDue(k)) return WaitingText(k);
+        }
+
+        if (!d.Allowed) return "blocked: " + d.Reason;
+        if (_rejected) return "waiting: the restore journal was rejected (kept for inspection)";
+        if (_restorePending) return "waiting: a restore is still pending";
+        if (_active is { } other) return "waiting: another prank (" + other + ") is running";
+        if (now < _nextBegin[(int)k] && _beginFail[(int)k].Length > 0) return _beginFail[(int)k];
+        if (!_scheduler.IsDue(k)) return WaitingText(k);
+        return "ready";
+    }
+
+    private string WaitingText(PrankKind k)
+    {
+        if (_scheduler.InWarmUp(k)) return "waiting: warm-up after launch, resume or switching on";
+        return "waiting: its turn" + (_last[(int)k].Length > 0 ? " (last one " + _last[(int)k] + ")" : "");
+    }
+
+    /// <summary>Time until a kind's cadence allows its next prank, as of the last Tick (zero when due; the gate still applies). Safe to read from the UI thread.</summary>
+    public TimeSpan UntilDue(PrankKind kind) => TimeSpan.FromTicks(Volatile.Read(ref _untilDueTicks[(int)kind]));
+
+    /// <summary>True while this kind is running a prank, as of the last Tick. Safe to read from the UI thread.</summary>
+    public bool IsRunning(PrankKind kind) => _why[(int)kind] == "running";
 
     // ---- stop paths ----
 
@@ -454,6 +551,7 @@ public sealed class PrankCoordinator : IDisposable
             Defer();
         }
 
+        _last[(int)PrankKind.Windows] = "nudged a window, ended: " + (_nudge.End?.ToString() ?? "cancelled");
         if (_active == PrankKind.Windows) _active = null;
     }
 
@@ -469,7 +567,13 @@ public sealed class PrankCoordinator : IDisposable
             catch { Defer(); return null; }
         }
 
-        try { return RunRestore(journal, startup: false); }
+        try
+        {
+            var c = RunRestore(journal, startup: false);
+            _last[(int)PrankKind.Icons] = "moved icons, put back " + c.Restored + " of " + c.Total
+                + (_restorePending ? " (rest pending)" : "");
+            return c;
+        }
         catch { Defer(); return null; }
     }
 

@@ -78,7 +78,7 @@ public class WindowNudgeRunnerTests
         Assert.Equal(0, movesAtSave);
         Assert.Equal(0, r.Mover.Inner.SetPositionCalls);
         var e = Assert.Single(r.Store.Current!.Windows);
-        Assert.Equal((Hwnd, 4242, Orig, Orig.Offset(4, 0), EntryState.Planned), (e.Hwnd, e.Pid, e.Original, e.Nudged, e.State));
+        Assert.Equal((Hwnd, 4242, Orig, Orig.Offset(WindowEligibility.Amplitude, 0), EntryState.Planned), (e.Hwnd, e.Pid, e.Original, e.Nudged, e.State));
         Assert.Empty(r.Store.Current.Icons);
     }
 
@@ -132,7 +132,7 @@ public class WindowNudgeRunnerTests
             if (r.Runner.UntilNextStep is { } w) r.Clock.Advance(w);
         }
 
-        Assert.Equal(new[] { Orig.Offset(4, 0), Orig.Offset(-4, 0), Orig }, seen);
+        Assert.Equal(new[] { Orig.Offset(WindowEligibility.Amplitude, 0), Orig.Offset(-WindowEligibility.Amplitude, 0), Orig }, seen);
         Assert.Equal(NudgeRunStatus.Finished, r.Runner.Status);
         Assert.Equal(NudgeEnd.Completed, r.Runner.End);
         Assert.Equal(Orig, r.Rect());

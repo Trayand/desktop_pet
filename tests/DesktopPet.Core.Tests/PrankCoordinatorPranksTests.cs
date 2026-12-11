@@ -30,7 +30,7 @@ public class PrankCoordinatorPranksTests
 
     private static List<IconSnapshot> Snapshot(CoordRig r) => r.Shell.Icons.ToList();
 
-    /// <summary>Starts, lets the 10 min grace pass and ticks until an icon prank has begun and moved at least one icon.</summary>
+    /// <summary>Starts, lets the icon warm-up pass and ticks until an icon prank has begun and moved at least one icon.</summary>
     private static void BeginIcons(CoordRig r)
     {
         r.Evaluate = Only(PrankKind.Icons);
@@ -69,12 +69,12 @@ public class PrankCoordinatorPranksTests
     // ---- icon pranks and scheduling ----
 
     [Fact]
-    public void No_icon_prank_within_ten_minutes_of_Start()
+    public void No_icon_prank_within_the_warm_up_after_Start()
     {
         var r = new CoordRig();
         r.Evaluate = Only(PrankKind.Icons);
         r.Coord.Start();
-        for (var s = 0; s < 599; s++)
+        for (var s = 0; s < 89; s++) // Normal warm-up is 90 s (was a 10 min grace)
         {
             r.Coord.Tick();
             Assert.Null(r.Coord.Active);
@@ -88,14 +88,14 @@ public class PrankCoordinatorPranksTests
     }
 
     [Fact]
-    public void No_icon_prank_within_ten_minutes_of_Resume()
+    public void No_icon_prank_within_the_warm_up_after_Resume()
     {
         var r = new CoordRig();
         r.Coord.Start();
         r.Advance(3600);
         r.Evaluate = Only(PrankKind.Icons);
         r.Coord.OnResume();
-        for (var s = 0; s < 599; s++)
+        for (var s = 0; s < 89; s++) // Normal warm-up is 90 s (was a 10 min grace)
         {
             r.Coord.Tick();
             Assert.Null(r.Coord.Active);
@@ -114,7 +114,7 @@ public class PrankCoordinatorPranksTests
         r.Evaluate = Only(PrankKind.Icons);
         r.Coord.Start();
         var info = r.Coord.Tick();
-        Assert.Equal(600, info.Until!.Value.TotalSeconds, 1);
+        Assert.Equal(90, info.Until!.Value.TotalSeconds, 1);
         Assert.False(info.NeedsFastTicks);
     }
 
@@ -332,23 +332,23 @@ public class PrankCoordinatorPranksTests
     }
 
     [Fact]
-    public void Icon_cadence_normal_is_at_least_15_minutes() => AssertGaps(Begins(PrankKind.Icons, 4, ActivityLevel.Normal), 15, 10);
+    public void Icon_cadence_normal_is_at_least_8_minutes() => AssertGaps(Begins(PrankKind.Icons, 4, ActivityLevel.Normal), 8, 20);
 
     [Fact]
-    public void Icon_cadence_chaotic_is_at_least_8_minutes() => AssertGaps(Begins(PrankKind.Icons, 4, ActivityLevel.Chaotic), 8, 15);
+    public void Icon_cadence_chaotic_is_at_least_4_minutes() => AssertGaps(Begins(PrankKind.Icons, 4, ActivityLevel.Chaotic), 4, 35);
 
     [Fact]
     public void Cursor_cadence_normal_and_chaotic()
     {
-        AssertGaps(Begins(PrankKind.Cursor, 4, ActivityLevel.Normal), 30, 6);
-        AssertGaps(Begins(PrankKind.Cursor, 4, ActivityLevel.Chaotic), 15, 12);
+        AssertGaps(Begins(PrankKind.Cursor, 4, ActivityLevel.Normal), 10, 18);
+        AssertGaps(Begins(PrankKind.Cursor, 4, ActivityLevel.Chaotic), 5, 35);
     }
 
     [Fact]
     public void Window_cadence_normal_and_chaotic()
     {
-        AssertGaps(Begins(PrankKind.Windows, 4, ActivityLevel.Normal), 20, 8);
-        AssertGaps(Begins(PrankKind.Windows, 4, ActivityLevel.Chaotic), 10, 15);
+        AssertGaps(Begins(PrankKind.Windows, 4, ActivityLevel.Normal), 6, 28);
+        AssertGaps(Begins(PrankKind.Windows, 4, ActivityLevel.Chaotic), 3, 55);
     }
 
     [Fact]
