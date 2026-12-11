@@ -39,6 +39,10 @@ Left-click, right-click or double-click the tray icon (it may be in the overflow
 | **Pause (P) / Resume (R)** | Freezes the pet in place with zero background wakeups. The tray icon dims while paused. |
 | **Hide pet (H) / Show pet (W)** | Hides the pet, house, bowl and bubbles on all monitors, or brings them back. |
 | **Feed the pet (F)** | Puts food in the bowl. Greyed out while the bowl already has food. |
+| **Throw a ball (B)** | A ball appears next to a pet and pops into the air for a game of fetch. See "Toys" below. |
+| **Laser pointer (L)** | Turns a small red laser dot on or off (checked while on). It turns itself off after 60 seconds. |
+| **Give a treat (T)** | Drops a treat from the top of the screen to a pet. At most 3 an hour; after that the item is greyed out as "Give a treat (full for now)". |
+| **Put toys away (A)** | Removes the ball, the laser dot and any falling treat. |
 | **Settings... (S)** | Opens the settings window. |
 | **Restore my icons (I)** | Puts back any icons the pet moved and reports real counts: "No icon moves to undo.", how many icons were returned, or how many were returned and how many were left alone because you moved them yourself. Unless you turned the icon prank on, you will normally see the "nothing to undo" message. |
 | **Quit (Q)** | Asks for confirmation with a speech bubble from the pet (Bye! / Stay), or the regular dialog (Enter = Quit, Esc = Cancel) if the pet cannot show the bubble. Then saves the pet and your needs and exits. |
@@ -53,6 +57,7 @@ Open **Settings...** from the tray menu. Every change applies immediately and is
 | General | Ask before quitting, Speech bubbles, Chase the cursor (each on or off). |
 | Appearance | **Pet size** slider from 50% to 150% in steps of 10 (default 100%; the label shows the current value, and the new size applies when you let go of the slider or use the arrow keys; at 100% the pet is 64 pixels at normal display scaling, 32 pixels at 50%; a size saved as 200% by an older version becomes 150%); Activity Calm, Normal or Chaotic (how often the pet moves and changes what it does); **Where your pet walks**: Taskbar and windows (default) or Whole desktop, applies at once to every pet (see "Where your pet walks"); **Expressive animations** (on by default, applies immediately; turn it off to get the previous behaviour). Expressive visuals (moods, variants, grab, throw and landing poses) only show when a version 2 skin is loaded, such as the candidate pack described below; the shipped built-in pet looks the same with the checkbox on or off. |
 | Appearance, under Expressive animations | **React to how you work** (on by default; greyed out while Expressive animations is off). The pets peek at the window you use, get excited when you are busy, doze while you read and remind you to take a break. See "React to how you work". |
+| Appearance, under Expressive animations | **Pets play together** (on by default; greyed out while Expressive animations is off; does nothing with one pet). With two or more pets out they play tag, play-fight, groom each other, nap side by side and share the bowl; on Calm only the gentle ones. See "Pets play together". |
 | Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
 | Sound | **Play sounds** (off by default) and a **Volume** slider (0 to 100, default 50). The one switch and the slider control every pet sound, voices included; there are no per-sound switches. Volume 0 is silent. See "Sounds". |
 | Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Off by default. Turning one on the first time asks for your confirmation; a status line under each switch says whether it can run right now and, if not, why. See Icon play and desktop pranks. |
@@ -256,14 +261,30 @@ The pet uses only the window positions and the cursor position it already reads.
 - Hunger, energy and happiness slowly change what the pet chooses to do. They carry over when you quit; while the app is closed they change only a little (capped at 8 hours at half speed), and the pet never gets punished or dies.
 - Quitting from the tray menu makes the pet ask with a small speech bubble: click **Bye!** to quit or **Stay** to keep it (it also stays if you ignore it for 8 seconds). If the pet cannot show the bubble, the regular quit dialog appears instead.
 
+## Toys
+
+Three toys live in the tray menu. There is no Settings switch: a toy only comes out when you pick it.
+
+**Ball (Throw a ball).** A small ball appears next to a pet, on that pet's monitor, and pops up into the air. You can drag and throw it like the pet (a quick click makes it hop). With **Taskbar and windows** it falls and bounces on the taskbar and on window tops; with **Whole desktop** it slides, slows down and bounces off the edges of the screen. It always stays on the monitor it was thrown on. Every pet on that monitor races to it; the first to reach it picks it up in its mouth and carries it back toward your cursor (on the taskbar: to the spot below the cursor it can walk to), then drops it. The other pets chase the carrier for a few seconds and then give up. A pet that cannot reach the ball (for example it lies on another window top) does not race. If nobody touches the ball for 5 minutes it disappears. The ball can be clicked and dragged, but only its own round shape catches the mouse; clicks next to it reach the window below.
+
+**Laser pointer.** A small red dot follows your cursor smoothly, a little below and to the right of it. It never catches clicks and never moves your real cursor. Pets on the dot's monitor chase it and pounce: on the taskbar they run under it and jump when it is within reach; on the whole desktop they run to it and pounce on the spot. It turns off after 60 seconds, when you pick the item again, or with the panic hotkey. It never starts the cursor prank.
+
+**Treats (Give a treat).** A treat drops from the top of the screen above the hungriest free pet, which catches it, eats it (eat pose), looks happy with a heart, and gets a little less hungry. Treats do not replace the bowl: they do not fill it or count as a meal. You can give 3 treats an hour; after that the item reads "Give a treat (full for now)" until the oldest treat is an hour old. The count restarts when the app restarts.
+
+**Sounds.** With **Play sounds** on, the ball squeaks softly when it bounces hard or is caught, a treat crunches, and a pounce on the laser dot makes a tiny excited chirp. The usual sound limits apply.
+
+**Safety.** Toys hide during full-screen apps and while paused, and come back afterwards. The panic hotkey and **Hide pet** put every toy away. While any toy is out the desktop pranks, the window peek and the reading nap wait (a prank already running is stopped and put back first), and pet-to-pet play holds off. With no toy out the toys use no CPU at all; while one is out the pets animate at their normal moving frame rate.
+
+**Known limits.** The toys are verified by automated tests only and were not seen on screen by a person. A pet that is held, eating at the bowl, sleeping or napping does not join in.
+
 ## Multiple pets
 
 By default you have one pet, exactly as before. Nothing adds a second pet for you, and an existing install keeps one pet (the file `pets.json` is not created until you add a pet). Extra pets are opt-in.
 
 - **Add pet.** Open Settings and expand **Pets**. You can have up to 3 pets. The section is hidden if the limit is 1. Each added pet has its own name, its own skin, its own hunger, energy and happiness and its own position. **The first pet stays** the original one: it cannot be removed. Its name can be changed only while other pets exist, and it is saved only while they exist (with one pet its name cannot be changed).
 - **Remove.** Removing an added pet asks for confirmation and takes only that pet away.
-- **Chase is the only pet-to-pet interaction.** When you have been idle for a few seconds one pet may chase another pet and then rest. Pets do not play together in any other way.
-- **One shared bowl and one house.** All pets share the single food bowl (one portion, so only one pet eats it) and the single house (one sleeper at a time). A tired pet that cannot get into the house naps where it is.
+- **Pets play together.** With **Pets play together** on (the default, see [Pets play together](#pets-play-together)) the pets play tag, play-fight, groom each other, nap side by side and share the bowl. With it off (or Expressive animations off) the old one-way chase remains: when you have been idle for a few seconds one pet may chase another pet and then rest.
+- **One shared bowl and one house.** All pets share the single food bowl (one portion) and the single house (one sleeper at a time). Without bowl sharing only one pet eats the portion and a second hungry pet waits beside the bowl. A tired pet that cannot get into the house naps where it is.
 - **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick the hamster, the dog, the gecko, the goose or any skin pack, but cannot switch back to the built-in cat, so for example a cat, a hamster and a gecko can be out together.
 - **Per pet, with some sharing.** The pet feel of [Living pet feel](#living-pet-feel) (return greeting, idle ladder, looking at the cursor, pounce) and the chase climbing run for each pet separately, and only one pet speaks the welcome-back bubble. Each pet reads the idle and cursor state on the same shared check cadence, so extra pets add no extra wake-ups of their own.
 - **Safety gates apply to every pet.** A fullscreen app on one monitor hides only the pets on that monitor, and the panic hotkey and the tray hide switch hide all pets at once. Opt-in pranks are off unless you turn them on, and the same gates stop them.
@@ -271,6 +292,26 @@ By default you have one pet, exactly as before. Nothing adds a second pet for yo
 - **Idle CPU.** The goal is at most 0.5 percent of total machine CPU with the maximum number of pets. The limit of 3 is the provisional value: the multi-pet measurement was not run (the PC was not in a state that accepts it), so the maximum was not measured in the real app and that goal is not yet shown.
 
 This feature is verified by automated tests only (unit tests and source-scan guards). It was not seen on screen: the manual checks for it were skipped. Nothing about it is released yet.
+
+## Pets play together
+
+Settings, Appearance, **Pets play together** (under **Expressive animations**) is on by default. It is greyed out while Expressive animations is off, and with Expressive animations off, with it off, or with only one pet out, none of this runs. It is saved in `settings.json` as `"petsPlayTogether": true` or `false`; a missing or unreadable value means on.
+
+Two pets start playing only when both are awake and resting (idle), fairly close to each other (within about five and a half pet widths, on the same floor in Taskbar and windows mode), and the same two pets have not played in the last 2 minutes. After any game there is a short break of about 20 seconds before the next one starts. Nothing starts while a pet is held, eating, sleeping in the house, climbing, peeking at your window or taking a reading nap, in the middle of a prank or chasing the cursor, or while a toy is out.
+
+- **Tag.** One pet runs after the other, which runs off. When it catches up (touches it), the caught pet bounces with a "!" and becomes the chaser, and the other runs off. They swap like this twice, then both sit down facing each other for a rest. Tag replaces the old one-way chase between pets and, like it, needs **Chase the cursor** on. It works in both movement modes (in Whole desktop mode they also run up and down).
+- **Play-fight.** The two walk toward each other, then wiggle and bounce facing each other (the struggle and jump poses) and run apart. A goose always wins: it stays and looks pleased while the other runs off.
+- **Grooming.** One pet walks up to the other and licks it (the eating pose, facing it) while the groomed pet sits and looks happy with a heart.
+- **Cuddle nap.** A sleepy pet walks over to a pet that is sleeping where it is (not in the house) and lies down next to it; both nap facing each other for about a minute.
+- **Bowl sharing.** When there is food and two pets are hungry, the second one eats next to the first instead of waiting. The goose eats first: when the goose holds the bowl the other joins once it has started eating, and a hungry goose is always the one invited to share.
+
+On **Calm** activity only grooming, the cuddle nap and bowl sharing happen. Species have their own flavour: the dog starts tag and play-fights most often, the cat grooms the most, and the hamster and the gecko are groomed the most. Skin packs behave neutrally.
+
+Nothing here runs while a full-screen app hides the pets, while they are paused or hidden, or while the PC is locked or asleep. Picking a pet up, a full-screen app, the pause or turning the switch off ends a game at once. It adds no timer and no wakeup of its own: it is checked every few seconds on ticks that already run. The games use only poses every pet already has (walk, run, sit, sleep, eat, happy, struggle and jump), so no skin needs new art; a skin without one of them falls back to a simpler pose.
+
+Riding (a hamster or gecko hopping onto a dog's or goose's back) was planned but left out: every pet is drawn at the same size, so the "small" rider would be as big as the carrier and the pair would look like two stacked pets.
+
+This is covered by automated tests only and has not been seen on screen.
 
 ## Multiple monitors and DPI
 

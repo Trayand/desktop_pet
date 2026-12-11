@@ -206,11 +206,14 @@ public sealed class App : Application
             BowlHasFood: _pet?.BowlHasFood ?? false,
 #if DEBUG
             DebugChecked: _overlay is not null,
-            IncludeDebug: true);
+            IncludeDebug: true,
 #else
             DebugChecked: false,
-            IncludeDebug: false);
+            IncludeDebug: false,
 #endif
+            LaserOn: _pet?.LaserOn ?? false,
+            TreatsFull: _pet?.TreatsFull ?? false);
+        _tray.ToyRequested += c => Dispatcher.UIThread.Post(() => AppGuard("Tray toys", () => _pet?.OnToyCommand(c)));
         _tray.HideShowRequested += () => Dispatcher.UIThread.Post(() => AppGuard("Tray hide/show", () =>
         {
             if (_pet is null) return;

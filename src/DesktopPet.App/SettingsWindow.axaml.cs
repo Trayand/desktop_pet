@@ -33,6 +33,7 @@ public partial class SettingsWindow : Window
     private readonly CheckBox _autoUpdate;
     private readonly CheckBox _expressive;
     private readonly CheckBox _workWatch; // "React to how you work": greyed out while Expressive animations is off
+    private readonly CheckBox _petPlay; // "Pets play together": greyed out while Expressive animations is off
     private readonly ToggleSwitch _playfulDodge, _reactTimeOfDay, _reactBattery, _reactWindows;
     private readonly Button _checkNow;
     private readonly TextBlock _updateStatus;
@@ -79,6 +80,7 @@ public partial class SettingsWindow : Window
         _autoUpdate = this.FindControl<CheckBox>("AutoUpdateCheck")!;
         _expressive = this.FindControl<CheckBox>("ExpressiveCheck")!;
         _workWatch = this.FindControl<CheckBox>("WorkWatchCheck")!;
+        _petPlay = this.FindControl<CheckBox>("PetPlayCheck")!;
         _playfulDodge = this.FindControl<ToggleSwitch>("PlayfulDodgeSwitch")!;
         _reactTimeOfDay = this.FindControl<ToggleSwitch>("ReactTimeOfDaySwitch")!;
         _reactBattery = this.FindControl<ToggleSwitch>("ReactBatterySwitch")!;
@@ -103,6 +105,8 @@ public partial class SettingsWindow : Window
         _expressive.IsCheckedChanged += (_, _) => Apply(s => s with { ExpressiveAnimations = _expressive.IsChecked == true });
         _expressive.IsCheckedChanged += (_, _) => _workWatch.IsEnabled = _expressive.IsChecked == true;
         _workWatch.IsCheckedChanged += (_, _) => Apply(s => s with { ReactToWork = _workWatch.IsChecked == true });
+        _expressive.IsCheckedChanged += (_, _) => _petPlay.IsEnabled = _expressive.IsChecked == true;
+        _petPlay.IsCheckedChanged += (_, _) => Apply(s => s with { PetsPlayTogether = _petPlay.IsChecked == true });
         _playfulDodge.IsCheckedChanged += (_, _) => Apply(s => s with { PlayfulDodge = _playfulDodge.IsChecked == true });
         _reactTimeOfDay.IsCheckedChanged += (_, _) => Apply(s => s with { ReactTimeOfDay = _reactTimeOfDay.IsChecked == true });
         _reactBattery.IsCheckedChanged += (_, _) => Apply(s => s with { ReactBattery = _reactBattery.IsChecked == true });
@@ -240,6 +244,8 @@ public partial class SettingsWindow : Window
             _expressive.IsChecked = c.ExpressiveAnimations;
             _workWatch.IsChecked = c.ReactToWork;
             _workWatch.IsEnabled = c.ExpressiveAnimations;
+            _petPlay.IsChecked = c.PetsPlayTogether;
+            _petPlay.IsEnabled = c.ExpressiveAnimations;
             _playfulDodge.IsChecked = c.PlayfulDodge;
             _reactTimeOfDay.IsChecked = c.ReactTimeOfDay;
             _reactBattery.IsChecked = c.ReactBattery;

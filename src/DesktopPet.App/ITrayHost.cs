@@ -25,6 +25,9 @@ public interface ITrayHost : IDisposable
     event Action? SettingsRequested;
     event Action? RestoreIconsRequested;
 
+    /// <summary>Toys (0.3.0): ThrowBall, LaserPointer, GiveTreat or PutToysAway was picked.</summary>
+    event Action<TrayCommand>? ToyRequested;
+
     /// <summary>Called each time the menu opens to pull fresh item state (UI thread).</summary>
     Func<TrayMenuState>? MenuStateProvider { set; }
 

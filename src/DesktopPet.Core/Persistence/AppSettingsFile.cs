@@ -58,7 +58,9 @@ public sealed record AppSettingsFile(
     bool ReactWindows = false,   // D-08: window reactions are opt-in
     string Movement = MovementModes.TaskbarSetting, // where the pet walks: "taskbar" (platformer, default) or "desktop"
     [property: JsonConverter(typeof(OnUnlessFalseConverter))]
-    bool ReactToWork = true)     // "React to how you work": on by default; only a literal false turns it off
+    bool ReactToWork = true,     // "React to how you work": on by default; only a literal false turns it off
+    [property: JsonConverter(typeof(OnUnlessFalseConverter))]
+    bool PetsPlayTogether = true) // the play-together switch (pets play with each other): on by default; only a literal false turns it off
 {
     public const int CurrentSchema = 2;
 

@@ -4,6 +4,41 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Project page
+
+#### Added
+- README: a lineup of the five pets and an illustrated desktop scene near the top, a download link to the latest release and a short "What it does" list. Both images are generated from the real pet frames by the in-repo ArtGen tool (`--readme-art docs/images`); the window and taskbar in the scene are plain drawn shapes.
+- GitHub issue forms for bug reports (app and Windows version, where the pet walks, which pets, steps, what happened and what you expected, where the logs are) and feature requests; security reports are pointed to private vulnerability reporting (SECURITY.md).
+
+### Pets play together
+
+Verified by automated tests only (planner, per-game state machines, bowl sharing, agent moves and source guards). It has not been seen on screen, and the idle CPU script could not give a result (the pet windows were hidden behind a full-screen or maximized window during the run). It adds no timer or wakeup of its own.
+
+#### Added
+- New setting **Pets play together** (Settings, Appearance, under Expressive animations; on by default, greyed out and inactive while Expressive animations is off; saved as `petsPlayTogether`, a missing or unreadable value means on). Nothing runs with one pet.
+- Two awake, idle pets that are fairly close (same floor in Taskbar and windows mode) now and then play, at most once every 2 minutes per pair: **tag** (chase, catch, swap roles twice, then rest facing each other), a **play-fight** (meet, wiggle and bounce, run apart; a goose always wins), **grooming** (one licks the other, which looks happy; the cat grooms most, the hamster and the gecko are groomed most) and a **cuddle nap** (a sleepy pet lies down beside a pet sleeping where it is). The dog starts tag and play-fights most often; skin packs are neutral.
+- **Bowl sharing**: a second hungry pet eats beside the first instead of waiting. The goose eats first but still shares.
+- Calm keeps only grooming, the cuddle nap and bowl sharing. Nothing runs while a pet is held, eating, in the house, climbing, peeking or reading-napping, mid-prank, during full-screen apps, pause, hide or lock.
+- A suppression input (`PetController.PetPlaySuppressed`) stops all of it while set, for example while a toy is out.
+
+#### Changed
+- While Pets play together is on, tag replaces the old one-way chase between pets. With it off (or Expressive animations off) the old chase works as before.
+
+#### Not included
+- Riding (a hamster or gecko on a dog's or goose's back) was left out: every pet is drawn at the same size, so the rider would be as big as the carrier.
+
+### Toys
+
+Verified by automated tests only (ball physics in both movement modes, monitor confinement, the 5-minute ball expiry, the fetch race/carry/drop rules, laser chase targeting and its 60-second timeout, the 3-an-hour treat limit on a fake clock, the pet's toy moves, and source guards for the safety wiring). Not seen on screen by a person. With no toy out the toys add no timer and no wakeup.
+
+#### Added
+- Tray menu: **Throw a ball**, **Laser pointer** (checked while on), **Give a treat** and **Put toys away**. No Settings switch.
+- Ball: appears next to a pet and pops up; drag and throw it like the pet. It bounces on the taskbar and window tops (Taskbar and windows) or slides and bounces off the screen edges (Whole desktop), and stays on the monitor it was thrown on. Pets on that monitor race for it; the first picks it up in its mouth, carries it back toward the cursor and drops it; the others chase a little, then give up. Untouched for 5 minutes, it disappears. Only the ball's own pixels catch the mouse.
+- Laser pointer: a small red dot follows the cursor smoothly with a small offset; it never catches clicks, never moves the real cursor and never starts the cursor prank. Pets chase and pounce (taskbar: run under it and jump when in reach). Off after 60 seconds, on the tray item again, or with the panic hotkey.
+- Treats: one drops from the top of the screen to the hungriest free pet, which catches and eats it, looks happy and gets a little less hungry. At most 3 an hour, then the item reads "Give a treat (full for now)". Treats do not fill the bowl.
+- Sounds (with Play sounds on): a soft squeak for a hard ball bounce or catch, a crunch for a treat, a tiny chirp for a laser pounce. Samples are in `artifacts/sounds/`.
+- Safety: toys hide during full-screen apps and pause; panic and Hide pet put them all away; pranks, the window peek and the reading nap wait while a toy is out; `ToysActive` lets pet-to-pet play hold off.
+
 ## [0.2.0] - 2026-12-11
 
 React to how you work, sounds for every built-in pet, and a new goose. Unsigned beta.

@@ -51,6 +51,9 @@ public sealed unsafe class NativeTrayIcon : IDisposable
     public event Action? SettingsRequested;
     public event Action? RestoreIconsRequested;
 
+    /// <summary>Toys (0.3.0): Throw a ball, Laser pointer, Give a treat or Put toys away was picked.</summary>
+    public event Action<TrayCommand>? ToyRequested;
+
     /// <summary>Called each time the menu opens to get fresh item state. UI thread.</summary>
     public Func<TrayMenuState>? StateProvider { get; set; }
 
@@ -316,6 +319,9 @@ public sealed unsafe class NativeTrayIcon : IDisposable
             case TrayCommand.RestoreIcons: RestoreIconsRequested?.Invoke(); break;
             case TrayCommand.DebugOverlay: DebugOverlayToggleRequested?.Invoke(); break;
             case TrayCommand.Quit: QuitRequested?.Invoke(); break;
+            case TrayCommand.ThrowBall or TrayCommand.LaserPointer or TrayCommand.GiveTreat or TrayCommand.PutToysAway:
+                ToyRequested?.Invoke((TrayCommand)cmd);
+                break;
         }
     }
 

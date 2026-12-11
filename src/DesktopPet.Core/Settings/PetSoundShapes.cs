@@ -99,6 +99,21 @@ internal static class PetSoundShapes
                 r.Note(0, 0.24, HonkPitch(320), Honk, 0.025, 0.05);
                 r.Note(0.29, 0.25, HonkPitch(380), Honk, 0.02, 0.06);
                 break;
+            case ToneKind.BallSqueak:
+                // A soft rubber-toy "squee": a quick up-down sine with a little wobble.
+                r.Note(0, 0.12, u => 1250 + 600 * Math.Sin(Math.PI * u) + 60 * Math.Sin(TwoPi * 6 * u), Math.Sin, 0.012, 0.04);
+                break;
+            case ToneKind.TreatCrunch:
+                // "Crunch-crunch": two short bursts of bright filtered noise with a tiny low knock under each.
+                r.Noise(0, 0.08, 0.9, 0.004, 0.05, smooth: 0.55);
+                r.Note(0, 0.05, u => 260 - 80 * u, Math.Sin, 0.004, 0.03, level: 0.35, decay: 0.02);
+                r.Noise(0.11, 0.1, 0.8, 0.004, 0.06, smooth: 0.45);
+                r.Note(0.11, 0.05, u => 230 - 70 * u, Math.Sin, 0.004, 0.03, level: 0.3, decay: 0.02);
+                break;
+            case ToneKind.LaserChirp:
+                // A tiny excited "prrt!": a fast rising chip with a quick trill.
+                r.Note(0, 0.11, u => 1500 + 1100 * u, (p, u) => SoftSquare(p, u) * (0.7 + 0.3 * Math.Sin(TwoPi * 30 * 0.11 * u)), 0.01, 0.03);
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind));
         }

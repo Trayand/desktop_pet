@@ -1,0 +1,36 @@
+name: Feature request
+description: An idea for the pets or the app.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. This is a small hobby project, so not every idea can be built, but each one is read. Please check the open issues first in case someone already asked.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe what the pet or the app should do.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it be nice?
+      description: What would it make better or more fun for you?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - A new pet or animation
+        - How the pets behave
+        - Toys, food or the house
+        - Settings or the tray menu
+        - Custom skins
+        - Something else
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else (optional)
+      description: Sketches, examples from other apps, or limits you can think of. Desktop effects on other programs must stay opt-in and reversible.

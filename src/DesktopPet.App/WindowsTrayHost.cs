@@ -19,6 +19,7 @@ public sealed class WindowsTrayHost : ITrayHost
     public event Action? SettingsRequested;
     public event Action? RestoreIconsRequested;
     public event Action? IconLost;
+    public event Action<TrayCommand>? ToyRequested;
 
     public Func<TrayMenuState>? MenuStateProvider { set => _icon.StateProvider = value; }
 
@@ -35,6 +36,7 @@ public sealed class WindowsTrayHost : ITrayHost
         _icon.SettingsRequested += () => SettingsRequested?.Invoke();
         _icon.RestoreIconsRequested += () => RestoreIconsRequested?.Invoke();
         _icon.IconLost +=() => IconLost?.Invoke();
+        _icon.ToyRequested += c => ToyRequested?.Invoke(c);
     }
 
     public bool Show() => _icon.Show();

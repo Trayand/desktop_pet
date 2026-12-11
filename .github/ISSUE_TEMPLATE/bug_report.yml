@@ -1,0 +1,76 @@
+name: Bug report
+description: Something the pet or the app does wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Security problems should not go here: see SECURITY.md (private vulnerability reporting).
+
+        **Logs help a lot.** In the app's Settings press **Open logs folder** (it is `%APPDATA%\DesktopPet\logs`) and attach the newest log file below. Logs never contain window titles, icon names or anything you typed, and your Windows profile path is replaced by `%USERPROFILE%`. They are plain text, so feel free to look them over first.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: The release you installed, for example 0.2.0. Windows Settings > Apps > Installed apps shows it next to Desktop Pet; otherwise name the release you downloaded.
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R, type `winver` and press Enter.
+      placeholder: "Windows 11 24H2 (build 26100)"
+    validations:
+      required: true
+  - type: dropdown
+    id: movement
+    attributes:
+      label: Where your pet walks
+      description: Settings, Appearance, Where your pet walks.
+      options:
+        - Taskbar and windows (default)
+        - Whole desktop
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: pets
+    attributes:
+      label: Which pets were out?
+      options:
+        - label: Cat
+        - label: Hamster
+        - label: Dog
+        - label: Gecko
+        - label: Goose
+        - label: A custom skin pack
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do, step by step? Mention any switches you changed in Settings (pranks, sounds, activity, multiple monitors, display scaling).
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshot, recording or log file (optional)
+      description: Drag files here. Please check a screenshot does not show anything private on your desktop.

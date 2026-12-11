@@ -293,7 +293,7 @@ internal sealed partial class PetInstance
                 // D-17: the controller only supplies targets and bias; the agent decides when to eat or go home.
                 if (_needs.ExpireFood(DateTimeOffset.UtcNow)) _props?.SetBowlFull(false);
                 // D-02: only the bowl claimant (decided by the coordinator pass) is given the food target.
-                var foodTarget = _host.HostHoldsBowl(this) && _needs.HasFood ? _props?.FoodTarget : null;
+                var foodTarget = _host.HostHoldsBowl(this) && _needs.HasFood ? _host.HostFoodTargetFor(this, _props?.FoodTarget) : null;
                 _agent.SetFood(foodTarget);
                 // Owner feedback: a hungry pet with an empty bowl waits by it.
                 _agent.SetBowlSpot(foodTarget is null && _needs.Current.Hunger < NeedsThresholds.Hungry ? _props?.BowlSpot : null);

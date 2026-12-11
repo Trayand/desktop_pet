@@ -45,6 +45,12 @@ public sealed partial class PetController
             _pairTargetId = null;
             return;
         }
+        if (PetPlayOwnsChase)
+        {
+            // "Pets play together" is on: tag (PetController.PetPlay.cs) replaces this one-way chase; a running pair ends.
+            if (_pairChaserId is { } running) EndPair(FindPet(running));
+            return;
+        }
         if (_pairChaserId is not null)
         {
             ContinuePair(now);

@@ -62,6 +62,7 @@ public sealed partial class PetController
             if (gates.On && !_workFgKnown) NoteWorkForeground(WindowSurfaces.GetForegroundId(), false);
             var cue = _work.Sample(now, idleMs, gates);
             if (!gates.On) return;
+            if (ToysOut) return; // toys out (PetController.Toys.cs): the peek and the reading nap wait, the pets are playing
             if (cue != WorkCue.None) RunWorkCues(cue, now);
             if (_workPeekCheckAt is { } at && now - at < WorkWatch.EvalInterval) return;
             _workPeekCheckAt = now;

@@ -14,6 +14,15 @@ public sealed class PropClaims
     public bool HoldsBowl(int id) => BowlClaimant == id;
     public bool HoldsHouse(int id) => HouseOccupant == id;
 
+    /// <summary>"Pets play together": a second hungry pet eating beside the claimant (see <see cref="BowlShare"/>); null when none.</summary>
+    public int? BowlPartner { get; private set; }
+
+    /// <summary>True when <paramref name="id"/> eats beside the claimant (it is given the food target too).</summary>
+    public bool SharesBowl(int id) => BowlPartner == id && BowlClaimant is not null;
+
+    /// <summary>Sets (or clears) the bowl partner; the claimant itself is never its own partner.</summary>
+    public void SetBowlPartner(int? id) => BowlPartner = id is { } p && p != BowlClaimant ? p : null;
+
     /// <summary>Keeps the current eligible claimant, else picks the hungriest eligible pet (lowest id on ties).</summary>
     public int? ClaimBowl(IReadOnlyList<PetSnapshot> pets)
     {
@@ -27,6 +36,7 @@ public sealed class PropClaims
                 || (p.Hunger == best.Value.Hunger && p.Id < best.Value.Id)) best = p;
         }
         BowlClaimant = best?.Id;
+        if (BowlPartner == BowlClaimant) BowlPartner = null; // a partner that became the claimant is no longer a partner
         return BowlClaimant;
     }
 
@@ -49,6 +59,7 @@ public sealed class PropClaims
     public void Release(int id)
     {
         if (BowlClaimant == id) BowlClaimant = null;
+        if (BowlPartner == id) BowlPartner = null;
         if (HouseOccupant == id) HouseOccupant = null;
     }
 
@@ -56,6 +67,7 @@ public sealed class PropClaims
     public void ReleaseHidden(IReadOnlyList<PetSnapshot> pets)
     {
         if (BowlClaimant is { } b && Find(pets, b) is not { Eligible: true }) BowlClaimant = null;
+        if (BowlPartner is { } s && Find(pets, s) is not { Eligible: true }) BowlPartner = null;
         if (HouseOccupant is { } h && !(Find(pets, h) is { Visible: true, Held: false } o && o.Finite)) HouseOccupant = null;
     }
 

@@ -10,15 +10,28 @@ public enum TrayCommand
     RestoreIcons = 5,
     DebugOverlay = 6,
     Quit = 7,
+    // Toys (0.3.0).
+    ThrowBall = 8,
+    LaserPointer = 9,
+    GiveTreat = 10,
+    PutToysAway = 11,
 }
 
-public readonly record struct TrayMenuState(bool Paused, bool Concealed, bool BowlHasFood, bool DebugChecked, bool IncludeDebug);
+/// <summary>
+/// What the tray menu shows. The toy fields (0.3.0) default to "no toy out": <paramref name="LaserOn"/> checks the laser item,
+/// <paramref name="TreatsFull"/> disables and relabels "Give a treat" once the hourly allowance is used up.
+/// </summary>
+public readonly record struct TrayMenuState(bool Paused, bool Concealed, bool BowlHasFood, bool DebugChecked, bool IncludeDebug,
+    bool LaserOn = false, bool TreatsFull = false);
 
 public sealed record TrayMenuItem(TrayCommand? Command, string Label, bool Enabled, bool Checked, bool IsSeparator);
 
-/// <summary>Pure tray menu content (D-23, D-06, D-07).</summary>
+/// <summary>Pure tray menu content (D-23, D-06, D-07; toys 0.3.0).</summary>
 public static class TrayMenuModel
 {
+    public const string GiveTreatLabel = "Give a &treat";
+    public const string GiveTreatFullLabel = "Give a &treat (full for now)";
+
     public static IReadOnlyList<TrayMenuItem> Build(TrayMenuState state)
     {
         var items = new List<TrayMenuItem>
@@ -26,6 +39,11 @@ public static class TrayMenuModel
             Item(TrayCommand.PauseResume, state.Paused ? "&Resume" : "&Pause"),
             Item(TrayCommand.HideShow, state.Concealed ? "Sho&w pet" : "&Hide pet"),
             Item(TrayCommand.Feed, "&Feed the pet", enabled: !state.BowlHasFood),
+            Separator(),
+            Item(TrayCommand.ThrowBall, "Throw a &ball"),
+            Item(TrayCommand.LaserPointer, "&Laser pointer", isChecked: state.LaserOn),
+            Item(TrayCommand.GiveTreat, state.TreatsFull ? GiveTreatFullLabel : GiveTreatLabel, enabled: !state.TreatsFull),
+            Item(TrayCommand.PutToysAway, "Put toys &away"),
             Separator(),
             Item(TrayCommand.Settings, "&Settings..."),
             Item(TrayCommand.RestoreIcons, "Restore my &icons"),

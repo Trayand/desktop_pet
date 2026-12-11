@@ -17,7 +17,7 @@
 #   5. The update feed URL is set in src/DesktopPet.App/VelopackUpdateSource.cs.
 #   6. Push the tag, approve the two SignPath requests, review the draft, then publish it yourself.
 #
-# SignPath action inputs below are ASSUMED from documentation searches. Check the action's own action.yml before use.
+# SignPath action input names were checked against the action.yml at the pinned commit (a2c5b60, v3) on 2026-12-11; connector-url keeps its default. The project, policy and artifact-configuration slugs must match what the owner creates in SignPath.
 name: Release
 
 on:
@@ -122,7 +122,7 @@ jobs:
           name: publish-unsigned
           path: artifacts/publish
 
-      # ASSUMED inputs (SignPath GitHub action). Owner approves this request in SignPath.
+      # SignPath stage 1 (inputs checked against action.yml). Owner approves this request in SignPath.
       - name: Sign own binaries (SignPath, stage 1)
         uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
         with:
@@ -133,6 +133,8 @@ jobs:
           artifact-configuration-slug: publish
           github-artifact-id: ${{ steps.upload-publish.outputs.artifact-id }}
           wait-for-completion: true
+          # The owner approves each request by hand; the action default (600 s) is too short for that.
+          wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: artifacts/publish-signed
 
       # Same arguments as scripts/pack.ps1, but over the signed publish folder (pack.ps1 would publish again).
@@ -151,7 +153,7 @@ jobs:
             artifacts/releases/*Setup.exe
             artifacts/releases/*Portable.zip
 
-      # ASSUMED inputs. Second owner approval: Setup.exe, and in the Portable zip the root stub (named "Desktop Pet.exe" because of --packTitle; verified locally by verify-portable-layout.ps1) and Update.exe. Owner: use that exact name in the SignPath artifact configuration.
+      # SignPath stage 2 (inputs checked against action.yml). Second owner approval: Setup.exe, and in the Portable zip the root stub (named "Desktop Pet.exe" because of --packTitle; verified locally by verify-portable-layout.ps1) and Update.exe. Owner: use that exact name in the SignPath artifact configuration.
       - name: Sign installer and stub (SignPath, stage 2)
         uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
         with:
@@ -162,6 +164,8 @@ jobs:
           artifact-configuration-slug: installer
           github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
           wait-for-completion: true
+          # The owner approves each request by hand; the action default (600 s) is too short for that.
+          wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: artifacts/installer-signed
 
       - name: Replace unsigned installer files with the signed ones

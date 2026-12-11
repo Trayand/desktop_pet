@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/Trayand/desktop_pet/security/advisories/new
+    about: Please do not open a public issue for security problems. Use private vulnerability reporting, as described in SECURITY.md.
+  - name: How to use Desktop Pet
+    url: https://github.com/Trayand/desktop_pet/blob/HEAD/docs/USAGE.md
+    about: The usage guide covers the tray menu, Settings, the panic hotkey and troubleshooting.

@@ -33,6 +33,8 @@
       <StackPanel Margin="24,0,0,0" Spacing="4">
         <CheckBox x:Name="WorkWatchCheck" Content="React to how you work" AutomationProperties.Name="React to how you work" />
         <TextBlock Text="I peek at the window you are using, cheer when you are busy, doze while you read and remind you to take a break. I only notice when input happens, never what you type or which app it is." TextWrapping="Wrap" Opacity="0.7" />
+        <CheckBox x:Name="PetPlayCheck" Content="Pets play together" AutomationProperties.Name="Pets play together" />
+        <TextBlock Text="With two or more pets out they play tag, play-fight, groom each other, nap side by side and share the bowl. On Calm only the gentle ones." TextWrapping="Wrap" Opacity="0.7" />
       </StackPanel>
 
       <TextBlock Text="Playful" FontWeight="SemiBold" Margin="0,8,0,0" />

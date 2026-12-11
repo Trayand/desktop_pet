@@ -482,7 +482,7 @@ public sealed partial class PetController : IDisposable
     /// <summary>Attaches the one shared bowl portion to a pet's tracker (D-24). Called for every pet before it is created.</summary>
     internal void AttachSharedBowl(NeedsTracker needs) => needs.AttachSharedFood(_bowl);
 
-    internal bool HostHoldsBowl(PetInstance p) => _claims.HoldsBowl(p.Id);
+    internal bool HostHoldsBowl(PetInstance p) => _claims.HoldsBowl(p.Id) || _claims.SharesBowl(p.Id);
 
     internal bool HostHoldsHouse(PetInstance p) => _claims.HoldsHouse(p.Id);
 
@@ -512,6 +512,7 @@ public sealed partial class PetController : IDisposable
             houseSnaps.Add(_claims.HoldsHouse(q.Id) && !s.Asleep && !wantsHouse ? s with { Visible = false } : s with { Tired = wantsHouse });
         }
         _claims.ClaimBowl(_bowl.HasFood ? snaps : new List<PetSnapshot>());
+        UpdateBowlShare(snaps); // "Pets play together": a second hungry pet eats beside the claimant
         _claims.ClaimHouse(houseSnaps);
         SyncHouseLight();
     }
@@ -672,7 +673,7 @@ public sealed partial class PetController : IDisposable
         catch (Exception ex) { ReportFailure("Props refresh failed", ex); }
     }
 
-    private bool PropsMoving => _props is { IsAnimating: true };
+    private bool PropsMoving => _props is { IsAnimating: true } || ToysNeedFrames; // toys (PetController.Toys.cs) ride the same "moving" input
 
 
     // ---------------------------------------------------------------- loop
@@ -754,11 +755,14 @@ public sealed partial class PetController : IDisposable
             UpdateClaims(); // D-02, D-03: who may walk to the bowl and who may go home, decided once for all pets
             try { UpdateChasePair(now); } // D-10, D-34: one pet-to-pet chase pair at a time (PetController.Chase.cs); nothing runs below two pets
             catch (Exception ex) { ReportFailure("Pair chase failed", ex); }
+            try { UpdatePetPlay(now); } // "Pets play together" (PetController.PetPlay.cs); nothing runs below two pets or with it off
+            catch (Exception ex) { ReportFailure("Pet play failed", ex); }
             foreach (var p in _pets) // D-37(f): the per-pet body (sleep, glide, drag, icon hold, normal) lives in PetInstance.Tick
             {
                 try { p.Tick(now); }
                 catch (Exception ex) { ReportFailure("Tick failed", ex); } // D-22: own try per pet, shared failure budget
             }
+            TickToys(now); // PetController.Toys.cs: returns at once when no toy is out
             TickSounds(now); // PetController.Sounds.cs: snores and rare idle calls ride this tick; nothing when sounds are off
 
             PumpPranks();
@@ -881,6 +885,7 @@ public sealed partial class PetController : IDisposable
         if (Primary._paused == paused || _disposed) return;
         foreach (var q in _pets) q._paused = paused; // 11-11b: the user pause is global; every pet freezes on its own idle frame
         ApplyNeedsMode();
+        SyncToysOnPause(); // PetController.Toys.cs: toys hide while paused
         LocalLog.Default.Write("INFO", paused ? "User pause on" : "User pause off");
         if (paused)
         {
@@ -1356,6 +1361,7 @@ public sealed partial class PetController : IDisposable
                     break;
             }
         }
+        SyncToysOnPause(); // toys hide with the pets at once: this runs from window events, not only from the tick
     }
 
     // D-03/D-04/D-07/D-25: panic and user hide are independent latches; only ShowPet clears them.
@@ -1376,6 +1382,7 @@ public sealed partial class PetController : IDisposable
         // D-07: a panic stops every prank and restores (cursor released, windows and icons put back) BEFORE any hide work.
         if (reason == HideReason.Panic && first) PrankTrigger(() => _prank.OnPanic());
         AbortIconPlay(release: false);
+        PutToysAway(reason == HideReason.Panic ? "panic" : "hide"); // PetController.Toys.cs: ball, laser and treats go away
         foreach (var p in _pets)
         {
             var t = p._vis.Set(reason, true);
@@ -1612,6 +1619,7 @@ public sealed partial class PetController : IDisposable
             _agent.SetBias(_expr.Bias(p._rawBias, _activity));
         }
         ApplyWorkWatch(s); // "React to how you work" (PetController.WorkWatch.cs): after Expressive, which gates it
+        ApplyPetPlay(s); // "Pets play together" (PetController.PetPlay.cs): after Expressive, which gates it
 
         var pct = ScalePolicy.NormalizeUserPercent(s.PetScale);
         if (pct != _userScalePercent)
@@ -1677,7 +1685,7 @@ public sealed partial class PetController : IDisposable
             PrankKind.Windows => p?.Windows ?? false,
             _ => false,
         };
-        return new PrankContext(PrankHideReasons(), Primary._paused || _pause.IsPaused,
+        return new PrankContext(PrankHideReasons(), Primary._paused || _pause.IsPaused || ToysOut, // toys out: pranks wait
             (_pause.Mask & PauseReason.Lock) != 0, _fsMonitors.Count > 0, toggle);
     }
 
@@ -2338,6 +2346,7 @@ public sealed partial class PetController : IDisposable
         _tracker = null;
         try { _props?.Dispose(); } catch { }
         _props = null;
+        DisposeToys(); // PetController.Toys.cs
         _vd?.Dispose();
         _vd = null;
         try { (_shell as IDisposable)?.Dispose(); } catch { } // stops the shell worker (director/shell cleanup)

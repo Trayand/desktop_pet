@@ -11,7 +11,57 @@ public sealed class TrayMenuModelTests
     [Fact]
     public void Default_state_order()
     {
-        Labels(default).ShouldBe(new[] { "&Pause", "&Hide pet", "&Feed the pet", "-", "&Settings...", "Restore my &icons", "-", "&Quit" });
+        // 0.3.0: the toys group sits between Feed and Settings; every earlier item keeps its label and relative order.
+        Labels(default).ShouldBe(new[]
+        {
+            "&Pause", "&Hide pet", "&Feed the pet", "-",
+            "Throw a &ball", "&Laser pointer", "Give a &treat", "Put toys &away", "-",
+            "&Settings...", "Restore my &icons", "-", "&Quit",
+        });
+    }
+
+    [Fact]
+    public void Toy_items_have_stable_ids_and_dispatch_commands()
+    {
+        var items = TrayMenuModel.Build(default);
+        items.Single(i => i.Label == "Throw a &ball").Command.ShouldBe(TrayCommand.ThrowBall);
+        items.Single(i => i.Label == "&Laser pointer").Command.ShouldBe(TrayCommand.LaserPointer);
+        items.Single(i => i.Label == "Give a &treat").Command.ShouldBe(TrayCommand.GiveTreat);
+        items.Single(i => i.Label == "Put toys &away").Command.ShouldBe(TrayCommand.PutToysAway);
+        ((int)TrayCommand.ThrowBall).ShouldBe(8);
+        ((int)TrayCommand.PutToysAway).ShouldBe(11);
+    }
+
+    [Fact]
+    public void Laser_item_is_checked_while_on()
+    {
+        var on = TrayMenuModel.Build(new TrayMenuState(false, false, false, false, false, LaserOn: true));
+        on.Single(i => i.Command == TrayCommand.LaserPointer).Checked.ShouldBeTrue();
+        TrayMenuModel.Build(default).Single(i => i.Command == TrayCommand.LaserPointer).Checked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Treat_item_is_greyed_and_relabelled_when_full()
+    {
+        var full = TrayMenuModel.Build(new TrayMenuState(false, false, false, false, false, TreatsFull: true))
+            .Single(i => i.Command == TrayCommand.GiveTreat);
+        full.Enabled.ShouldBeFalse();
+        full.Label.ShouldBe("Give a &treat (full for now)");
+        TrayMenuModel.Mnemonic(full.Label).ShouldBe('T');
+        var open = TrayMenuModel.Build(default).Single(i => i.Command == TrayCommand.GiveTreat);
+        open.Enabled.ShouldBeTrue();
+        open.Label.ShouldBe("Give a &treat");
+    }
+
+    [Fact]
+    public void Mnemonics_stay_unique_with_the_toy_states()
+    {
+        for (var m = 0; m < 64; m++)
+        {
+            var st = new TrayMenuState((m & 1) != 0, (m & 2) != 0, (m & 4) != 0, (m & 8) != 0, true, (m & 16) != 0, (m & 32) != 0);
+            var letters = TrayMenuModel.Build(st).Where(x => !x.IsSeparator).Select(i => TrayMenuModel.Mnemonic(i.Label)!.Value).ToList();
+            letters.Distinct().Count().ShouldBe(letters.Count);
+        }
     }
 
     [Fact]

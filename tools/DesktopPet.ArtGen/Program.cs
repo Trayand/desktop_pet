@@ -11,6 +11,18 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        // README images: --readme-art <dir> writes pets-lineup.png and scene.png (the house and bowl come from the app's own
+        // PropSprites). Writes nothing else.
+        var readmeIdx = Array.IndexOf(args, "--readme-art");
+        if (readmeIdx >= 0 && readmeIdx + 1 < args.Length)
+        {
+            var props = new ReadmeProps(
+                size => ToBitmap(DesktopPet.Platform.Windows.PropSprites.House(size, occupied: true, DesktopPet.Core.HouseGuest.Hamster)),
+                size => ToBitmap(DesktopPet.Platform.Windows.PropSprites.Bowl(size, full: true)));
+            foreach (var path in ReadmeArt.Write(args[readmeIdx + 1], props)) Console.WriteLine("written: " + path + " (" + new FileInfo(path).Length + " bytes)");
+            return 0;
+        }
+
         // New species. --pet-packs <repoRoot> writes <repoRoot>/assets/builtin-pack-hamster, -dog, -gecko and -goose (strips +
         // pack.json). --pet-preview <dir> writes <species>-full.png (4x, one labelled row per strip), <species>-full-2x-a/b.png
         // (2x halves for a quick look) and <species>-actual.png (1x, next to the cat). Writes nothing else.
@@ -152,5 +164,13 @@ internal static class Program
             }
         }
         return 0;
+    }
+
+    /// <summary>Copies a premultiplied BGRA prop frame into a SkiaSharp bitmap.</summary>
+    private static SkiaSharp.SKBitmap ToBitmap(DesktopPet.Platform.Windows.FrameBuffer f)
+    {
+        var bmp = new SkiaSharp.SKBitmap(new SkiaSharp.SKImageInfo(f.Width, f.Height, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Premul));
+        System.Runtime.InteropServices.Marshal.Copy(f.Bgra, 0, bmp.GetPixels(), f.Bgra.Length);
+        return bmp;
     }
 }

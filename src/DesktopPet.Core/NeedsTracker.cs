@@ -105,6 +105,15 @@ public sealed class NeedsTracker
         _food.Take();
     }
 
+    /// <summary>Toys (0.3.0): a treat. Hunger eases a little; the bowl is not touched (treats never replace it).</summary>
+    public void Snack()
+    {
+        Current = Current with { Hunger = Math.Min(100, Current.Hunger + SnackAmount) };
+    }
+
+    /// <summary>How much a treat eases hunger (a bowl meal is 35).</summary>
+    public const double SnackAmount = 8;
+
     /// <returns>False when the rolling 10 minute cap (+30) is reached (D-03).</returns>
     public bool Pet(DateTimeOffset nowUtc)
     {

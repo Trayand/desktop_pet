@@ -438,6 +438,7 @@ public sealed partial class PetAgent
         LastEvents = r.Events;
         LastImpactSpeedArt = r.ImpactSpeedArt;
         if (_prankStage != CursorPrankStage.None && TickCursorPrank(r)) return; // the cursor prank runs its own stages
+        if (_toyStage != ToyPlayStage.None && TickToy(r)) return; // toys (PetAgent.Toys.cs) run their own stages too
 
         switch (Phase)
         {
@@ -655,9 +656,11 @@ public sealed partial class PetAgent
         _pounceAnim = null;
         _arrival = false;
         EndWorkStates(keepRequest: false);
+        EndPlayStates();
         _nextClip = null;
         Activity = PetActivity.None;
         if (InCursorPrank) _prankStage = CursorPrankStage.GaveUp; // any other reaction ends the cursor prank
+        _toyStage = ToyPlayStage.None; // and any toy play (PetAgent.Toys.cs)
     }
 
     public void Hold()
@@ -831,6 +834,7 @@ public sealed partial class PetAgent
             return;
         }
         if (_visitPending) { TickApproachVisit(r); return; }
+        if (_playMove) { TickPlayMove(r); return; } // "Pets play together" (PetAgent.PetPlay.cs)
         if (_eatPending || _homePending) { TickApproachProp(r); return; }
         if (_bowlWaitPending) { TickApproachBowl(r); return; }
         if (_playPending) { TickApproachPlay(r); return; }
@@ -1140,6 +1144,7 @@ public sealed partial class PetAgent
     {
         ClearIconRest();
         EndWorkStates(keepRequest: true);
+        EndPlayStates();
         _nextClip = null;
         WaitingByBowl = false;
         _bowlWaitPending = false;

@@ -15,6 +15,8 @@ public enum ToneKind
     Woof, WoofGreet,
     Chirp, ChirpGreet,
     Honk, HonkGreet,
+    // Toys (0.3.0): the ball squeak, the treat crunch and the laser pounce chirp (the same for every pet).
+    BallSqueak, TreatCrunch, LaserChirp,
 }
 
 /// <summary>Code-generated pet tones as RIFF/WAVE bytes (16-bit mono 22050 Hz). Pure and deterministic (D-08).</summary>
@@ -50,6 +52,9 @@ public static class ToneSynth
         ToneKind.ChirpGreet => 400,
         ToneKind.Honk => 260,
         ToneKind.HonkGreet => 540,
+        ToneKind.BallSqueak => 120,
+        ToneKind.TreatCrunch => 220,
+        ToneKind.LaserChirp => 110,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -71,6 +76,8 @@ public static class ToneSynth
         ToneKind.Snore => 0.35,
         ToneKind.Purr => 0.5,
         ToneKind.Thud => 0.55,
+        ToneKind.BallSqueak or ToneKind.LaserChirp => 0.5,
+        ToneKind.TreatCrunch => 0.6,
         ToneKind.ThudHard => 0.9,
         ToneKind.PickUp or ToneKind.Squeak or ToneKind.SqueakGreet or ToneKind.Chirp or ToneKind.ChirpGreet => 0.7,
         ToneKind.Bubble or ToneKind.Eat or ToneKind.Petting => 1.0,
