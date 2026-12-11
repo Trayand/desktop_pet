@@ -11,6 +11,33 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        // v3 side-view cat: --cat-v3 <packDir> and/or --cat-v3-sheet <png> [--only a,b] [--scale n]. Writes nothing else.
+        string? v3Dir = null, v3Sheet = null, only = null;
+        var scale = 4;
+        for (var i = 0; i + 1 < args.Length; i++)
+        {
+            if (args[i] == "--cat-v3") v3Dir = args[i + 1];
+            else if (args[i] == "--cat-v3-sheet") v3Sheet = args[i + 1];
+            else if (args[i] == "--only") only = args[i + 1];
+            else if (args[i] == "--scale") scale = int.Parse(args[i + 1]);
+        }
+        if (v3Dir != null || v3Sheet != null)
+        {
+            if (v3Dir != null)
+            {
+                Directory.CreateDirectory(v3Dir);
+                foreach (var (name, bytes) in CatV3Art.Generate()) File.WriteAllBytes(Path.Combine(v3Dir, name), bytes);
+                Console.WriteLine("v3 pack written: " + v3Dir + " (" + CatV3Art.Strips().Sum(s => s.Frames) + " frames)");
+            }
+            if (v3Sheet != null)
+            {
+                var names = only?.Split(',');
+                File.WriteAllBytes(v3Sheet, CatV3Art.Sheet(scale, 9, names == null ? null : names.Contains));
+                Console.WriteLine("v3 sheet written: " + v3Sheet);
+            }
+            return 0;
+        }
+
         string? outDir = null, previewPath = null, packsRoot = null, goldensPath = null, contactPath = null;
         for (var i = 0; i < args.Length; i++)
         {

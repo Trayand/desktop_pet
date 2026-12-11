@@ -179,7 +179,9 @@ foreach ($f in $failures) { $lines += "- FAILED: $f" }
 $lines += '- Real Run key value names before/after: ' + $(if (($runNamesBefore -join '|') -eq ($runNamesAfter -join '|')) { 'identical' } else { 'DIFFERENT' })
 $lines += ''
 $section = ($lines -join "`r`n")
-if (Test-Path -LiteralPath $ResultsFile) {
+if (-not (Test-Path -LiteralPath (Split-Path -Parent $ResultsFile))) {
+    Write-Host ('SKIP record: results folder not present (maintainer-only): {0}' -f $ResultsFile)
+} elseif (Test-Path -LiteralPath $ResultsFile) {
     $existing = Get-Content -LiteralPath $ResultsFile -Raw
     $idx = $existing.IndexOf('## Update feed check')
     $rest = if ($idx -ge 0) { $existing.Substring($idx) } else { '' }

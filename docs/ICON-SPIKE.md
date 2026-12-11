@@ -2,15 +2,15 @@
 
 ## Why this exists
 
-The desktop-icon, cursor and window pranks use Windows shell tricks that nobody has proven safe on a real Windows 11 PC yet. Until a test proves each one, the app keeps that prank switched off (Settings shows "Off: not verified on this PC yet"). This spike is the test.
+The desktop-icon, cursor and window pranks use Windows shell tricks that nobody has proven safe on a real Windows 11 PC yet. This spike is the test for them.
 
-**The build pipeline did NOT run this spike.** Nothing here has been run on any desktop. Every result below is empty until you fill it in.
+**The spike has not been run.** The owner made all three pranks available on 2026-12-11 without it, knowing these checks were never done. Each prank is still off by default and runs only after the user turns it on and confirms the consent window, and it is still stopped by the panic hotkey, Pause, fullscreen, lock and idle rules. Running the spike is still useful to find problems; every result below is empty until you fill it in.
 
 ## Safety first: use a second account
 
-Windows 11 Home has no Sandbox, so the plan is a throwaway second account. You declined creating it on 2026-11-05, so everything stays off until you choose to do this. Nothing in the app breaks if you never do.
+Windows 11 Home has no Sandbox, so use a throwaway second account. Nothing in the app needs this spike to run.
 
-1. Settings, Accounts, Other users, Add account. Make a standard (not administrator) local account named something ending in `_petspike`, for example `pet_petspike`. (O-1)
+1. Settings, Accounts, Other users, Add account. Make a standard (not administrator) local account named something ending in `_petspike`, for example `pet_petspike`.
 2. Sign in to it. Put exactly five test shortcuts on its desktop (new text files are fine). Keep the desktop under 50 items.
 3. Turn OFF View, Auto arrange icons, and View, Align icons to grid, unless a step asks otherwise.
 4. Copy this repository to that account (or build it from there).
@@ -66,9 +66,9 @@ To run W5 crash mode: `dotnet run --project tools/IconSpike -c Release -- --step
 
 ## Verdict rules
 
-- A prank is turned on only if every matching step PASSes, on a real run, and you have looked at the results yourself.
-- Any FAIL, any surprise, or any step you could not run means that prank stays off.
-- Mixed results (for example W1 passes, W5 fails) mean it stays off.
+- A prank is proven only if every matching step PASSes, on a real run, and you have looked at the results yourself.
+- Any FAIL, any surprise, or any step you could not run means that prank is not proven; consider switching its constant back to `false` (below).
+- Mixed results (for example W1 passes, W5 fails) mean it is not proven.
 - Re-run after a Windows feature update, since shell internals can change.
 
 ## Results template
@@ -96,14 +96,12 @@ To run W5 crash mode: `dotnet run --project tools/IconSpike -c Release -- --step
 
 If S0 reports the shell as unsupported, the hand-written shell interface layouts are not yet confirmed in the app code (ShellIds.LayoutsConfirmed). That is a separate code decision for the developer, not something the spike fixes.
 
-## Turning a prank on for real
+## The verified constants
 
-Only a human edit turns a prank on. The spike tool never changes these settings. After a PASS on the matching steps, edit ONE constant in `src/DesktopPet.Core/Prank/PrankVerification.cs`, rebuild, and the Settings status line changes from "Off: not verified on this PC yet".
+Only a human edit changes these constants; the spike tool never does. They live in `src/DesktopPet.Core/Prank/PrankVerification.cs`. Since 2026-12-11 all three are `true` by owner decision, without the spike. Setting one back to `false` and rebuilding makes that prank unavailable again (Settings shows "Off: not verified on this PC yet"). The table lists what the spike would need for each:
 
 | Constant | Needs |
 |----------|-------|
-| `IconsVerified` | W1, W4 and W5 pass, plus journal replay on startup and TaskbarCreated handling (D-13) |
+| `IconsVerified` | W1, W4 and W5 pass, plus journal replay on startup and TaskbarCreated handling |
 | `CursorVerified` | C1, C2 and C3 pass |
 | `WindowsVerified` | T9 and T10 pass |
-
-Change `false` to `true` for just the prank you proved. Leave the others `false`.

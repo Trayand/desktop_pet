@@ -200,15 +200,33 @@ public class DesktopShellTests
     }
 
     [Fact]
-    public void Default_verifier_is_PrankVerification_and_refuses()
+    public void Default_verifier_is_PrankVerification_and_reaches_the_fake_source()
     {
-        PrankVerification.IconsVerified.ShouldBeFalse();
+        // Owner decision 2026-12-11: IconsVerified is true, so the default verifier lets a move reach the source.
+        // Only a fake source is used here; the explicit-false verifier refusal is covered by the Rig tests above.
+        PrankVerification.IconsVerified.ShouldBeTrue();
+        var factoryCalls = 0;
+        var src = new FakeSource();
+        using var worker = new ShellWorker("DesktopPet.Shell", 2, null, null, false);
+        using var shell = new DesktopShell(
+            sourceFactory: () => { factoryCalls++; return src; },
+            worker: worker,
+            iconsVerified: null,
+            hiddenReader: () => false);
+        shell.MoveIcon(IconNameHash.Compute("Beta"), 5, 6, MovePurpose.Apply).Ok.ShouldBeTrue();
+        src.LastMove.ShouldBe((1, 5, 6));
+        factoryCalls.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public void Explicit_false_verifier_refuses_before_any_work()
+    {
         var factoryCalls = 0;
         using var worker = new ShellWorker("DesktopPet.Shell", 2, null, null, false);
         using var shell = new DesktopShell(
             sourceFactory: () => { factoryCalls++; return new FakeSource(); },
             worker: worker,
-            iconsVerified: null);
+            iconsVerified: () => false);
         shell.MoveIcon(IconNameHash.Compute("a"), 1, 1, MovePurpose.Apply).Failure.ShouldBe(ShellFailure.Refused);
         worker.JobsEnqueued.ShouldBe(0);
         factoryCalls.ShouldBe(0);

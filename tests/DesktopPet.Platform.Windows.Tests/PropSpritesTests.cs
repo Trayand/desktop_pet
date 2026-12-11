@@ -34,23 +34,23 @@ public class PropSpritesTests
     }
 
     [Fact]
-    public void House_occupied_differs_only_in_top_right_region()
+    public void House_occupied_differs_only_in_the_Zz_and_doorway_regions()
     {
+        // Owner feedback: the sleeping head now shows in the doorway (x 22..42, y 42..64) besides the Zz (top right).
         var p = PropSprites.House(64, occupied: false);
         var o = PropSprites.House(64, occupied: true);
-        var diffs = 0;
+        int zz = 0, door = 0;
         for (var y = 0; y < 64; y++)
             for (var x = 0; x < 64; x++)
             {
                 var i = (y * 64 + x) * 4;
-                if (!p.Bgra.AsSpan(i, 4).SequenceEqual(o.Bgra.AsSpan(i, 4)))
-                {
-                    diffs++;
-                    x.ShouldBeGreaterThanOrEqualTo(36);
-                    y.ShouldBeLessThanOrEqualTo(16);
-                }
+                if (p.Bgra.AsSpan(i, 4).SequenceEqual(o.Bgra.AsSpan(i, 4))) continue;
+                if (x >= 36 && y <= 16) zz++;
+                else if (x >= 22 && x <= 42 && y >= 42) door++;
+                else throw new Xunit.Sdk.XunitException($"unexpected change at ({x},{y})");
             }
-        diffs.ShouldBeGreaterThan(0);
+        zz.ShouldBeGreaterThan(0);
+        door.ShouldBeGreaterThan(40);
     }
 
     [Fact]

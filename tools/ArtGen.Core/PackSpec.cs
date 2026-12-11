@@ -66,10 +66,16 @@ public static class PackSpec
     }
 
     /// <summary>pack.json for the v2 built-in pack: stable key order, invariant numbers, LF endings, no BOM.</summary>
-    public static string ManifestJson()
+    public static string ManifestJson() => ManifestJson("Calico", Strips);
+
+    /// <summary>Same manifest layout and variants for another strip table (v3).</summary>
+    public static string ManifestJson(string name, IReadOnlyList<StripSpec> Strips) => ManifestJson(name, Strips, Variants);
+
+    /// <summary>Same manifest layout for another strip table and variant list (v3).</summary>
+    public static string ManifestJson(string name, IReadOnlyList<StripSpec> Strips, IReadOnlyList<VariantSpec> Variants)
     {
         var sb = new StringBuilder();
-        sb.Append("{\n  \"schemaVersion\": 2,\n  \"name\": \"Calico\",\n  \"frameWidth\": 64,\n  \"frameHeight\": 64,\n  \"facesLeft\": false,\n");
+        sb.Append("{\n  \"schemaVersion\": 2,\n  \"name\": \"").Append(name).Append("\",\n  \"frameWidth\": 64,\n  \"frameHeight\": 64,\n  \"facesLeft\": false,\n");
         sb.Append("  \"animations\": {\n");
         for (var i = 0; i < Strips.Count; i++)
         {

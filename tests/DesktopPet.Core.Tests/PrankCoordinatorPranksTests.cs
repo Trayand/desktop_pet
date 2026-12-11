@@ -245,16 +245,47 @@ public class PrankCoordinatorPranksTests
             ForegroundSafe: true, IconShell: IconShellState.Ready));
 
     [Fact]
-    public void Real_gate_with_verified_constants_false_produces_no_effects_in_24_hours()
+    public void Real_gate_without_acknowledgement_produces_no_effects_in_24_hours()
     {
+        // Owner decision 2026-12-11: the verified constants are true, so the per-kind acknowledgement is what keeps
+        // the real gate closed here; everything else is clear, toggles forced on. NotAcknowledged may schedule
+        // blocked rechecks (only ToggleOff, NotImplemented and KindNotVerified are wake-free), but nothing may run.
         var r = new CoordRig();
         AddWindow(r);
-        r.Evaluate = k => PrankGate.Evaluate(k, AllClear());
+        var noAck = AllClear() with { Env = AllClear().Env with { Acknowledged = false } };
+        r.Evaluate = k => PrankGate.Evaluate(k, noAck);
+        r.Coord.Start();
+        for (var s = 0; s < 24 * 3600; s++)
+        {
+            r.Coord.Tick();
+            r.Advance(1);
+        }
+
+        Assert.Equal(0, r.Shell.WriteCount);
+        Assert.Equal(0, r.Cursor.SetPosCalls);
+        Assert.Equal(0, r.Windows.SetPositionCalls);
+        Assert.Null(r.Coord.Active);
+    }
+
+    [Fact]
+    public void Real_gate_with_settings_normalised_without_acknowledgement_requests_no_wakeups_and_no_effects_in_24_hours()
+    {
+        // Without an ack, settings normalisation forces each toggle off, so the real gate reports ToggleOff:
+        // no wakeups (idle CPU) and no effects for 24 hours.
+        var norm = Persistence.SettingsMigration.Normalize(
+            Persistence.AppSettingsFile.Defaults with { Pranks = new Persistence.PrankSettings(true, true, true) });
+        var r = new CoordRig();
+        AddWindow(r);
+        r.Evaluate = k =>
+        {
+            var on = k switch { PrankKind.Icons => norm.Pranks!.Icons, PrankKind.Cursor => norm.Pranks!.Cursor, _ => norm.Pranks!.Windows };
+            return PrankGate.Evaluate(k, AllClear() with { ToggleOn = on, Env = AllClear().Env with { Acknowledged = false } });
+        };
         r.Coord.Start();
         for (var s = 0; s < 24 * 3600; s++)
         {
             var info = r.Coord.Tick();
-            if (info.Until is not null) Assert.Fail("no wakeup expected while every kind is KindNotVerified");
+            if (info.Until is not null) Assert.Fail("no wakeup expected while every toggle is normalised off");
             r.Advance(1);
         }
 

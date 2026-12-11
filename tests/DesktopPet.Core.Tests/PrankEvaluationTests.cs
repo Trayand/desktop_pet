@@ -54,10 +54,19 @@ public class PrankEvaluationTests
     }
 
     [Fact]
-    public void Public_evaluate_never_allows_with_repo_constants()
+    public void Public_evaluate_with_repo_constants_allows_only_when_acknowledged_and_all_clear()
     {
+        // Owner decision 2026-12-11: the verified constants are true, so the remaining gates decide.
         foreach (var k in Enum.GetValues<PrankKind>())
-            Assert.False(PrankEvaluation.Evaluate(k, Ctx(), () => Clear).Allowed);
+        {
+            Assert.True(PrankEvaluation.Evaluate(k, Ctx(), () => Clear).Allowed);
+            Assert.Equal(PrankBlockReason.NotAcknowledged,
+                PrankEvaluation.Evaluate(k, Ctx(), () => Clear with { Acknowledged = false }).Reason);
+            Assert.Equal(PrankBlockReason.PanicLatched, PrankEvaluation.Evaluate(k, Ctx(HideReason.Panic), () => Clear).Reason);
+            Assert.Equal(PrankBlockReason.FullscreenAnyMonitor, PrankEvaluation.Evaluate(k, Ctx(fs: true), () => Clear).Reason);
+            Assert.Equal(PrankBlockReason.UserActive,
+                PrankEvaluation.Evaluate(k, Ctx(), () => Clear with { UserIdle = TimeSpan.Zero }).Reason);
+        }
     }
 
     [Fact]
@@ -114,8 +123,11 @@ public class PrankEvaluationTests
     }
 
     [Fact]
-    public void Public_status_is_unverified_sentence_with_repo_constants()
+    public void Public_status_follows_the_live_gate_with_repo_constants()
     {
-        Assert.Equal(PrankStatusLine.NotVerified, PrankEvaluation.Status(PrankKind.Icons, Ctx(), () => Clear));
+        // Owner decision 2026-12-11: verified constants are true, so the unverified sentence is no longer shown.
+        Assert.Equal(PrankStatusLine.On, PrankEvaluation.Status(PrankKind.Icons, Ctx(), () => Clear));
+        Assert.Equal(PrankStatusLine.NotAcknowledged,
+            PrankEvaluation.Status(PrankKind.Icons, Ctx(), () => Clear with { Acknowledged = false }));
     }
 }

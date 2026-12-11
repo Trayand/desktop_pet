@@ -21,22 +21,27 @@ public class PrankGateTests
 
     [Theory]
     [MemberData(nameof(Kinds))]
-    public void Public_evaluate_never_allows_with_repo_constants(PrankKind kind)
+    public void Public_evaluate_with_repo_constants_allows_only_when_all_clear(PrankKind kind)
     {
+        // Owner decision 2026-12-11: the verified constants are true; acknowledgement and the other rules still gate.
         var d = PrankGate.Evaluate(kind, AllClear(kind));
-        Assert.False(d.Allowed);
-        Assert.NotEqual(PrankBlockReason.Allowed, d.Reason);
+        Assert.True(d.Allowed);
+        Assert.Equal(PrankBlockReason.Allowed, d.Reason);
+        var noAck = AllClear(kind) with { Env = Clear(kind) with { Acknowledged = false } };
+        Assert.Equal(PrankBlockReason.NotAcknowledged, PrankGate.Evaluate(kind, noAck).Reason);
     }
 
     [Fact]
-    public void Public_evaluate_never_allows_for_any_combination()
+    public void Public_evaluate_allows_only_the_single_all_clear_combination()
     {
+        // Every hide reason, pause, lock, fullscreen or toggle-off combination still denies; only the
+        // not-hidden, not-paused, unlocked, no-fullscreen, toggle-on case with a clear environment is allowed.
         foreach (PrankKind kind in Enum.GetValues<PrankKind>())
             for (int h = 0; h < 8; h++)
                 for (int b = 0; b < 16; b++)
                 {
                     var ctx = new PrankContext((HideReason)h, (b & 1) != 0, (b & 2) != 0, (b & 4) != 0, (b & 8) != 0, Clear(kind));
-                    Assert.False(PrankGate.Evaluate(kind, ctx).Allowed);
+                    Assert.Equal(h == 0 && b == 8, PrankGate.Evaluate(kind, ctx).Allowed);
                 }
     }
 

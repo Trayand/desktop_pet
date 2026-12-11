@@ -164,13 +164,14 @@ public sealed class AppSettingsTests
     }
 
     [Fact]
-    public void Pranks_false_without_ack_while_unverified_true_only_via_seam_with_ack()
+    public void Pranks_false_without_ack_true_only_with_ack_and_verified()
     {
-        // Real constants: every flag false, acks kept as given (observable Phase 6 behaviour unchanged).
+        // Real constants (true since the owner decision of 2026-12-11): a flag without its ack is always false,
+        // a flag with its ack stays on, acks kept as given.
         N(AppSettingsFile.Defaults with { Pranks = new PrankSettings(true, true, true) }).Pranks
             .ShouldBe(new PrankSettings(false, false, false));
         N(AppSettingsFile.Defaults with { Pranks = new PrankSettings(true, true, true, true, true, true) }).Pranks
-            .ShouldBe(new PrankSettings(false, false, false, true, true, true));
+            .ShouldBe(new PrankSettings(true, true, true, true, true, true));
 
         // Seam: verified + implemented, flag true only with its own ack, kinds independent.
         Func<PrankKind, bool> all = _ => true;
@@ -179,8 +180,9 @@ public sealed class AppSettingsTests
             .ShouldBe(new PrankSettings(true, false, false, true, false, false));
         // Verified but not implemented stays false.
         SettingsMigration.Normalize(raw, all, _ => false).Pranks.Icons.ShouldBeFalse();
-        // Real implemented flag (Icons now true) with the real unverified constant stays false.
-        SettingsMigration.Normalize(raw, null, all).Pranks.Icons.ShouldBeFalse();
+        // Real verified constant (true by owner decision) with its ack: on; without its ack: off.
+        SettingsMigration.Normalize(raw, null, all).Pranks.Icons.ShouldBeTrue();
+        SettingsMigration.Normalize(raw, null, all).Pranks.Cursor.ShouldBeFalse();
         // Implemented but unverified stays false.
         SettingsMigration.Normalize(raw, _ => false, all).Pranks.Icons.ShouldBeFalse();
     }

@@ -574,13 +574,15 @@ public class Phase7SuccessCriteriaTests
         Assert.Equal(original, Snap(r));
     }
 
+    // Owner decision 2026-12-11: the verified constants are true, so the stored per-kind acknowledgement (given only
+    // through the consent dialog) is what a hand-edited file without it cannot get past.
     private static AppSettingsFile HandEdited() => AppSettingsFile.Defaults with
     {
-        Pranks = new PrankSettings(true, true, true, true, true, true),
+        Pranks = new PrankSettings(true, true, true),
     };
 
     [Fact]
-    public void Criterion5_with_the_shipped_verified_constants_a_hand_edited_settings_file_produces_zero_effects_for_24_hours()
+    public void Criterion5_with_the_shipped_verified_constants_a_hand_edited_settings_file_without_consent_produces_zero_effects_for_24_hours()
     {
         var norm = SettingsMigration.Normalize(HandEdited());
         Assert.False(norm.Pranks!.Icons);
@@ -590,11 +592,13 @@ public class Phase7SuccessCriteriaTests
         var r = new CoordRig();
         AddWindow(r);
         var original = Snap(r);
-        // The REAL gate (shipped constants), every condition clear, the toggles as normalised from the edited file.
+        // The REAL gate (shipped constants), every other condition clear, the toggles and acknowledgements as
+        // normalised from the edited file.
         r.Evaluate = k =>
         {
             var on = k switch { PrankKind.Icons => norm.Pranks.Icons, PrankKind.Cursor => norm.Pranks.Cursor, _ => norm.Pranks.Windows };
-            return PrankGate.Evaluate(k, Clear() with { ToggleOn = on });
+            var ack = k switch { PrankKind.Icons => norm.Pranks.IconsAck, PrankKind.Cursor => norm.Pranks.CursorAck, _ => norm.Pranks.WindowsAck };
+            return PrankGate.Evaluate(k, Clear() with { ToggleOn = on, Env = Clear().Env with { Acknowledged = ack } });
         };
         r.Level = ActivityLevel.Chaotic;
         r.Coord.Start();
@@ -613,13 +617,14 @@ public class Phase7SuccessCriteriaTests
     }
 
     [Fact]
-    public void Criterion5_even_with_every_toggle_forced_on_the_real_gate_denies_every_kind_while_unverified()
+    public void Criterion5_even_with_every_toggle_forced_on_the_real_gate_denies_every_kind_without_acknowledgement()
     {
+        // Owner decision 2026-12-11: verified constants are true; the acknowledgement still gates every kind.
         foreach (var k in new[] { PrankKind.Icons, PrankKind.Cursor, PrankKind.Windows })
         {
-            var d = PrankGate.Evaluate(k, Clear());
+            var d = PrankGate.Evaluate(k, Clear() with { Env = Clear().Env with { Acknowledged = false } });
             Assert.False(d.Allowed);
-            Assert.Equal(PrankBlockReason.KindNotVerified, d.Reason);
+            Assert.Equal(PrankBlockReason.NotAcknowledged, d.Reason);
         }
     }
 }

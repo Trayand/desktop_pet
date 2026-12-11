@@ -16,7 +16,8 @@ public class NeedsTests
     public void Awake_hour()
     {
         var n = Hour(new Needs(70, 70, 70), NeedsMode.Awake);
-        n.Hunger.ShouldBe(58, 1e-6); n.Energy.ShouldBe(62, 1e-6); n.Happiness.ShouldBe(64, 1e-6);
+        // Owner feedback (2026-12): awake hunger is -30/h (was -12/h).
+        n.Hunger.ShouldBe(40, 1e-6); n.Energy.ShouldBe(62, 1e-6); n.Happiness.ShouldBe(64, 1e-6);
     }
 
     [Fact]

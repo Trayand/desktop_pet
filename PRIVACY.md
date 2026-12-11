@@ -11,6 +11,7 @@ All of it stays on your PC.
 | Settings (`settings.json`) | `%APPDATA%\DesktopPet` |
 | Pet position and needs (`state.json`) | `%APPDATA%\DesktopPet` |
 | Your skin packs | `%APPDATA%\DesktopPet\skins` |
+| Undo file for the icon and window pranks (`prank-journal.json`, only if you turn a prank on) | `%APPDATA%\DesktopPet` |
 | Log files | `%APPDATA%\DesktopPet\logs` |
 | Program files | `%LOCALAPPDATA%\DesktopPet` |
 | Start with Windows (only if you turn it on) | a per-user entry in the Windows registry |
@@ -21,15 +22,13 @@ Logs hold app events: start and exit, skin packs that were rejected and why, upd
 
 There are no crash dump files and no Windows Error Reporting dumps are configured by the app.
 
-## Reactions (draft wording, owner sign-off OO-10-1 pending)
-
-This section is a draft. It has not been approved by the repository owner yet (OO-10-1) and nothing here has been published.
+## Reactions
 
 The pet can react to a few things on your PC. To do that, the app reads only these values, on your PC:
 
 - the local clock (to know when it is morning or late evening);
 - the battery percentage and whether AC power is connected (to notice a low battery);
-- the number of newly opened windows (only a count, and only if you switch **React to open windows** on; it is off by default).
+- the number of windows opened or closed within a few seconds (only a count, and only if you switch **React to open windows** on; it is off by default).
 
 The app never reads window titles, program names or notification text, and it does not read the contents of your notifications at all. It only checks whether Windows is in a quiet state (such as quiet time, a presentation or a full-screen app) so that the pet can stay silent. None of these values is stored or logged. The log may hold fixed words such as the fact that a reaction happened, and nothing else about it. Nothing is sent anywhere; everything stays on your PC. Each reaction has its own switch in Settings. The statement above that window titles are never logged stays true.
 

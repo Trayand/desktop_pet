@@ -111,6 +111,7 @@ internal sealed partial class PetInstance
     // Reactions (plan 05-16). Click/hover/bubble state; never logged.
     internal bool _wasHungry;
     internal bool _sleeping;         // plan 05-19: pet window hidden, pet asleep in the house
+    internal TimeSpan? _lastHouseNapAt; // proc time of the last spontaneous house nap (10 min cooldown)
     internal TimeSpan? _shakeStart;  // annoyed window jitter; a window translation only, never fed to the simulation or saved
 
     /// <summary>The pet's top-left corner in virtual-screen pixels.</summary>
@@ -149,7 +150,7 @@ internal sealed partial class PetInstance
         var (pcx, pfeet) = world.NearestValidPlacement(rcx, rfeet, _bodyWidthPx, _size);
         _sim = new PetSimulation(PhysicsTuning.Default, world, _scale, _size, _bodyWidthPx);
         _sim.Place(pcx, pfeet); // a saved spot above the floor makes the pet fall
-        _agent = new PetAgent(_sim, new BehaviorSelector(new Random()), new Random(), restOnly);
+        _agent = new PetAgent(_sim, new BehaviorSelector(new Random()), new Random(), restOnly) { AnswersFood = true, HouseNapsEnabled = true };
         _expr = new ExpressionState(new Random(unchecked((int)Environment.TickCount64))); // D-26: seeded at the boundary, no env read
         _blend = new BlendDirector(new Random(unchecked((int)Environment.TickCount64) ^ 0x5F3759DF));
     }
@@ -293,6 +294,8 @@ internal sealed partial class PetInstance
                 // D-02: only the bowl claimant (decided by the coordinator pass) is given the food target.
                 var foodTarget = _host.HostHoldsBowl(this) && _needs.HasFood ? _props?.FoodTarget : null;
                 _agent.SetFood(foodTarget);
+                // Owner feedback: a hungry pet with an empty bowl waits by it.
+                _agent.SetBowlSpot(foodTarget is null && _needs.Current.Hunger < NeedsThresholds.Hungry ? _props?.BowlSpot : null);
                 // D-03: only the single house occupant is given a home target; a tired pet without it naps in place (no waiting state).
                 var homeTarget = _host.HostHoldsHouse(this) ? _props?.HomeTarget : null;
                 _agent.SetHome(homeTarget);
@@ -311,6 +314,7 @@ internal sealed partial class PetInstance
                     _thrownPending = false;
                 }
                 HandleAgentEvents(now);
+                if (_agent.TakeHouseNapWish() is { } houseNap) _host.HostOfferHouseNap(this, houseNap, now);
                 var chasing = _agent.IsChasing; // D-06: start the chase cooldown once per chase
                 if (chasing && !_wasChasing) _follow.NoteChaseStarted(now);
                 _wasChasing = chasing;

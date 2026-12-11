@@ -54,8 +54,12 @@ function Write-Record([string]$Status, [string]$Order, [string[]]$Evidence) {
     }
     $lines.Add('')
     $lines.Add('Fallback reason: vpk --signTemplate / --signParams run during pack and so block on SignPath approval.')
-    Set-Content -LiteralPath $RecordPath -Value $lines -Encoding UTF8
-    Write-Host ('SPIKE: record written to ' + $RecordPath)
+    if (Test-Path -LiteralPath (Split-Path -Parent $RecordPath)) {
+        Set-Content -LiteralPath $RecordPath -Value $lines -Encoding UTF8
+        Write-Host ('SPIKE: record written to ' + $RecordPath)
+    } else {
+        Write-Host ('SPIKE: record folder not present (maintainer-only), record not written: ' + $RecordPath)
+    }
 }
 
 function Read-U16($b, [int]$o) { return [int]([BitConverter]::ToUInt16($b, $o)) }

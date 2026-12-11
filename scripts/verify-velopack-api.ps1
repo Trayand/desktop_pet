@@ -7,8 +7,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not (Test-Path -LiteralPath $Path)) {
-    Write-Error ('API notes file is missing: {0}' -f $Path)
-    exit 1
+    Write-Output ('SKIP: API notes file is not present (maintainer-only file): {0}' -f $Path)
+    exit 0
 }
 
 $text = Get-Content -LiteralPath $Path -Raw

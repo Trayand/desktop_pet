@@ -127,6 +127,10 @@ public sealed class PropsHost : IDisposable
     public PropTarget? FoodTarget =>
         !_disposed && _bowl.Placed && _bowl.Flag && IsShown(_bowl) ? ToTarget(_bowl) : null;
 
+    /// <summary>The bowl's spot whether or not it holds food (a hungry pet waits there).</summary>
+    public PropTarget? BowlSpot =>
+        !_disposed && _bowl.Placed && IsShown(_bowl) ? ToTarget(_bowl) : null;
+
     public PropTarget? HomeTarget =>
         !_disposed && _house.Placed && IsShown(_house) ? ToTarget(_house) : null;
 

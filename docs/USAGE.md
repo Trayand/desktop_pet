@@ -40,7 +40,7 @@ Left-click, right-click or double-click the tray icon (it may be in the overflow
 | **Hide pet (H) / Show pet (W)** | Hides the pet, house, bowl and bubbles on all monitors, or brings them back. |
 | **Feed the pet (F)** | Puts food in the bowl. Greyed out while the bowl already has food. |
 | **Settings... (S)** | Opens the settings window. |
-| **Restore my icons (I)** | Puts back any icons the pet moved and reports real counts: "No icon moves to undo.", how many icons were returned, or how many were returned and how many were left alone because you moved them yourself. Because the icon prank is off, you will normally see the "nothing to undo" message. |
+| **Restore my icons (I)** | Puts back any icons the pet moved and reports real counts: "No icon moves to undo.", how many icons were returned, or how many were returned and how many were left alone because you moved them yourself. Unless you turned the icon prank on, you will normally see the "nothing to undo" message. |
 | **Quit (Q)** | Asks for confirmation with a speech bubble from the pet (Bye! / Stay), or the regular dialog (Enter = Quit, Esc = Cancel) if the pet cannot show the bubble. Then saves the pet and your needs and exits. |
 | Debug overlay (D) | Debug builds only. Shows a diagnostics overlay. |
 
@@ -54,7 +54,7 @@ Open **Settings...** from the tray menu. Every change applies immediately and is
 | Appearance | Pet size 100%, 150% or 200%; Activity Calm, Normal or Chaotic (how often the pet moves and changes what it does); **Expressive animations** (on by default, applies immediately; turn it off to get the previous behaviour). Expressive visuals (moods, variants, grab, throw and landing poses) only show when a version 2 skin is loaded, such as the candidate pack described below; the shipped built-in pet looks the same with the checkbox on or off. |
 | Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
 | Sound | Play sounds (off by default) and a volume slider. |
-| Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Real switches that exist but stay off and disabled, with the status line "Off: not verified on this PC yet" (and "Not available yet" until verified). See Icon play and desktop pranks. |
+| Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Off by default. Turning one on the first time asks for your confirmation; a status line under each switch says whether it can run right now and, if not, why. See Icon play and desktop pranks. |
 | Skin | The skin picker, Refresh and Open skins folder (see Custom skins). |
 | Panic hotkey | Shows the current combination and a Change button. |
 | Startup | Start with Windows (may be greyed out, see below). |
@@ -167,20 +167,23 @@ The pet uses only the window positions and the cursor position it already reads.
 
 **Icon play (read-only).** Every so often (at most about once in 10 minutes at the Normal activity level) the pet walks to one of your desktop icons, hops on, sits for 5 to 8 seconds and pretends to push it. It only looks at where icons are. It never moves, selects, opens or changes an icon. If the desktop is hidden, an icon is covered by a window, or Explorer restarts, the pet quietly skips icon play. Icon play depends on Windows shell interfaces whose layout was taken from the official Windows metadata and has not been confirmed on this PC while running; if they cannot be used the pet simply does not do icon play.
 
-**Pranks are built but off.** Three opt-in pranks exist: moving up to two icons (with a saved undo file and an automatic return after 2 minutes), grabbing the cursor for at most 2 seconds, and nudging another window by 4 pixels. They were tested only with fakes and have not been verified on this PC, so the switches in Settings are disabled and show **Off: not verified on this PC yet** (and **Not available yet**). Nothing in the app can turn them on until a human verifies them (see `docs/ICON-SPIKE.md`).
+**Pranks are opt-in.** Three pranks exist: moving up to two icons (with a saved undo file and an automatic return after 2 minutes), grabbing the cursor for at most 2 seconds, and nudging another window by 4 pixels. They are off by default and you can turn each one on in Settings, Desktop pranks. Even when on, a prank only runs while you have been idle for at least 10 seconds, nothing is paused, hidden or locked, no fullscreen app is in front on any monitor, Windows is not busy, the session is local, and (for the cursor and window pranks) no administrator window is in front; the icon prank also needs Auto arrange and Align to grid off and the desktop icons shown. The status line under each switch shows the current reason when a prank cannot run. The pranks were tested with fakes only; the on-PC checks in `docs/ICON-SPIKE.md` were not run before they were made available.
 
-**Consent window.** When a prank can be enabled, turning it on first opens a confirmation window that describes exactly what it does. It is shown once per prank; Reset to defaults clears the confirmation.
+**Consent window.** Turning a prank on the first time opens a confirmation window that describes exactly what it does. The prank stays off unless you choose **Turn on**. It is shown once per prank; Reset to defaults clears the confirmation.
 
 **Restore my icons.** The tray item replays the saved undo file and reports real counts (none, all returned, or some returned and some left alone). It works even when the prank switches are off.
 
 **Panic restores everything.** The panic hotkey, Pause, a fullscreen app on any monitor, locking the PC and a Remote Desktop disconnect all stop any running prank and undo it (icons back, cursor released, window back). Pranks are refused in a remote session.
 
-**Known limits.** Nothing about icon play or the pranks has been seen on screen by the owner. The coordinate origin, grid and auto-arrange detection, cursor handling, remote-session detection, the hidden-icons setting and the window snapping check are assumptions that the spike would check. Restoring after a crash trusts the undo file, which a program running as the same user could edit.
+**Known limits.** Nothing about icon play or the pranks has been seen on screen by the owner. The coordinate origin, grid and auto-arrange detection, cursor handling, remote-session detection, the hidden-icons setting and the window snapping check are assumptions that the spike in `docs/ICON-SPIKE.md` would check; it was not run. If something goes wrong, the panic hotkey and **Restore my icons** put things back. Restoring after a crash trusts the undo file, which a program running as the same user could edit.
 
 ## House, bowl and needs
 
 - A house and a food bowl appear next to the pet the first time you run it. Drag them anywhere on a floor or a window top.
-- Click the bowl to put food out; the pet walks over and eats. When it is tired it goes into the house and sleeps (click the house to wake it).
+- Click the bowl (or use **Feed the pet** in the tray) to put food out. The pet runs over within about a second, whatever its hunger, and eats with its head in the bowl. Afterwards it looks happy for about 8 seconds and shows a heart, and says "Yum!" when speech bubbles are on and it is not hidden or paused. If the pet is asleep in the house, the food brings it out.
+- A cat that has just eaten gets hungry again after about an hour awake. It says "I'm hungry" once, then walks to the empty bowl and sits by it from time to time until you feed it.
+- Click the empty house to call the pet in: it runs over and sleeps inside, and you can see its sleeping head in the doorway with "Zz" above the roof. Click the house again to bring it out with a stretch. (If you never click it again it comes out by itself after an hour.)
+- Now and then, when the pet would otherwise doze off where it is, it walks to the house instead and naps there for 30 to 90 seconds (at most once every 10 minutes, never on Calm). When it is tired it also goes into the house and sleeps until rested.
 - Hunger, energy and happiness slowly change what the pet chooses to do. They carry over when you quit; while the app is closed they change only a little (capped at 8 hours at half speed), and the pet never gets punished or dies.
 - Quitting from the tray menu makes the pet ask with a small speech bubble: click **Bye!** to quit or **Stay** to keep it (it also stays if you ignore it for 8 seconds). If the pet cannot show the bubble, the regular quit dialog appears instead.
 
@@ -194,7 +197,7 @@ By default you have one pet, exactly as before. Nothing adds a second pet for yo
 - **One shared bowl and one house.** All pets share the single food bowl (one portion, so only one pet eats it) and the single house (one sleeper at a time). A tired pet that cannot get into the house naps where it is.
 - **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick any skin pack but cannot switch back to the built-in pet.
 - **Per pet, with some sharing.** The pet feel of [Living pet feel](#living-pet-feel) (return greeting, idle ladder, looking at the cursor, pounce) and the chase climbing run for each pet separately, and only one pet speaks the welcome-back bubble. Each pet reads the idle and cursor state on the same shared check cadence, so extra pets add no extra wake-ups of their own.
-- **Safety gates apply to every pet.** A fullscreen app on one monitor hides only the pets on that monitor, and the panic hotkey and the tray hide switch hide all pets at once. Opt-in pranks stay off.
+- **Safety gates apply to every pet.** A fullscreen app on one monitor hides only the pets on that monitor, and the panic hotkey and the tray hide switch hide all pets at once. Opt-in pranks are off unless you turn them on, and the same gates stop them.
 - **Where it is stored.** `pets.json` in your data folder holds the added pets' names, skins, positions and needs. It stays on your PC and is never sent anywhere. It is not created while you have one pet.
 - **Idle CPU.** The goal is at most 0.5 percent of total machine CPU with the maximum number of pets. The limit of 3 is the provisional value: the multi-pet measurement was not run (the PC was not in a state that accepts it), so the maximum was not measured in the real app and that goal is not yet shown.
 
@@ -226,7 +229,7 @@ A corrupt or too-new file is renamed to `.bad` and defaults are used; nothing is
 
 A skin is a folder with a `pack.json` and PNG sprite strips. See [SKIN-PACKS.md](SKIN-PACKS.md) for the full author guide and `examples\example-pack` for a working pack.
 
-**Candidate expressive pack.** The repository also holds `assets/builtin-pack-v2`, a version 2 skin with moods and extra poses. It is a candidate, not the default: art provenance/licence OO-1 and swap OO-2 still pending, and it has not been checked on screen by the owner. To try it, copy its contents into a new folder inside the skins folder (below), press **Refresh** and pick it; remove the folder to go back.
+**Candidate expressive pack.** The repository also holds `assets/builtin-pack-v2`, a version 2 skin with moods and extra poses. It is a candidate, not the default, and it has not been checked on screen. To try it, copy its contents into a new folder inside the skins folder (below), press **Refresh** and pick it; remove the folder to go back.
 
 To use a pack: put its folder inside `%APPDATA%\DesktopPet\skins` (the folder name is 1 to 32 characters: lowercase letters, digits, underscore or hyphen), open Settings, press **Refresh** (or **Open skins folder** to get there), and pick the skin. A pack that fails validation is refused with the first reason shown and your previous skin stays. If a saved skin later becomes invalid, the built-in cat is used for that session and your choice is kept, so fixing the pack restores it.
 
@@ -236,7 +239,7 @@ Developers can still set an environment variable and restart; it overrides the p
 set DESKTOPPET_PACK_DIR=C:\path\to\my-pack
 ```
 
-Unsafe or malformed packs are rejected and the built-in cat is used instead. The built-in pack has only idle, walk and held animations, so sit, sleep, jump and climb reuse idle frames.
+Unsafe or malformed packs are rejected and the built-in cat is used instead. The built-in cat (the art in `assets/builtin-pack-v3`) has its own run, jump, sit, sleep and struggle poses and mood idles; actions it has no art for, such as climb, reuse other frames.
 
 ## Troubleshooting
 
@@ -263,4 +266,4 @@ Handy scripts in `scripts\`: `measure-idle-cpu.ps1 -RestOnly` (idle CPU gate, li
 
 ## Not available yet
 
-Desktop icon play is live and read-only (see Icon play and desktop pranks). The opt-in pranks are built and tested with fakes but wait for verification on a real PC: their toggles are off and disabled ("Off: not verified on this PC yet"). Start with Windows stays disabled until it is verified on an installed copy, and a clean-machine install and uninstall has not been verified.
+Desktop icon play is live and read-only (see Icon play and desktop pranks). The opt-in pranks can be turned on in Settings; they were tested with fakes and not checked on a real PC (see Known limits there). Start with Windows stays disabled until it is verified on an installed copy, and a clean-machine install and uninstall has not been verified.

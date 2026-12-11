@@ -92,6 +92,7 @@ public static class PropSprites
 
         if (occupied)
         {
+            DrawSleepingHead(c);
             using var z = Stroke(0xFFDDEBFF, 1.8f);
             using var zo = Stroke(0xFF3A4A66, 3.4f);
             foreach (var p in new[] { z, zo })
@@ -104,6 +105,46 @@ public static class PropSprites
                 c.DrawPath(small, p);
             }
         }
+    }
+
+    /// <summary>The sleeping cat's head resting in the doorway: calico patches, closed eyes, ears up.</summary>
+    private static void DrawSleepingHead(SKCanvas c)
+    {
+        using var fur = Fill(0xFFFBF3E6);
+        using var orange = Fill(0xFFD9822B);
+        using var dark = Fill(0xFF3B2A22);
+        using var pink = Fill(0xFFF2A7B0);
+        using var outline = Stroke(0xFF2B1D16, 1.2f);
+        using var lid = Stroke(0xFF2B1D16, 1.0f);
+
+        using var ears = new SKPath();
+        ears.MoveTo(25.8f, 54); ears.LineTo(27.4f, 45.5f); ears.LineTo(31, 51); ears.Close();
+        ears.MoveTo(33, 51); ears.LineTo(36.6f, 45.5f); ears.LineTo(38.2f, 54); ears.Close();
+        c.DrawPath(ears, fur);
+        c.DrawPath(ears, outline);
+        using var inner = new SKPath();
+        inner.MoveTo(27.6f, 51.5f); inner.LineTo(28.2f, 48.2f); inner.LineTo(29.9f, 51); inner.Close();
+        inner.MoveTo(34.1f, 51); inner.LineTo(35.8f, 48.2f); inner.LineTo(36.4f, 51.5f); inner.Close();
+        c.DrawPath(inner, pink);
+
+        var head = new SKRect(25, 49.5f, 39, 62);
+        c.DrawOval(head, fur);
+        c.Save();
+        using (var clip = new SKPath())
+        {
+            clip.AddOval(head);
+            c.ClipPath(clip, SKClipOperation.Intersect, true);
+            c.DrawOval(new SKRect(22, 47, 31, 56), orange);
+            c.DrawOval(new SKRect(33.5f, 47, 41, 54), dark);
+        }
+        c.Restore();
+        c.DrawOval(head, outline);
+
+        using var eyes = new SKPath();
+        eyes.MoveTo(28, 56); eyes.QuadTo(29.5f, 57.4f, 31, 56);
+        eyes.MoveTo(33, 56); eyes.QuadTo(34.5f, 57.4f, 36, 56);
+        c.DrawPath(eyes, lid);
+        c.DrawCircle(32, 58.6f, 0.9f, pink);
     }
 
     private static void DrawBowl(SKCanvas c, bool full)

@@ -91,6 +91,118 @@ public sealed class PetAgent
     private bool _eatPending;
     private bool _homePending;
 
+    // Owner feedback: food is always answered. Opt-in so the plain agent keeps its weighted-selection behaviour.
+    public const double HappyAfterEatSeconds = 8.0, FoodRushSeconds = 6.0;
+    private const double ApproachRetrySeconds = 3.0;
+    private BehaviorPlan? _forced;
+    private bool _rushing;
+    private bool _forcedRun;
+    private double _rushRetryAt;
+
+    /// <summary>When true the pet runs to offered food at once, whatever its hunger, and is happy for a while afterwards.</summary>
+    public bool AnswersFood { get; set; }
+
+    // Owner feedback: a requested house visit (a click on the house, or a spontaneous nap). 0 seconds = no request.
+    public const double HomeRequestSeconds = 30;
+    private double _homeNapSeconds;
+    private bool _homeRun;
+    private double _homeRequestEnds;
+    private double _homeSeconds;
+
+    /// <summary>True while the pet has a request to go to the house or is walking there.</summary>
+    public bool HeadingHome => _homeNapSeconds > 0 || _homePending;
+
+    /// <summary>Length of the nap the pet just entered the house for; null for a tired sleep (energy decides the wake).</summary>
+    public TimeSpan? HouseNapLength => _homeSeconds > 0 ? TimeSpan.FromSeconds(_homeSeconds) : null;
+
+    /// <summary>Owner feedback: when true, about half of ordinary sleep choices wish for a house nap (see <see cref="TakeHouseNapWish"/>).</summary>
+    public bool HouseNapsEnabled { get; set; }
+
+    public const double HouseNapChance = 0.5, HouseNapMinSeconds = 30, HouseNapMaxSeconds = 90;
+    private const double RequestPollSeconds = 0.25;
+    private TimeSpan? _napWish;
+
+    /// <summary>Returns and clears the nap length wished for by the last ordinary sleep choice (null = none).</summary>
+    public TimeSpan? TakeHouseNapWish()
+    {
+        var w = _napWish;
+        _napWish = null;
+        return w;
+    }
+
+    /// <summary>True when the pet could walk (or hop) to <paramref name="target"/> from where it stands now.</summary>
+    public bool CanReachProp(PropTarget? target)
+    {
+        var saved = _home;
+        _home = Finite(target);
+        try { return BuildContext().Home.Available; }
+        finally { _home = saved; }
+    }
+
+    // Owner feedback: a hungry pet with an empty bowl goes and sits by the bowl.
+    public const double BowlSitSeconds = 30, BowlFreeSeconds = 20;
+    private PropTarget? _bowlSpot;
+    private bool _bowlWaitPending;
+    private double _bowlWaitRetryAt;
+
+    /// <summary>The bowl to wait by while hungry and the bowl is empty; null when not hungry (or no bowl is shown).</summary>
+    public void SetBowlSpot(PropTarget? spot) => _bowlSpot = Finite(spot);
+
+    /// <summary>True while the pet sits by the empty bowl waiting for food.</summary>
+    public bool WaitingByBowl { get; private set; }
+
+    private void TryWaitByBowl()
+    {
+        if (!CanInterrupt() || _now < _bowlWaitRetryAt) return;
+        var hint = PropHint(_bowlSpot, EatStandOffArt, null);
+        if (!hint.Available) return;
+        _sim.SetWalkIntent(0);
+        _previous = Behavior.Sit;
+        if (hint.DistanceArt * _sim.Scale < 1) { SitByBowl(); return; }
+        _walkDir = hint.Direction < 0 ? -1 : 1;
+        _facingLeft = _walkDir < 0;
+        _target = _sim.Cx + _walkDir * hint.DistanceArt * _sim.Scale;
+        _bowlWaitPending = true;
+        _sim.SetWalkIntent(_walkDir * BehaviorSelector.WalkSpeedArt);
+        Phase = AgentPhase.Walking;
+        SetAnim("walk");
+    }
+
+    private void TickApproachBowl(StepResult r)
+    {
+        var reached = _walkDir > 0 ? _sim.Cx >= _target : _sim.Cx <= _target;
+        if (_bowlSpot is null || _food is not null || (r.Events & SimEvents.HitWall) != 0)
+        {
+            _bowlWaitPending = false;
+            _sim.SetWalkIntent(0);
+            _bowlWaitRetryAt = _now + BowlFreeSeconds;
+            StartNext();
+            return;
+        }
+        if (reached) SitByBowl();
+    }
+
+    private void SitByBowl()
+    {
+        _bowlWaitPending = false;
+        _sim.SetWalkIntent(0);
+        _save = true;
+        // Face the bowl while waiting.
+        if (_bowlSpot is { } b && Math.Abs(b.Cx - _sim.Cx) >= 1) _facingLeft = b.Cx < _sim.Cx;
+        WaitingByBowl = true;
+        _bowlWaitRetryAt = _now + BowlSitSeconds + BowlFreeSeconds;
+        EnterRest("sit", BowlSitSeconds);
+    }
+
+    /// <summary>Asks the pet to go into the house for <paramref name="nap"/>. It starts as soon as it can, within <see cref="HomeRequestSeconds"/>.</summary>
+    public void RequestHome(TimeSpan nap, bool run)
+    {
+        if (!(nap > TimeSpan.Zero) || Activity == PetActivity.SleepingInHouse) return;
+        _homeNapSeconds = nap.TotalSeconds;
+        _homeRun = run;
+        _homeRequestEnds = _now + HomeRequestSeconds;
+    }
+
     // Phase 7 icon play (D-11, D-17): a separate target, never a world surface.
     public const double PlayStandOffArt = 0, PlayRestSeconds = 20;
     private PropTarget? _play;
@@ -181,13 +293,23 @@ public sealed class PetAgent
     }
 
     /// <summary>Null while napping (D-05): UntilBehaviourEnd returns null for Activity Napping, never a TimeSpan from infinity.</summary>
-    public TimeSpan? UntilBehaviourEnd => Activity is PetActivity.Napping or PetActivity.SleepingInHouse ? null : Phase switch
+    public TimeSpan? UntilBehaviourEnd
     {
-        AgentPhase.Resting => TimeSpan.FromSeconds(Math.Max(0, _restEnd - _now)),
-        AgentPhase.Stunned => TimeSpan.FromSeconds(Math.Max(0, _stunEnd - _now)),
-        AgentPhase.Crouching => TimeSpan.FromSeconds(Math.Max(0, _crouchEnd - _now)),
-        _ => null,
-    };
+        get
+        {
+            if (Activity is PetActivity.Napping or PetActivity.SleepingInHouse) return null;
+            TimeSpan? end = Phase switch
+            {
+                AgentPhase.Resting => TimeSpan.FromSeconds(Math.Max(0, _restEnd - _now)),
+                AgentPhase.Stunned => TimeSpan.FromSeconds(Math.Max(0, _stunEnd - _now)),
+                AgentPhase.Crouching => TimeSpan.FromSeconds(Math.Max(0, _crouchEnd - _now)),
+                _ => null,
+            };
+            // A pending house request is re-checked a few times a second while resting, so it starts promptly.
+            if (_homeNapSeconds > 0 && end is { } e && e.TotalSeconds > RequestPollSeconds) end = TimeSpan.FromSeconds(RequestPollSeconds);
+            return end;
+        }
+    }
 
     /// <summary>D-34: never reported while airborne, clinging or held.</summary>
     public bool SaveRequested => _save
@@ -322,6 +444,46 @@ public sealed class PetAgent
             case AgentPhase.Clinging: TickClinging(r); break;
             case AgentPhase.Stunned: TickStunned(); break;
         }
+        if (AnswersFood && _food is not null) TryRushToFood();
+        if (_homeNapSeconds > 0) TryGoHome();
+        if (_bowlSpot is not null && _food is null && _homeNapSeconds <= 0) TryWaitByBowl();
+    }
+
+    /// <summary>A new request may cut into resting or wandering, never into a pose, a flight, a nap or another approach.</summary>
+    private bool CanInterrupt() => !_frozen && Activity == PetActivity.None && !_eatPending && !_homePending && !_playPending
+        && !_bowlWaitPending && !(WaitingByBowl && Phase == AgentPhase.Resting && _food is null)
+        && !(_reachPending && _rushing) && _pendingRunDir == 0 && !_runAway && _now >= _rushRetryAt
+        && Phase is AgentPhase.Resting or AgentPhase.Walking or AgentPhase.Running or AgentPhase.ClimbApproach;
+
+    private void TryRushToFood()
+    {
+        if (Phase == AgentPhase.Clinging && _route == RouteKind.None)
+        {
+            _sim.EndClimb(DetachPushArt);
+            EnterFalling();
+            return;
+        }
+        if (!CanInterrupt()) return;
+        var food = BuildContext().Food;
+        if (!food.Available) return;
+        Force(new BehaviorPlan(Behavior.Eat, food.Direction, food.DistanceArt, TimeSpan.FromSeconds(FoodRushSeconds), food.ViaReach));
+    }
+
+    private void TryGoHome()
+    {
+        if (_now >= _homeRequestEnds) { _homeNapSeconds = 0; return; }
+        if (!CanInterrupt()) return;
+        var home = BuildContext().Home;
+        if (!home.Available) return;
+        Force(new BehaviorPlan(Behavior.GoHome, home.Direction, home.DistanceArt, TimeSpan.FromSeconds(_homeNapSeconds), home.ViaReach), _homeRun);
+    }
+
+    private void Force(BehaviorPlan plan, bool run = true)
+    {
+        _sim.SetWalkIntent(0);
+        _forcedRun = run;
+        _forced = plan;
+        StartNext();
     }
 
     public void SetBias(NeedsBias? bias) => _bias = bias;
@@ -480,6 +642,8 @@ public sealed class PetAgent
         _eatPending = false;
         _homePending = false;
         _playPending = false;
+        _bowlWaitPending = false;
+        WaitingByBowl = false;
         _pounceAnim = null;
         _arrival = false;
         Activity = PetActivity.None;
@@ -489,6 +653,7 @@ public sealed class PetAgent
     {
         if (_frozen) return;
         ClearReactions();
+        _homeNapSeconds = 0;
         _reachPending = false;
         _sim.SetWalkIntent(0);
         _sim.BeginHold();
@@ -551,6 +716,7 @@ public sealed class PetAgent
         if (frozen)
         {
             _frozen = true;
+            _homeNapSeconds = 0;
             _sim.SetWalkIntent(0);
             _sim.Freeze(true);
             Phase = AgentPhase.Frozen;
@@ -592,6 +758,12 @@ public sealed class PetAgent
             {
                 Activity = PetActivity.None;
                 _event = AgentEvent.EatCompleted;
+                if (AnswersFood)
+                {
+                    _save = true;
+                    BeginStun(HappyAfterEatSeconds, "happy");
+                    return;
+                }
             }
             _save = true;
             StartNext();
@@ -645,6 +817,7 @@ public sealed class PetAgent
             return;
         }
         if (_eatPending || _homePending) { TickApproachProp(r); return; }
+        if (_bowlWaitPending) { TickApproachBowl(r); return; }
         if (_playPending) { TickApproachPlay(r); return; }
         if (_runAway && _now >= _runAwayEnd)
         {
@@ -688,6 +861,7 @@ public sealed class PetAgent
             _eatPending = false;
             _homePending = false;
             _sim.SetWalkIntent(0);
+            if (!gone) _rushRetryAt = _now + ApproachRetrySeconds;
             StartNext();
             return;
         }
@@ -706,6 +880,7 @@ public sealed class PetAgent
             EnterRest("eat", _eatSeconds);
             return;
         }
+        _homeNapSeconds = 0;
         Activity = PetActivity.SleepingInHouse;
         _restEnd = double.PositiveInfinity;
         Phase = AgentPhase.Resting;
@@ -719,12 +894,18 @@ public sealed class PetAgent
         _facingLeft = _walkDir < 0;
         _target = _sim.Cx + _walkDir * plan.DistanceArt * _sim.Scale;
         _eatSeconds = plan.Duration.TotalSeconds;
+        _homeSeconds = eat ? 0 : plan.Duration.TotalSeconds;
         _eatPending = eat;
         _homePending = !eat;
         if (plan.DistanceArt * _sim.Scale < 1) { ArriveAtProp(eat); return; }
-        _sim.SetWalkIntent(_walkDir * BehaviorSelector.WalkSpeedArt);
-        Phase = AgentPhase.Walking;
-        SetAnim("walk");
+        StartApproachGait();
+    }
+
+    private void StartApproachGait()
+    {
+        _sim.SetWalkIntent(_walkDir * (_rushing ? BehaviorSelector.RunSpeedArt : BehaviorSelector.WalkSpeedArt));
+        Phase = _rushing ? AgentPhase.Running : AgentPhase.Walking;
+        SetAnim(_rushing ? "run" : "walk");
     }
 
     /// <summary>Icon play approach: a cleared target or wall ends it silently; arrival raises PlayArrived once.</summary>
@@ -922,6 +1103,8 @@ public sealed class PetAgent
 
     private void StartNext()
     {
+        WaitingByBowl = false;
+        _bowlWaitPending = false;
         _reachPending = false;
         _eatPending = false;
         _homePending = false;
@@ -930,8 +1113,11 @@ public sealed class PetAgent
         _route = RouteKind.None;
         _routeAtTarget = false;
         _runAway = false;
+        var forced = _forced;
+        _forced = null;
+        _rushing = forced is not null && _forcedRun;
         var ctx0 = BuildContext();
-        var plan = PlanOverride is { } ov ? ov(ctx0) : _selector.Next(ctx0);
+        var plan = forced ?? (PlanOverride is { } ov ? ov(ctx0) : _selector.Next(ctx0));
         if (_restOnly)
         {
             for (var i = 0; i < 20 && plan.Kind is not (Behavior.Idle or Behavior.Sit or Behavior.Sleep); i++)
@@ -939,7 +1125,7 @@ public sealed class PetAgent
             if (plan.Kind is not (Behavior.Idle or Behavior.Sit or Behavior.Sleep))
                 plan = new BehaviorPlan(Behavior.Idle, 0, 0, TimeSpan.FromSeconds(2 + _rng.NextDouble() * 4));
         }
-        if (_settled)
+        if (_settled && forced is null)
         {
             for (var i = 0; i < 20 && plan.Kind is not (Behavior.Idle or Behavior.Sit); i++)
                 plan = PlanOverride is { } ov2 ? ov2(BuildContext()) : _selector.Next(BuildContext());
@@ -955,6 +1141,8 @@ public sealed class PetAgent
                 break;
             case Behavior.Sleep:
                 EnterRest("sleep", plan.Duration.TotalSeconds);
+                if (HouseNapsEnabled && _rng.NextDouble() < HouseNapChance)
+                    _napWish = TimeSpan.FromSeconds(HouseNapMinSeconds + _rng.NextDouble() * (HouseNapMaxSeconds - HouseNapMinSeconds));
                 break;
             case Behavior.Walk:
             case Behavior.Run:
@@ -1054,9 +1242,7 @@ public sealed class PetAgent
                 }
                 _walkDir = dir;
                 _target = _sim.Cx + dir * plan.DistanceArt * scale;
-                _sim.SetWalkIntent(dir * BehaviorSelector.WalkSpeedArt);
-                Phase = AgentPhase.Walking;
-                SetAnim("walk");
+                StartApproachGait();
                 _reachPending = true;
                 break;
             }

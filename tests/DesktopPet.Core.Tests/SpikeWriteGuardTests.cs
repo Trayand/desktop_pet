@@ -14,9 +14,9 @@ public class SpikeWriteGuardTests
     [Fact] public void Denies51Items() => Assert.Equal(SpikeGuardReason.TooManyItems, SpikeWriteGuard.Check("a_petspike", Ok, 51).Reason);
     [Fact] public void DeniesNegativeItems() => Assert.False(SpikeWriteGuard.Check("a_petspike", Ok, -1).Allowed);
     [Theory]
-    [InlineData("Patra")]
+    [InlineData("alice")]
     [InlineData("Administrator")]
-    [InlineData("DESKTOP-ABC\\Patra")]
+    [InlineData("DESKTOP-ABC\\alice")]
     [InlineData("petspike")]
     [InlineData(" bob_petspike ")]
     [InlineData("")]
@@ -39,6 +39,6 @@ public class SpikeWriteGuardTests
         Assert.False(r.Allowed);
         Assert.Equal(SpikeGuardReason.Consent, r.Reason);
     }
-    [Fact] public void UserNamePriorityOverConsent() => Assert.Equal(SpikeGuardReason.UserName, SpikeWriteGuard.Check("Patra", null, 99).Reason);
+    [Fact] public void UserNamePriorityOverConsent() => Assert.Equal(SpikeGuardReason.UserName, SpikeWriteGuard.Check("alice", null, 99).Reason);
     [Fact] public void ConsentPriorityOverItems() => Assert.Equal(SpikeGuardReason.Consent, SpikeWriteGuard.Check("a_petspike", null, 99).Reason);
 }

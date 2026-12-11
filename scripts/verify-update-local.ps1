@@ -81,7 +81,9 @@ Write-Output $apply
 $section = @("## Update feed check (verify-update-local.ps1)", '', "UPDATE_LOCAL: $verdict", $apply, '')
 foreach ($f in $failures) { $section += "- FAILED: $f" }
 $text = ($section -join "`r`n")
-if (Test-Path -LiteralPath $ResultsFile) {
+if (-not (Test-Path -LiteralPath (Split-Path -Parent $ResultsFile))) {
+    Write-Host ('SKIP record: results folder not present (maintainer-only): {0}' -f $ResultsFile)
+} elseif (Test-Path -LiteralPath $ResultsFile) {
     $existing = Get-Content -LiteralPath $ResultsFile -Raw
     $idx = $existing.IndexOf('## Update feed check')
     if ($idx -ge 0) { $existing = $existing.Substring(0, $idx) }

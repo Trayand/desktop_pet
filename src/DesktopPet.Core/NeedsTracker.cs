@@ -16,6 +16,7 @@ public sealed class NeedsTracker
     private readonly Queue<DateTimeOffset> _petGrants = new();
     private DateTimeOffset _last;
     private double _sleepSeconds;
+    private double? _napSeconds; // a timed house nap: only the timer wakes it, never the energy level
 
     public NeedsTracker(Needs initial, DateTimeOffset nowUtc, NeedsRates? rates = null, double timeScale = 1.0)
     {
@@ -69,7 +70,10 @@ public sealed class NeedsTracker
             var energy = Math.Clamp(Current.Energy + SleepEnergyPerHour * seconds / 3600.0, 0, 100);
             Current = next with { Energy = energy };
             _sleepSeconds += seconds;
-            if (Current.Energy >= NeedsThresholds.SleepWake || _sleepSeconds >= SleepMaxMinutes * 60 - 1e-6)
+            var due = _napSeconds is { } nap
+                ? _sleepSeconds >= nap - 1e-6
+                : Current.Energy >= NeedsThresholds.SleepWake || _sleepSeconds >= SleepMaxMinutes * 60 - 1e-6;
+            if (due)
                 SleepWakeDue = true;
         }
         else
@@ -111,9 +115,10 @@ public sealed class NeedsTracker
         return true;
     }
 
-    public void BeginSleep(DateTimeOffset nowUtc)
+    public void BeginSleep(DateTimeOffset nowUtc, TimeSpan? napLength = null)
     {
         Advance(nowUtc);
+        _napSeconds = napLength?.TotalSeconds;
         SleepingInHouse = true;
         SleepWakeDue = false;
         _sleepSeconds = 0;
@@ -132,6 +137,7 @@ public sealed class NeedsTracker
     {
         if (!SleepingInHouse) return null;
         if (SleepWakeDue) return TimeSpan.Zero;
+        if (_napSeconds is { } nap) return TimeSpan.FromSeconds(Math.Max(0, nap - _sleepSeconds) / _timeScale);
         var byEnergy = Math.Max(0, NeedsThresholds.SleepWake - Current.Energy) / SleepEnergyPerHour * 3600.0;
         var byTime = Math.Max(0, SleepMaxMinutes * 60 - _sleepSeconds);
         return TimeSpan.FromSeconds(Math.Min(byEnergy, byTime) / _timeScale);

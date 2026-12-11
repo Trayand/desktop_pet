@@ -41,13 +41,16 @@ public class PrankAdapterGuardTests
     }
 
     [Fact]
-    public void Cursor_defaults_use_the_false_constant_and_refuse()
+    public void Cursor_defaults_use_the_constant_and_reach_only_the_counting_seam()
     {
-        PrankVerification.CursorVerified.ShouldBeFalse();
+        // Owner decision 2026-12-11: CursorVerified is true. A counting seam stands in for SetCursorPos, so the
+        // real cursor is never moved by this test. The explicit-false refusal stays covered by the unverified test.
+        PrankVerification.CursorVerified.ShouldBeTrue();
         int calls = 0;
-        // default flag (constant, false) with a counting seam: the guard must stop before the seam
-        new CursorHost(nativeSetPos: (_, _) => { calls++; return true; }).TrySetPos(1, 1).ShouldBeFalse();
-        calls.ShouldBe(0);
+        new CursorHost(nativeSetPos: (_, _) => { calls++; return true; }).TrySetPos(1, 1).ShouldBeTrue();
+        calls.ShouldBe(1);
+        new CursorHost(cursorVerified: () => false, nativeSetPos: (_, _) => { calls++; return true; }).TrySetPos(1, 1).ShouldBeFalse();
+        calls.ShouldBe(1);
     }
 
     // ---- window guard ---------------------------------------------------------------------------------------------
@@ -84,13 +87,20 @@ public class PrankAdapterGuardTests
     }
 
     [Fact]
-    public void Window_defaults_refuse_apply_and_restore_with_no_native_seam()
+    public void Window_defaults_use_the_constant_and_reach_only_the_counting_seam()
     {
-        PrankVerification.WindowsVerified.ShouldBeFalse();
-        var w = new WindowMover(1, candidateSource: One);
-        w.SetPosition(7, 1, 2, MovePurpose.Apply).Failure.ShouldBe(WindowMoveFailure.Refused);
-        w.SetPosition(7, 1, 2, MovePurpose.Restore).Failure.ShouldBe(WindowMoveFailure.Refused);
-        new CursorHost().TrySetPos(1, 1).ShouldBeFalse();
+        // Owner decision 2026-12-11: WindowsVerified is true. Counting seams stand in for SetWindowPos and
+        // SetCursorPos, so no real window or cursor is moved by this test.
+        PrankVerification.WindowsVerified.ShouldBeTrue();
+        int calls = 0;
+        var w = new WindowMover(1, nativeSetPos: (_, _, _) => { calls++; return true; }, candidateSource: One);
+        w.SetPosition(7, 1, 2, MovePurpose.Apply);
+        w.SetPosition(7, 1, 2, MovePurpose.Restore);
+        calls.ShouldBe(2);
+        var refused = new WindowMover(1, windowsVerified: () => false, nativeSetPos: (_, _, _) => { calls++; return true; }, candidateSource: One);
+        refused.SetPosition(7, 1, 2, MovePurpose.Apply).Failure.ShouldBe(WindowMoveFailure.Refused);
+        refused.SetPosition(7, 1, 2, MovePurpose.Restore).Failure.ShouldBe(WindowMoveFailure.Refused);
+        calls.ShouldBe(2);
     }
 
     // ---- candidates (fake source only) ---------------------------------------------------------------------------

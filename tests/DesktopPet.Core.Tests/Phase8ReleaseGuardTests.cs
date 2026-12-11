@@ -5,7 +5,8 @@ using Xunit;
 namespace DesktopPet.Core.Tests;
 
 /// <summary>
-/// 08-11 final guards: the three PrankVerification constants stay false, and no NuGet package was added,
+/// 08-11 final guards: the three PrankVerification constants are exactly the owner-set literals (true since the
+/// owner decision of 2026-12-11), and no NuGet package was added,
 /// removed or changed (this also covers telemetry and updater packages). Source/project text scans only.
 /// </summary>
 public class Phase8ReleaseGuardTests
@@ -22,12 +23,13 @@ public class Phase8ReleaseGuardTests
     }
 
     [Fact]
-    public void All_three_PrankVerification_constants_are_false_and_nothing_is_true()
+    public void All_three_PrankVerification_constants_are_true_by_owner_decision_and_nothing_else_is_assigned()
     {
         var src = File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "DesktopPet.Core", "Prank", "PrankVerification.cs"));
         foreach (var n in new[] { "IconsVerified", "CursorVerified", "WindowsVerified" })
-            Regex.IsMatch(src, @"public\s+const\s+bool\s+" + n + @"\s*=\s*false\s*;").ShouldBeTrue(n);
-        Regex.IsMatch(src, @"=\s*true\s*;").ShouldBeFalse();
+            Regex.IsMatch(src, @"public\s+const\s+bool\s+" + n + @"\s*=\s*true\s*;").ShouldBeTrue(n);
+        Regex.Matches(src, @"=\s*true\s*;").Count.ShouldBe(3);
+        Regex.IsMatch(src, @"=\s*false\s*;").ShouldBeFalse();
     }
 
     // Baseline captured 2026-11-06 (W12), re-confirmed against the csproj files on 2026-11-07.

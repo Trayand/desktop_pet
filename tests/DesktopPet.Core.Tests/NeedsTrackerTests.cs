@@ -12,24 +12,24 @@ public class NeedsTrackerTests
     [Fact]
     public void Awake_hour()
     {
-        var t = Make(); t.Advance(T0.AddMinutes(60));
-        t.Current.Hunger.ShouldBe(58, 1e-6); t.Current.Energy.ShouldBe(62, 1e-6); t.Current.Happiness.ShouldBe(64, 1e-6);
+        var t = Make(); t.Advance(T0.AddMinutes(60)); // owner feedback: awake hunger -30/h (was -12/h)
+        t.Current.Hunger.ShouldBe(40, 1e-6); t.Current.Energy.ShouldBe(62, 1e-6); t.Current.Happiness.ShouldBe(64, 1e-6);
     }
 
     [Fact]
     public void Gap_90s_equals_linear()
     {
         var t = Make(); t.Advance(T0.AddSeconds(90));
-        t.Current.Hunger.ShouldBe(70 - 12 * 90 / 3600.0, 1e-9);
+        t.Current.Hunger.ShouldBe(70 - 30 * 90 / 3600.0, 1e-9);
     }
 
     [Fact]
     public void SetMode_integrates_old_mode_first()
     {
         var t = Make(); t.SetMode(T0.AddMinutes(30), NeedsMode.Napping);
-        t.Current.Hunger.ShouldBe(64, 1e-6);
+        t.Current.Hunger.ShouldBe(55, 1e-6);
         t.Advance(T0.AddMinutes(60));
-        t.Current.Hunger.ShouldBe(61, 1e-6);
+        t.Current.Hunger.ShouldBe(52, 1e-6);
         t.Current.Energy.ShouldBe(69, 1e-6);
     }
 
@@ -128,6 +128,6 @@ public class NeedsTrackerTests
     {
         var t = NeedsTracker.Restore(new Needs(70, 70, 70), null, T0, out _, out _, timeScale: 60);
         t.Advance(T0.AddSeconds(60));
-        t.Current.Hunger.ShouldBe(58, 1e-6);
+        t.Current.Hunger.ShouldBe(40, 1e-6);
     }
 }

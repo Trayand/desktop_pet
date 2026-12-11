@@ -61,12 +61,15 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void Prank_flags_load_false_while_unverified_and_acks_round_trip()
+    public void Prank_flags_load_false_without_ack_and_acks_round_trip()
     {
+        // Owner decision 2026-12-11: the verified constants are true, so a flag survives a load only with its own ack.
         var store = new StateStore(_dir);
         store.SaveSettings(AppSettingsFile.Defaults with { Pranks = new PrankSettings(true, true, true) });
         store.LoadSettings().Pranks.ShouldBe(new PrankSettings(false, false, false));
         store.SaveSettings(AppSettingsFile.Defaults with { Pranks = new PrankSettings(true, true, true, true, true, true) });
-        store.LoadSettings().Pranks.ShouldBe(new PrankSettings(false, false, false, true, true, true));
+        store.LoadSettings().Pranks.ShouldBe(new PrankSettings(true, true, true, true, true, true));
+        store.SaveSettings(AppSettingsFile.Defaults with { Pranks = new PrankSettings(true, true, true, CursorAck: true) });
+        store.LoadSettings().Pranks.ShouldBe(new PrankSettings(false, true, false, false, true, false));
     }
 }

@@ -3,7 +3,10 @@ using Xunit;
 
 namespace DesktopPet.Core.Tests;
 
-/// <summary>D-14/D-16: the verified-on-this-PC constants must stay false and never be assigned elsewhere.</summary>
+/// <summary>
+/// D-14/D-16: the verified-on-this-PC constants are literal consts in PrankVerification.cs and never assigned elsewhere.
+/// Owner decision 2026-12-11: all three are true (the on-PC spike checks were not run).
+/// </summary>
 public class PrankVerificationFlagsTests
 {
     private static readonly string[] Names = { "IconsVerified", "CursorVerified", "WindowsVerified" };
@@ -23,12 +26,13 @@ public class PrankVerificationFlagsTests
         File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "DesktopPet.Core", "Prank", "PrankVerification.cs"));
 
     [Fact]
-    public void Constants_are_declared_const_bool_false()
+    public void Constants_are_declared_const_bool_true_by_owner_decision()
     {
         var src = Source();
         foreach (var n in Names)
-            Assert.Matches(new Regex(@"public\s+const\s+bool\s+" + n + @"\s*=\s*false\s*;"), src);
-        Assert.DoesNotMatch(new Regex(@"=\s*true\s*;"), src);
+            Assert.Matches(new Regex(@"public\s+const\s+bool\s+" + n + @"\s*=\s*true\s*;"), src);
+        Assert.Equal(3, Regex.Matches(src, @"=\s*true\s*;").Count);
+        Assert.DoesNotMatch(new Regex(@"=\s*false\s*;"), src);
     }
 
     [Fact]

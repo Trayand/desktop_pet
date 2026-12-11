@@ -15,9 +15,10 @@ public readonly record struct NeedRate(double Hunger, double Energy, double Happ
 
 public sealed record NeedsRates(NeedRate Awake, NeedRate Napping, NeedRate Closed)
 {
-    // D-01 awake / napping; D-04 closed = half rate with energy +15.
+    // D-01 awake / napping; D-04 closed = half rate with energy +15. Owner feedback: awake hunger -30/h, so a fed cat
+    // (70) is hungry (40) after about an hour; the napping and offline rates are unchanged.
     public static NeedsRates Default { get; } = new(
-        new NeedRate(-12, -8, -6),
+        new NeedRate(-30, -8, -6),
         new NeedRate(-6, 6, 0),
         new NeedRate(-6, 15, -3));
 }

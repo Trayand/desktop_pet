@@ -21,10 +21,16 @@ public class PrankStatusLineTests
     }
 
     [Fact]
-    public void Public_describe_is_unverified_with_repo_constants()
+    public void Public_describe_follows_the_live_gate_with_repo_constants()
     {
+        // Owner decision 2026-12-11: verified constants are true, so the status reflects the live gate reason.
         foreach (var k in Enum.GetValues<PrankKind>())
-            Assert.Equal(PrankStatusLine.NotVerified, PrankStatusLine.Describe(k, Clear(k)));
+        {
+            Assert.Equal(PrankStatusLine.On, PrankStatusLine.Describe(k, Clear(k)));
+            Assert.Equal(PrankStatusLine.Hidden, PrankStatusLine.Describe(k, Clear(k) with { Hidden = HideReason.Panic }));
+            Assert.Equal(PrankStatusLine.NotAcknowledged,
+                PrankStatusLine.Describe(k, Clear(k) with { Env = Clear(k).Env with { Acknowledged = false } }));
+        }
     }
 
     [Fact] public void Toggle_off() => Assert.Equal("Off", D(PrankKind.Icons, Clear(PrankKind.Icons) with { ToggleOn = false }));

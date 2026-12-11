@@ -22,6 +22,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\assets\placeholder\**\*" Link="assets\placeholder\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\assets\builtin-pack\**\*" Link="assets\builtin-pack\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The shipped pet is the v3 art under the output name builtin-pack. The repo folder assets\builtin-pack is the v1 pack the tests pin. -->
+    <Content Include="..\..\assets\builtin-pack-v3\**\*" Link="assets\builtin-pack\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

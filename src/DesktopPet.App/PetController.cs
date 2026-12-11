@@ -467,7 +467,16 @@ public sealed partial class PetController : IDisposable
         _bowl.Place(DateTimeOffset.UtcNow);
         _props?.SetBowlFull(true);
         Primary._needsDirty = true;
+        WakeForFood();
         ScheduleAll();
+    }
+
+    /// <summary>Food is always answered: when every pet is asleep in the house, the sleeper comes out to eat.</summary>
+    private void WakeForFood()
+    {
+        if (_pause.IsPaused || _pets.Any(q => !q._sleeping)) return;
+        var sleeper = _pets.FirstOrDefault(q => q._sleeping && !q._paused && !q._vis.IsHidden);
+        if (sleeper is not null) WakePet(sleeper, surprised: false);
     }
 
     /// <summary>Attaches the one shared bowl portion to a pet's tracker (D-24). Called for every pet before it is created.</summary>
@@ -499,7 +508,8 @@ public sealed partial class PetController : IDisposable
         {
             var s = ClaimSnapshotOf(q);
             snaps.Add(s);
-            houseSnaps.Add(_claims.HoldsHouse(q.Id) && !s.Asleep && !s.Tired ? s with { Visible = false } : s);
+            var wantsHouse = s.Tired || q._agent.HeadingHome;
+            houseSnaps.Add(_claims.HoldsHouse(q.Id) && !s.Asleep && !wantsHouse ? s with { Visible = false } : s with { Tired = wantsHouse });
         }
         _claims.ClaimBowl(_bowl.HasFood ? snaps : new List<PetSnapshot>());
         _claims.ClaimHouse(houseSnaps);
@@ -534,13 +544,44 @@ public sealed partial class PetController : IDisposable
         SyncHouseLight();
     }
 
-    /// <summary>D-13: clicking the house wakes a sleeping pet with '!' (sleep never blocks interaction).</summary>
+    /// <summary>
+    /// A spontaneous house nap: the pet's ordinary sleep wished for the house. It goes there (walking) only when the policy
+    /// allows it and the house is reachable; otherwise it just keeps sleeping where it is.
+    /// </summary>
+    internal void HostOfferHouseNap(PetInstance p, TimeSpan nap, TimeSpan now)
+    {
+        if (_disposed || _pause.IsPaused || p._paused || p._vis.IsHidden || p._sleeping) return;
+        if (!HouseNapPolicy.Allow(_activityLevel, now, p._lastHouseNapAt, _claims.HouseOccupant, p.Id)) return;
+        if (_props?.HomeTarget is not { } home || !p._agent.CanReachProp(home)) return;
+        if (_claims.HouseOccupant is null) _claims.ClaimHouse(new List<PetSnapshot> { ClaimSnapshotOf(p) with { Tired = true } });
+        if (!_claims.HoldsHouse(p.Id)) return;
+        p._lastHouseNapAt = now;
+        p._agent.RequestHome(nap, run: false);
+    }
+
+    /// <summary>A called pet stays inside until the house is clicked again, at most this long.</summary>
+    private static readonly TimeSpan s_calledNap = TimeSpan.FromMinutes(60);
+
+    /// <summary>Clicking an occupied house brings the pet out with a stretch; clicking the empty house calls one pet in.</summary>
     private void OnHouseClicked()
     {
         if (_disposed) return;
         var sleeper = _pets.FirstOrDefault(q => q._sleeping); // D-03: the house has one occupant, so at most one pet sleeps in it
-        if (sleeper is null) return;
-        WakePet(sleeper, surprised: true);
+        if (sleeper is not null)
+        {
+            WakePet(sleeper, surprised: false);
+            sleeper._agent.Stun(TimeSpan.FromSeconds(PetAgent.NapStretchSeconds), sleeper._expr.Enabled ? "fidget_stretch" : "idle");
+            ScheduleAll();
+            return;
+        }
+        if (_pause.IsPaused) return;
+        var called = _pets.FirstOrDefault(q => _claims.HoldsHouse(q.Id))
+            ?? _pets.FirstOrDefault(q => !q._paused && !q._vis.IsHidden && !q._dragging && !q._iconHold);
+        if (called is null || called._paused || called._vis.IsHidden) return;
+        if (_claims.HouseOccupant is null) _claims.ClaimHouse(new List<PetSnapshot> { ClaimSnapshotOf(called) with { Tired = true } });
+        if (!_claims.HoldsHouse(called.Id)) return;
+        called._agent.RequestHome(s_calledNap, run: true);
+        ScheduleAll();
     }
 
     /// <summary>D-13: the agent entered the house. Hide the pet window, start the sleep and light the house Zz.</summary>
@@ -551,7 +592,7 @@ public sealed partial class PetController : IDisposable
         p._fx.HideAll(silentQuitAbort: true);
         p._window.SetVisible(false);
         p._hasShown = false;
-        p._needs.BeginSleep(DateTimeOffset.UtcNow);
+        p._needs.BeginSleep(DateTimeOffset.UtcNow, p._agent.HouseNapLength);
         if (_claims.HouseOccupant is null) _claims.ClaimHouse(new List<PetSnapshot> { ClaimSnapshotOf(p) with { Tired = true, Visible = true, Held = false, Asleep = false } });
         SyncHouseLight();
         LocalLog.Default.Write("INFO", "sleep start");
@@ -1572,6 +1613,7 @@ public sealed partial class PetController : IDisposable
         _bowl.Place(DateTimeOffset.UtcNow);
         _props?.SetBowlFull(true);
         Primary._needsDirty = true;
+        WakeForFood();
         ScheduleAll();
         return true;
     }
