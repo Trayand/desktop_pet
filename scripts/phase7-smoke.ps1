@@ -4,7 +4,9 @@ param(
     [switch]$SelfCheck
 )
 
-# Phase 7 smoke (shipped state: every prank kind unverified, so every prank flag is forced off and nothing may act).
+# Phase 7 smoke (shipped state: every prank kind is verified by owner decision of 2026-12-11, but a prank flag without
+# its consent acknowledgement is forced off, and with default settings nothing may act). No case ever writes an
+# acknowledgement, so no prank can run against the real cursor, windows or desktop.
 # Safety (D-14/D-16/D-17): each case starts the app with DESKTOPPET_SHELL=none (the inert shell: the app never reads or
 # writes the owner's desktop through Explorer) and a fresh temp DESKTOPPET_DATA_DIR. It refuses to run when DesktopPet
 # is already running, kills only the PID it started, sets no prank flag true in any file it keeps, never writes the
@@ -114,8 +116,8 @@ function Wait-Settings([string]$path, [scriptblock]$ready, [int]$seconds) {
 
 $code = 1
 try {
-    # C1: hand-edited settings with every prank flag and acknowledgement true -> flags forced false on first-run save
-    Start-Case 'C1' '{"schemaVersion":2,"pranks":{"icons":true,"cursor":true,"windows":true,"iconsAck":true,"cursorAck":true,"windowsAck":true}}' $null | Out-Null
+    # C1: hand-edited settings with every prank flag true but no acknowledgement -> flags forced false on first-run save
+    Start-Case 'C1' '{"schemaVersion":2,"pranks":{"icons":true,"cursor":true,"windows":true}}' $null | Out-Null
     $sp = Join-Path $script:dataDir 'settings.json'
     $s = Wait-Settings $sp { param($x) $x.firstRunDone -eq $true } $SaveWaitSeconds
     $logText = ''
@@ -129,7 +131,7 @@ try {
     }
     else {
         if ($null -eq $s) { Fail "C1: first-run save did not happen within $SaveWaitSeconds s" }
-        if ($s.pranks.icons -or $s.pranks.cursor -or $s.pranks.windows) { Fail "C1: a prank flag is true although no kind is verified on this PC" }
+        if ($s.pranks.icons -or $s.pranks.cursor -or $s.pranks.windows) { Fail "C1: a prank flag is true although it was never acknowledged" }
         if (Test-Path ($sp + '.bad')) { Fail "C1: settings.json.bad exists" }
         if ($script:pet.HasExited) { Fail "C1: process died" }
         Stop-Case

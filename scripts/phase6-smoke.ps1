@@ -112,8 +112,9 @@ try {
     Stop-Case
     Write-Output "PASS phase6-smoke case A1"
 
-    # A2: hand-edited values normalised, pranks off
-    Start-Case 'A2' '{"schemaVersion":2,"petScale":999,"activity":"zzz","sound":{"enabled":true,"volume":-5},"pranks":{"icons":true,"cursor":true,"windows":true,"iconsAck":true,"cursorAck":true,"windowsAck":true}}' | Out-Null
+    # A2: hand-edited values normalised, pranks off (flags without an acknowledgement are forced off; no case writes an
+    # acknowledgement, so no prank can run against the real desktop, cursor or windows)
+    Start-Case 'A2' '{"schemaVersion":2,"petScale":999,"activity":"zzz","sound":{"enabled":true,"volume":-5},"pranks":{"icons":true,"cursor":true,"windows":true}}' | Out-Null
     $sp = Join-Path $script:dataDir 'settings.json'
     Start-Sleep -Seconds 8
     if ($script:pet.HasExited) { Fail "A2: process died" }
@@ -123,7 +124,7 @@ try {
     if ($s.petScale -ne 200) { Fail "A2: petScale not normalised to 200" }
     if ($s.activity -ne 'normal') { Fail "A2: activity not normalised to normal" }
     if ($s.sound.volume -ne 0) { Fail "A2: sound.volume not normalised to 0" }
-    if ($s.pranks.icons -or $s.pranks.cursor -or $s.pranks.windows) { Fail "A2: a prank flag is true although the kind is not verified on this PC" }
+    if ($s.pranks.icons -or $s.pranks.cursor -or $s.pranks.windows) { Fail "A2: a prank flag is true although it was never acknowledged" }
     if (Test-Path ($sp + '.bad')) { Fail "A2: settings.json.bad appeared after the first-run save" }
     Stop-Case
     Write-Output "PASS phase6-smoke case A2"
