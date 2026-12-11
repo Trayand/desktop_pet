@@ -8,13 +8,14 @@ namespace DesktopPet.Platform.Windows;
 
 /// <summary>
 /// Plays the code-generated pet tones (D-08) through PlaySound from pinned in-memory WAV buffers.
+/// PlaySound is asynchronous and plays one sound at a time: a newer sound replaces the one playing (newest wins).
 /// OFF by default. Buffers live on the pinned object heap and are never freed while a sound may be
 /// playing: playback is stopped (PlaySound(null)) before any buffer is rebuilt (Pitfall 13, T-15).
 /// </summary>
 public sealed unsafe class SoundPlayer : IDisposable
 {
     private readonly Action<byte[]?> _backend;
-    private readonly byte[][] _buffers = new byte[3][];
+    private readonly byte[]?[] _buffers = new byte[Enum.GetValues<ToneKind>().Length][];
     private bool _disposed;
     private bool _warned;
 
@@ -54,7 +55,8 @@ public sealed unsafe class SoundPlayer : IDisposable
         try
         {
             if (_disposed || !Enabled || Volume <= 0) return;
-            _backend(_buffers[(int)kind]);
+            if ((uint)kind >= (uint)_buffers.Length) return;
+            _backend(_buffers[(int)kind] ??= Pin(ToneSynth.Build(kind, Volume)));
         }
         catch (Exception ex) { Warn(ex); }
     }
@@ -72,15 +74,17 @@ public sealed unsafe class SoundPlayer : IDisposable
         _disposed = true;
     }
 
-    private void Rebuild()
+    /// <summary>
+    /// Drops every built buffer; each sound is rebuilt at the current volume the first time it plays (so sounds that
+    /// are off cost no memory). Only called after playback was stopped, or before anything played.
+    /// </summary>
+    private void Rebuild() => Array.Clear(_buffers);
+
+    private static byte[] Pin(byte[] wav)
     {
-        foreach (var kind in new[] { ToneKind.Bubble, ToneKind.Eat, ToneKind.Petting })
-        {
-            var wav = ToneSynth.Build(kind, Volume);
-            var pinned = GC.AllocateArray<byte>(wav.Length, pinned: true);
-            wav.CopyTo(pinned, 0);
-            _buffers[(int)kind] = pinned;
-        }
+        var pinned = GC.AllocateArray<byte>(wav.Length, pinned: true);
+        wav.CopyTo(pinned, 0);
+        return pinned;
     }
 
     private void Warn(Exception ex)

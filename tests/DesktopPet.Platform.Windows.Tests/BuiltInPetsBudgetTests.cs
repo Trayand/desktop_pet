@@ -5,7 +5,7 @@ using Xunit;
 
 namespace DesktopPet.Platform.Windows.Tests;
 
-/// <summary>D-26 with the shipped species: a cat, a hamster, a dog and a gecko together stay inside the 96 MiB frame budget.</summary>
+/// <summary>D-26 with the shipped species: four species together, and every MaxPets-sized mix of all five, stay inside the 96 MiB frame budget.</summary>
 public class BuiltInPetsBudgetTests
 {
     private const long MiB = 1024 * 1024;
@@ -39,5 +39,53 @@ public class BuiltInPetsBudgetTests
         }
         total.ShouldBeLessThanOrEqualTo(FrameBudgetPolicy.TotalBytes);
         if (scale >= 3) total.ShouldBeGreaterThan(10 * MiB); // the check really decoded every frame at the large scale
+    }
+
+    private static readonly string[] AllSpecies =
+        ["builtin-pack-v3", "builtin-pack-hamster", "builtin-pack-dog", "builtin-pack-gecko", "builtin-pack-goose"];
+
+    /// <summary>Every species fully decoded at <paramref name="scale"/> under <paramref name="budget"/>: no eviction, resident bytes per species.</summary>
+    private static Dictionary<string, long> ResidentPerSpecies(long budget, double scale)
+    {
+        var resident = new Dictionary<string, long>();
+        foreach (var folder in AllSpecies)
+        {
+            var pack = Load(folder);
+            var cache = new FrameCache(pack, new FrameCacheOptions(ByteBudget: budget));
+            cache.Preload(scale);
+            foreach (var (name, count) in pack.FrameCounts)
+                for (var i = 0; i < count; i++) cache.Get(name, i, false, scale);
+            cache.EvictionCount.ShouldBe(0, folder);
+            cache.ResidentBytes.ShouldBeLessThanOrEqualTo(budget, folder);
+            resident[folder] = cache.ResidentBytes;
+        }
+        return resident;
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(3.0)] // 150 % pet size on a 200 % display
+    public void Every_combination_of_MaxPets_species_fits_the_shared_budget_without_evicting(double scale)
+    {
+        // The roster never has more than MaxPets pets out, so every MaxPets-sized mix of the shipped species must fit.
+        var n = DesktopPet.Core.Persistence.PetLimits.MaxPets;
+        n.ShouldBeLessThanOrEqualTo(AllSpecies.Length);
+        var resident = ResidentPerSpecies(FrameBudgetPolicy.PerCacheBytes(n), scale);
+        var combos = 0;
+        foreach (var combo in Combinations(AllSpecies, n))
+        {
+            combo.Sum(f => resident[f]).ShouldBeLessThanOrEqualTo(FrameBudgetPolicy.TotalBytes, string.Join(",", combo));
+            combos++;
+        }
+        combos.ShouldBeGreaterThan(0);
+        if (scale >= 3) resident.Values.Max().ShouldBeGreaterThan(3 * MiB); // the check really decoded every frame at the large scale
+    }
+
+    private static IEnumerable<string[]> Combinations(string[] items, int k, int start = 0)
+    {
+        if (k == 0) { yield return []; yield break; }
+        for (var i = start; i <= items.Length - k; i++)
+            foreach (var rest in Combinations(items, k - 1, i + 1))
+                yield return [items[i], .. rest];
     }
 }

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace DesktopPet.Core.Tests;
 
-/// <summary>The extra built-in pet types (assets/builtin-pack-hamster, -dog and -gecko), shipped next to the cat.</summary>
+/// <summary>The extra built-in pet types (assets/builtin-pack-hamster, -dog, -gecko and -goose), shipped next to the cat.</summary>
 public class BuiltInPetPackTests
 {
     private static string RepoRoot()
@@ -33,7 +33,7 @@ public class BuiltInPetPackTests
         var csproj = File.ReadAllText(Path.Combine(RepoRoot(), "src", "DesktopPet.App", "DesktopPet.App.csproj"));
         foreach (var b in BuiltInSkins.All)
             csproj.ShouldContain($@"Include=""..\..\assets\{b.Folder}\**\*"" Link=""assets\{b.Folder}\");
-        BuiltInSkins.All.Select(b => b.Name).ShouldBe(["builtin:hamster", "builtin:dog", "builtin:gecko"]);
+        BuiltInSkins.All.Select(b => b.Name).ShouldBe(["builtin:hamster", "builtin:dog", "builtin:gecko", "builtin:goose"]);
     }
 
     [Theory]
@@ -83,13 +83,15 @@ public class BuiltInPetPackTests
         AnimationChains.ForAction(Load("builtin-pack-dog"), "idle", Emotion.Happy, picker)!.Value.Animation.ShouldBe("idle_happy");
         AnimationChains.ForAction(Load("builtin-pack-gecko"), "happy", Emotion.Neutral, picker)!.Value.Animation.ShouldBe("idle_happy");
         AnimationChains.ForAction(Load("builtin-pack-gecko"), "idle", Emotion.Happy, picker)!.Value.Animation.ShouldBe("idle_happy");
+        AnimationChains.ForAction(Load("builtin-pack-goose"), "happy", Emotion.Neutral, picker)!.Value.Animation.ShouldBe("idle_happy");
+        AnimationChains.ForAction(Load("builtin-pack-goose"), "idle", Emotion.Happy, picker)!.Value.Animation.ShouldBe("idle_happy");
     }
 
     [Fact]
     public void Skin_list_offers_the_built_ins_from_the_assets_folder_and_hides_missing_ones()
     {
         var list = SkinCatalog.BuiltIns(Path.Combine(RepoRoot(), "assets"));
-        list.Select(e => (e.FolderName, e.DisplayName, e.IsValid)).ShouldBe([("builtin:hamster", "Hamster (built-in)", true), ("builtin:dog", "Dog (built-in)", true), ("builtin:gecko", "Gecko (built-in)", true)]);
+        list.Select(e => (e.FolderName, e.DisplayName, e.IsValid)).ShouldBe([("builtin:hamster", "Hamster (built-in)", true), ("builtin:dog", "Dog (built-in)", true), ("builtin:gecko", "Gecko (built-in)", true), ("builtin:goose", "Goose (built-in)", true)]);
         SkinCatalog.BuiltIns(Path.Combine(Path.GetTempPath(), "no-such-install-" + Guid.NewGuid().ToString("N"))).ShouldBeEmpty();
     }
 }

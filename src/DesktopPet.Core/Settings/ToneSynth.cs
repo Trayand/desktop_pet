@@ -1,6 +1,21 @@
 namespace DesktopPet.Core.Settings;
 
-public enum ToneKind { Bubble, Eat, Petting }
+/// <summary>
+/// Every pet sound. The first three are the original tones; the rest are the 0.2.0 voices and event sounds, all
+/// synthesised in code (<see cref="PetSoundShapes"/>). The order only fixes SoundPlayer's buffer slots.
+/// </summary>
+public enum ToneKind
+{
+    Bubble, Eat, Petting,
+    // Event sounds.
+    PickUp, Thud, ThudHard, Grab, Catch, Snore,
+    // Species voices: a call (idle call, goose happy) and a two-part greeting (welcome back); the cat also purrs.
+    Meow, MeowGreet, Purr,
+    Squeak, SqueakGreet,
+    Woof, WoofGreet,
+    Chirp, ChirpGreet,
+    Honk, HonkGreet,
+}
 
 /// <summary>Code-generated pet tones as RIFF/WAVE bytes (16-bit mono 22050 Hz). Pure and deterministic (D-08).</summary>
 public static class ToneSynth
@@ -10,12 +25,56 @@ public static class ToneSynth
     private const int FadeSamples = SampleRate / 100; // 10 ms
     private const double PeakAtFull = 0.6;
 
+    /// <summary>The longest sound (the snore). Every sound is at most this long.</summary>
+    public const int MaxDurationMs = 800;
+
+    public static int DurationMs(ToneKind kind) => kind switch
+    {
+        ToneKind.Bubble => 100,
+        ToneKind.Eat => 120,
+        ToneKind.Petting => 150,
+        ToneKind.PickUp => 130,
+        ToneKind.Thud => 110,
+        ToneKind.ThudHard => 200,
+        ToneKind.Grab => 170,
+        ToneKind.Catch => 190,
+        ToneKind.Snore => 800,
+        ToneKind.Meow => 380,
+        ToneKind.MeowGreet => 560,
+        ToneKind.Purr => 650,
+        ToneKind.Squeak => 140,
+        ToneKind.SqueakGreet => 340,
+        ToneKind.Woof => 190,
+        ToneKind.WoofGreet => 430,
+        ToneKind.Chirp => 160,
+        ToneKind.ChirpGreet => 400,
+        ToneKind.Honk => 260,
+        ToneKind.HonkGreet => 540,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+    };
+
     public static int SampleCount(ToneKind kind) => kind switch
     {
+        // The original three keep their exact historical sample counts.
         ToneKind.Bubble => SampleRate * 100 / 1000,
         ToneKind.Eat => SampleRate * 120 / 1000,
         ToneKind.Petting => SampleRate * 150 / 1000,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        _ => SampleRate * DurationMs(kind) / 1000,
+    };
+
+    /// <summary>
+    /// Peak of each sound relative to the original tones (1). Ambient sounds (snore, purr) and the soft landing stay
+    /// quiet; nothing is louder than the original tones.
+    /// </summary>
+    public static double Gain(ToneKind kind) => kind switch
+    {
+        ToneKind.Snore => 0.35,
+        ToneKind.Purr => 0.5,
+        ToneKind.Thud => 0.55,
+        ToneKind.ThudHard => 0.9,
+        ToneKind.PickUp or ToneKind.Squeak or ToneKind.SqueakGreet or ToneKind.Chirp or ToneKind.ChirpGreet => 0.7,
+        ToneKind.Bubble or ToneKind.Eat or ToneKind.Petting => 1.0,
+        _ => 0.85,
     };
 
     public static byte[] Build(ToneKind kind, int volumePercent)
@@ -39,15 +98,37 @@ public static class ToneSynth
         WriteInt(b, 40, dataSize);
 
         double amp = PeakAtFull * 32767.0 * vol / 100.0;
+        if (kind <= ToneKind.Petting)
+        {
+            // The original three tones, byte for byte unchanged.
+            for (int i = 0; i < n; i++)
+            {
+                double s = Wave(kind, i, n) * Edge(i, n);
+                short v = (short)Math.Clamp(Math.Round(s * amp), -32767, 32767);
+                WriteShort(b, HeaderSize + i * 2, v);
+            }
+            return b;
+        }
+
+        // New sounds: render, apply the 10 ms edge fade, normalise to a peak of 1, then scale by gain and volume.
+        var x = PetSoundShapes.Render(kind, n, SampleRate);
+        double peak = 0;
         for (int i = 0; i < n; i++)
         {
-            double env = Math.Min(1.0, Math.Min((double)i / FadeSamples, (double)(n - 1 - i) / FadeSamples));
-            double s = Wave(kind, i, n) * env;
-            short v = (short)Math.Clamp(Math.Round(s * amp), -32767, 32767);
+            x[i] *= Edge(i, n);
+            peak = Math.Max(peak, Math.Abs(x[i]));
+        }
+        double scale = peak > 0 ? amp * Gain(kind) / peak : 0;
+        for (int i = 0; i < n; i++)
+        {
+            short v = (short)Math.Clamp(Math.Round(x[i] * scale), -32767, 32767);
             WriteShort(b, HeaderSize + i * 2, v);
         }
         return b;
     }
+
+    private static double Edge(int i, int n) =>
+        Math.Min(1.0, Math.Min((double)i / FadeSamples, (double)(n - 1 - i) / FadeSamples));
 
     // Returns a value in about [-1, 1]; pure function of the sample index.
     private static double Wave(ToneKind kind, int i, int n)

@@ -59,12 +59,17 @@ internal sealed partial class PetInstance
         var now = _proc.Elapsed;
         _fx.ShowEmote(Emote.Exclaim, now, TimeSpan.FromSeconds(0.8));
         _expr.NoteMood(Emotion.Excited, now, ExpressionTuning.PounceExcitedFor);
+        SoundPrankGrab();
     }
 
     /// <summary>The prank is over: a normal let-go gets a happy pose and a heart; any other end just resumes.</summary>
     internal void OnCursorPrankEnd(bool cheer)
     {
         _agent.EndCursorPrank(cheer);
-        if (cheer && !_vis.IsHidden) _fx.ShowEmote(Emote.Heart, _proc.Elapsed, TimeSpan.FromSeconds(1.5));
+        if (cheer && !_vis.IsHidden)
+        {
+            _fx.ShowEmote(Emote.Heart, _proc.Elapsed, TimeSpan.FromSeconds(1.5));
+            SoundHappy();
+        }
     }
 }

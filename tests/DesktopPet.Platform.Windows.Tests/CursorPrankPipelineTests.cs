@@ -166,6 +166,7 @@ public class CursorPrankPipelineTests
     [InlineData("builtin-pack-hamster")]
     [InlineData("builtin-pack-dog")]
     [InlineData("builtin-pack-gecko")]
+    [InlineData("builtin-pack-goose")]
     public void Taskbar_level_cursor_walk_up_grab_carry_let_go(string folder)
     {
         var pet = new Pet(Load(folder), MovementMode.Platform, 700, Work.Bottom);
@@ -177,6 +178,7 @@ public class CursorPrankPipelineTests
     [Theory]
     [InlineData("builtin-pack-v3")]
     [InlineData("builtin-pack-gecko")]
+    [InlineData("builtin-pack-goose")]
     public void Taskbar_cursor_above_jump_grab_comes_down_with_the_pet(string folder)
     {
         var pet = new Pet(Load(folder), MovementMode.Platform, 700, Work.Bottom);

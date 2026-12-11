@@ -308,6 +308,9 @@ public sealed partial class PetAgent
             };
             // A pending house request is re-checked a few times a second while resting, so it starts promptly.
             if (_homeNapSeconds > 0 && end is { } e && e.TotalSeconds > RequestPollSeconds) end = TimeSpan.FromSeconds(RequestPollSeconds);
+            // A peek visit: its glance changes are behaviour deadlines too; an open request is re-checked like a house request.
+            if (VisitPoseChangeAt() is { } pose && end is { } e2 && pose - _now < e2.TotalSeconds) end = TimeSpan.FromSeconds(Math.Max(0, pose - _now));
+            if (_visitSpot is not null && end is { } e3 && e3.TotalSeconds > RequestPollSeconds) end = TimeSpan.FromSeconds(RequestPollSeconds);
             return end;
         }
     }
@@ -451,6 +454,7 @@ public sealed partial class PetAgent
         if (AnswersFood && _food is not null) TryRushToFood();
         if (_homeNapSeconds > 0) TryGoHome();
         if (_bowlSpot is not null && _food is null && _homeNapSeconds <= 0) TryWaitByBowl();
+        if (_visitSpot is not null) TryVisit();
     }
 
     /// <summary>A new request may cut into resting or wandering, never into a pose, a flight, a nap or another approach.</summary>
@@ -573,7 +577,7 @@ public sealed partial class PetAgent
 
     /// <summary>Calm and grounded: Resting with no activity, not frozen, not chasing (D-03).</summary>
     private bool CanPlay() => !_frozen && _sim.State == MotionState.Grounded && !_chase
-        && Phase == AgentPhase.Resting && Activity == PetActivity.None;
+        && Phase == AgentPhase.Resting && Activity == PetActivity.None && !_visitSitting && !_workNap; // a peek sit or a reading nap keeps its pose
 
     private static bool TryClampSeconds(TimeSpan duration, double max, out double seconds)
     {
@@ -604,7 +608,7 @@ public sealed partial class PetAgent
     /// <summary>Turns the pet to face -1 (left) or +1 (right) while resting or napping; true when the facing changed.</summary>
     public bool FaceToward(int dir)
     {
-        if (dir == 0 || _frozen || _sim.State != MotionState.Grounded || _chase || Phase != AgentPhase.Resting
+        if (dir == 0 || _frozen || _sim.State != MotionState.Grounded || _chase || Phase != AgentPhase.Resting || _visitSitting || _workNap
             || Activity is not (PetActivity.None or PetActivity.Napping)) return false;
         var left = dir < 0;
         if (_facingLeft == left) return false;
@@ -650,6 +654,8 @@ public sealed partial class PetAgent
         WaitingByBowl = false;
         _pounceAnim = null;
         _arrival = false;
+        EndWorkStates(keepRequest: false);
+        _nextClip = null;
         Activity = PetActivity.None;
         if (InCursorPrank) _prankStage = CursorPrankStage.GaveUp; // any other reaction ends the cursor prank
     }
@@ -758,6 +764,7 @@ public sealed partial class PetAgent
     {
         if (_sim.State == MotionState.Airborne) { EnterFalling(); return; }
         if (Activity == PetActivity.SleepingInHouse) return;
+        TickVisitSit();
         if (_now >= _restEnd)
         {
             if (Activity == PetActivity.Eating)
@@ -801,6 +808,7 @@ public sealed partial class PetAgent
                 return;
             }
         }
+        if (TakeNextClip()) return;
         StartNext();
     }
 
@@ -822,6 +830,7 @@ public sealed partial class PetAgent
             StartNext();
             return;
         }
+        if (_visitPending) { TickApproachVisit(r); return; }
         if (_eatPending || _homePending) { TickApproachProp(r); return; }
         if (_bowlWaitPending) { TickApproachBowl(r); return; }
         if (_playPending) { TickApproachPlay(r); return; }
@@ -1130,6 +1139,8 @@ public sealed partial class PetAgent
     private void StartNext()
     {
         ClearIconRest();
+        EndWorkStates(keepRequest: true);
+        _nextClip = null;
         WaitingByBowl = false;
         _bowlWaitPending = false;
         _reachPending = false;

@@ -58,6 +58,7 @@ public class PropSpritesTests
     [InlineData(HouseGuest.Hamster)]
     [InlineData(HouseGuest.Dog)]
     [InlineData(HouseGuest.Gecko)]
+    [InlineData(HouseGuest.Goose)]
     public void Each_species_head_stays_in_the_doorway_and_differs_from_the_cat(HouseGuest guest)
     {
         var empty = PropSprites.House(64, occupied: false);
@@ -104,6 +105,7 @@ public class PropSpritesTests
     [InlineData("builtin:hamster", HouseGuest.Hamster)]
     [InlineData("builtin:dog", HouseGuest.Dog)]
     [InlineData("builtin:gecko", HouseGuest.Gecko)]
+    [InlineData("builtin:goose", HouseGuest.Goose)]
     [InlineData("my-pack", HouseGuest.Other)]
     [InlineData("builtin:unknown", HouseGuest.Other)]
     public void Skin_names_map_to_the_doorway_head(string? skin, HouseGuest expected) =>

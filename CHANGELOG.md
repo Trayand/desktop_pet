@@ -2,9 +2,54 @@
 
 All notable changes to Desktop Pet are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). There is no tagged release yet, so everything is under *Unreleased*, grouped by feature area (newest first).
 
-## [0.1.0] - unreleased until the owner publishes
+## [Unreleased]
 
-The first public version (planned). Release pipeline files are written but have not been run, and nothing here has been signed, uploaded or published yet. A clean-machine install and uninstall and the on-screen checks are unverified.
+## [0.2.0] - 2026-12-11
+
+React to how you work, sounds for every built-in pet, and a new goose. Unsigned beta.
+
+### React to how you work (2026-12-11)
+
+Verified by automated tests only. The idle CPU script was not run for it yet (another copy of the app was running), and it has not been seen on screen by a person. It adds no timer or wakeup of its own: it reuses the existing input poll.
+
+#### Added
+- New setting **React to how you work** (Settings, Appearance, under Expressive animations; on by default, greyed out and inactive while Expressive animations is off; saved as `reactToWork`, a missing or unreadable value means on).
+- Peek: now and then the pet that has rested longest walks to the window in front and sits on its top edge, glancing down; when it cannot get up there (maximized, too high) it sits below the window's centre and looks up; in Whole desktop mode it settles just outside the window's top-left corner. One pet at a time, at most once per window every 5 minutes, at least 2 minutes apart, and only after the window has stayed in front for about 20 seconds, so Alt-Tabbing never makes it chase.
+- Busy burst: input in 70 percent or more of the seconds over about 45 seconds makes every awake pet excited with a "!" (at most every 10 minutes); a busy stretch of 2 minutes or more ends with a little cheer (at most every 15 minutes).
+- Reading: the same window for 8 minutes with sparse input makes one resting pet nap where it is for about 3 minutes; a busy burst, the away nap and the usual interactions wake it.
+- Break reminder: after about an hour without a 5-minute break every awake pet yawns and stretches with a "zzz", once, then not again for 2 hours. No pop-ups or notifications.
+- Calm runs only the peek and the break reminder. Nothing runs during full-screen apps, pause, hide or lock.
+- PRIVACY.md: the app also reads how long the same window has been in front and whether any input happened in each second (from the last-input timestamp it already reads); nothing new is stored or logged. No titles or program names are read.
+
+### Sounds
+
+Covered by automated tests (every sound renders a valid, short WAV whose loudness follows the volume; species mapping; rate limits on a fake clock; silence gates; source guards). Nobody has listened to the sounds on real speakers yet; listening samples of every species and event are rendered to `artifacts/sounds/` with a README.
+
+#### Added
+- One voice per built-in pet, all synthesised in code (chiptune-style, no recorded audio, no new dependency): the cat meows and purrs, the hamster squeaks, the dog woofs (small and friendly), the gecko chirps and the goose honks. The goose voice is ready for the `builtin:goose` skin. Skin packs have no voice.
+- New sounds: a squeak when you pick the pet up, a soft thud when it lands (louder and longer for a hard landing; tiny hops are silent), a species greeting when you come back from away, a "got it!" blip when the cursor prank grabs the cursor, a "boing" when the cursor chase ends in a pounce, an occasional quiet snore while asleep (about one every 20-40 s), the goose's honk on its happy heart, and a rare species call while awake (at most once every 5 minutes per pet, never two pets within the same minute). Petting now purrs for the cat and honks for the goose.
+- No footsteps.
+
+#### Changed
+- Every sound, the original petting, eating and bubble tones included, is now silent while a fullscreen app is in front, while paused, while the PC is locked or asleep, and in a remote desktop session. Sounds closer than 0.3 s apart are dropped; a newer sound replaces one still playing.
+- Sound buffers are built on first use instead of at start-up.
+
+#### Unchanged
+- Sounds stay **off by default**; the existing **Play sounds** switch and **Volume** slider control everything (no per-sound switches, no settings file change). No timer or thread was added: snores and calls are checked on ticks that already run, and nothing runs when sounds are off. The original three tones are byte-for-byte the same.
+
+### New pet: goose (2026-12-11)
+
+Checked on rendered preview sheets and by automated tests; not yet seen on screen.
+
+#### Added
+- A fifth built-in pet: a white domestic **goose** with a round body, a long curved neck, an orange beak and orange webbed feet, a small dark eye and a cheeky look. Pick it in Settings, **Skin** (**Goose (built-in)**, after the cat, hamster, dog and gecko) or per pet in the **Pets** section. Settings store it as `builtin:goose`.
+- A full pack with the same 32 animations as the cat (`assets/builtin-pack-goose`), drawn by the in-repo ArtGen tool in the same style. It waddles from side to side; its happy move is a honk with the neck stretched forward and the beak open, and when excited it honks and flaps both wings. It hisses with its neck low when grumpy, ruffles its feathers, preens, sleeps with its head tucked under a wing or its neck curled on its back, pecks up corn when it eats, spreads its wings when it jumps or is thrown (no spin) and flaps up walls with its feet paddling.
+- When the cursor prank is on, the goose grabs the cursor with the tip of its beak.
+- The house shows the sleeping goose's neck and head in the doorway.
+
+## [0.1.0] - 2026-12-11
+
+The first public version, published on GitHub as an unsigned beta through the manual beta workflow. The signed release pipeline has not been run yet. A clean-machine install and uninstall are unverified.
 
 ### Added
 - Per-user installer (`DesktopPet-win-Setup.exe`, built with Velopack): no administrator prompt, Start Menu shortcut only.
@@ -21,7 +66,7 @@ The first public version (planned). Release pipeline files are written but have 
 - See the Known issues under Unreleased below (the `phase5-smoke` and `fullscreen-smoke` failures must be resolved or accepted in writing by the owner before publishing).
 - Native crashes are not logged. The staged Windows signature check of downloaded updates is not done in this version.
 
-## [Unreleased]
+Everything in 0.1.0, by feature:
 
 ### Cursor prank: the pet carries the cursor (2026-12-11)
 

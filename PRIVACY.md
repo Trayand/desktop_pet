@@ -30,6 +30,8 @@ The pet can react to a few things on your PC. To do that, the app reads only the
 - the battery percentage and whether AC power is connected (to notice a low battery);
 - the number of windows opened or closed within a few seconds (only a count, and only if you switch **React to open windows** on; it is off by default).
 
+For **React to how you work** the app also reads how long the same window has been in front and whether any input happened in each second (from the same last-input timestamp it already reads), to time the pet's reactions; nothing new is stored or logged.
+
 The app never reads window titles, program names or notification text, and it does not read the contents of your notifications at all. It only checks whether Windows is in a quiet state (such as quiet time, a presentation or a full-screen app) so that the pet can stay silent. None of these values is stored or logged. The log may hold fixed words such as the fact that a reaction happened, and nothing else about it. Nothing is sent anywhere; everything stays on your PC. Each reaction has its own switch in Settings. The statement above that window titles are never logged stays true.
 
 ## Update check

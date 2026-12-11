@@ -378,7 +378,6 @@ public sealed partial class PetController : IDisposable
     internal int HostSizeFor(int dpi) => SizeFor(dpi);
     internal bool HostTryShowBubble(PetInstance p, BubbleKey key, TimeSpan now, bool critical) => TryShowBubble(p, key, now, critical);
     internal bool HostRoutineBubbleBlocked(PetInstance p) => RoutineBubbleBlocked(p);
-    internal void HostPlayTone(ToneKind kind) => PlayTone(kind);
     internal ReactionCoordinator React => _react;
     internal ReactionSettings ReactSettings => _reactSettings;
     internal DisconnectLockFallback HostDisconnectFallback => _disconnectFallback;
@@ -760,6 +759,7 @@ public sealed partial class PetController : IDisposable
                 try { p.Tick(now); }
                 catch (Exception ex) { ReportFailure("Tick failed", ex); } // D-22: own try per pet, shared failure budget
             }
+            TickSounds(now); // PetController.Sounds.cs: snores and rare idle calls ride this tick; nothing when sounds are off
 
             PumpPranks();
             _props?.Step();
@@ -1074,7 +1074,7 @@ public sealed partial class PetController : IDisposable
 
     private void PlayTone(ToneKind kind)
     {
-        if (_disposed || AllPetsHidden) return;
+        if (_disposed || AllPetsHidden || !SoundGateOpen()) return; // PetController.Sounds.cs: off, fullscreen, paused, locked, remote
         try { _sound.Play(kind); } catch (Exception ex) { ReportFailure("Sound failed", ex); }
     }
 
@@ -1415,6 +1415,7 @@ public sealed partial class PetController : IDisposable
         {
             if (_disposed) return;
             if (isDesktopShell) _showDesktop.OnDesktopForeground(_proc.Elapsed);
+            NoteWorkForeground(foregroundId, isDesktopShell); // PetController.WorkWatch.cs: an opaque id and when it came to the front
             FollowDesktopIfNeeded();
             foreach (var q in _pets)
             {
@@ -1610,6 +1611,7 @@ public sealed partial class PetController : IDisposable
             _agent.SetDurationScale(_expr.IdleScale(_activity));
             _agent.SetBias(_expr.Bias(p._rawBias, _activity));
         }
+        ApplyWorkWatch(s); // "React to how you work" (PetController.WorkWatch.cs): after Expressive, which gates it
 
         var pct = ScalePolicy.NormalizeUserPercent(s.PetScale);
         if (pct != _userScalePercent)

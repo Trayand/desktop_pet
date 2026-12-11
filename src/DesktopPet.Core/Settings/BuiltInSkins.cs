@@ -3,7 +3,7 @@ namespace DesktopPet.Core.Settings;
 public sealed record BuiltInSkin(string Name, string Folder, string DisplayName);
 
 /// <summary>
-/// Extra pet types shipped with the app (hamster, dog, gecko) next to the default cat. They are stored in settings and pets.json
+/// Extra pet types shipped with the app (hamster, dog, gecko, goose) next to the default cat. They are stored in settings and pets.json
 /// like a user skin, under a reserved name with a ':' ("builtin:hamster"). A ':' can never appear in a user skin folder
 /// name (the allowlist is [a-z0-9_-] and Windows forbids it in file names), so a user skin can never shadow or collide
 /// with a built-in. The packs are read in place from the install folder; nothing is copied to the user's skins folder.
@@ -18,6 +18,7 @@ public static class BuiltInSkins
         new("builtin:hamster", "builtin-pack-hamster", "Hamster"),
         new("builtin:dog", "builtin-pack-dog", "Dog"),
         new("builtin:gecko", "builtin-pack-gecko", "Gecko"),
+        new("builtin:goose", "builtin-pack-goose", "Goose"),
     ];
 
     /// <summary>The folder that holds the shipped packs (the app's own assets folder).</summary>

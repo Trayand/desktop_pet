@@ -98,6 +98,7 @@ public static class PropSprites
                 case HouseGuest.Hamster: DrawSleepingHamster(c); break;
                 case HouseGuest.Dog: DrawSleepingDog(c); break;
                 case HouseGuest.Gecko: DrawSleepingGecko(c); break;
+                case HouseGuest.Goose: DrawSleepingGoose(c); break;
             }
             using var z = Stroke(0xFFDDEBFF, 1.8f);
             using var zo = Stroke(0xFF3A4A66, 3.4f);
@@ -277,6 +278,58 @@ public static class PropSprites
         c.DrawPath(smile, line);
         c.DrawCircle(30.9f, 55.2f, 0.45f, spot); // nostrils
         c.DrawCircle(33.1f, 55.2f, 0.45f, spot);
+    }
+
+    /// <summary>
+    /// The sleeping goose in the doorway, matching its front view: the long white neck pokes out of the door and the
+    /// round head nods slightly to one side, closed eyes on its sides, pink cheeks and the orange beak with its smirk.
+    /// </summary>
+    private static void DrawSleepingGoose(SKCanvas c)
+    {
+        using var white = Fill(0xFFFFF8EE);
+        using var grey = Fill(0xFFD3D9E2);
+        using var beak = Fill(0xFFF79A2C);
+        using var beakShade = Fill(0xFFCC6A1C);
+        using var pink = Fill(0xFFF2A0A8);
+        using var outline = Stroke(0xFF2B1D16, 1.2f);
+        using var line = Stroke(0xFF2B1D16, 1.0f);
+
+        // the neck rises from the bottom of the doorway, a little grey shading on one side
+        using var neck = new SKPath();
+        neck.MoveTo(28.4f, 64.5f);
+        neck.CubicTo(28.6f, 60, 29.4f, 56, 30.2f, 52);
+        neck.LineTo(35.4f, 52.4f);
+        neck.CubicTo(35.2f, 56.4f, 35.4f, 60.2f, 35.8f, 64.5f);
+        neck.Close();
+        c.DrawPath(neck, white);
+        c.Save();
+        c.ClipPath(neck, SKClipOperation.Intersect, true);
+        c.DrawRect(new SKRect(34, 54, 37, 65), grey);
+        c.Restore();
+        c.DrawPath(neck, outline);
+
+        var head = new SKRect(25.6f, 44.6f, 38.6f, 55.4f);
+        c.Save();
+        c.RotateDegrees(-8, 32, 50);
+        c.DrawOval(head, white);
+        c.DrawOval(head, outline);
+        using var eyes = new SKPath(); // closed eyes, set on the sides of the head
+        eyes.MoveTo(26.8f, 48.6f); eyes.QuadTo(28.2f, 50, 29.6f, 48.6f);
+        eyes.MoveTo(34.6f, 48.6f); eyes.QuadTo(36, 50, 37.4f, 48.6f);
+        c.DrawPath(eyes, line);
+        c.DrawCircle(27.6f, 51.6f, 0.9f, pink);
+        c.DrawCircle(36.6f, 51.6f, 0.9f, pink);
+        var bill = new SKRect(28.6f, 49.4f, 35.6f, 54.6f); // the beak toward us
+        c.DrawOval(bill, beak);
+        c.Save();
+        c.ClipRect(new SKRect(28, 52.4f, 36, 55));
+        c.DrawOval(bill, beakShade);
+        c.Restore();
+        c.DrawOval(bill, outline);
+        using var smirk = new SKPath(); // the beak line, turned up at one corner
+        smirk.MoveTo(29.6f, 52.2f); smirk.QuadTo(32, 53.4f, 34.2f, 52.4f); smirk.LineTo(35, 51.4f);
+        c.DrawPath(smirk, line);
+        c.Restore();
     }
 
     private static void DrawBowl(SKCanvas c, bool full)

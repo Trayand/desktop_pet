@@ -1,4 +1,28 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace DesktopPet.Core.Persistence;
+
+/// <summary>
+/// A switch that is on by default: JSON <c>false</c> is off, <c>true</c> is on, and anything else (a string, a number, null,
+/// an object) is read as on instead of failing the whole settings file. Written as a plain bool.
+/// </summary>
+public sealed class OnUnlessFalseConverter : JsonConverter<bool>
+{
+    public override bool Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        switch (reader.TokenType)
+        {
+            case JsonTokenType.False: return false;
+            case JsonTokenType.True: return true;
+            default:
+                reader.Skip();
+                return true;
+        }
+    }
+
+    public override void Write(Utf8JsonWriter writer, bool value, JsonSerializerOptions options) => writer.WriteBooleanValue(value);
+}
 
 /// <summary>Sound preferences (D-12). Off by default.</summary>
 public sealed record SoundSettings(bool Enabled = false, int Volume = 50);
@@ -32,7 +56,9 @@ public sealed record AppSettingsFile(
     bool ReactTimeOfDay = true,  // D-06: time-of-day reactions on by default
     bool ReactBattery = true,    // D-07: battery reactions on by default
     bool ReactWindows = false,   // D-08: window reactions are opt-in
-    string Movement = MovementModes.TaskbarSetting) // where the pet walks: "taskbar" (platformer, default) or "desktop"
+    string Movement = MovementModes.TaskbarSetting, // where the pet walks: "taskbar" (platformer, default) or "desktop"
+    [property: JsonConverter(typeof(OnUnlessFalseConverter))]
+    bool ReactToWork = true)     // "React to how you work": on by default; only a literal false turns it off
 {
     public const int CurrentSchema = 2;
 

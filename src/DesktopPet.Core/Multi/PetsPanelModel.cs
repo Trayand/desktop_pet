@@ -12,7 +12,7 @@ public static class PetsPanelModel
     public const string FirstPetStays = "The first pet stays";
     public const string RenameFirstHint = "Add a second pet to rename the first";
     public const string ExtraKeepsSkinHint = "Added pets cannot switch back to the built-in cat.";
-    /// <summary>Skin list label of the default pet (the empty skin). The hamster, dog and gecko are listed as "Hamster (built-in)" etc.</summary>
+    /// <summary>Skin list label of the default pet (the empty skin). The hamster, dog, gecko and goose are listed as "Hamster (built-in)" etc.</summary>
     public const string BuiltInCatLabel = "Cat (built-in)";
     public const string ConfirmPrompt = "Remove?";
     public const string ConfirmYes = "Yes, remove";

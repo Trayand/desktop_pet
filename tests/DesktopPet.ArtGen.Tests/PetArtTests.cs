@@ -5,17 +5,17 @@ using Xunit;
 
 namespace DesktopPet.ArtGen.Tests;
 
-/// <summary>Preview art for the new species (hamster, dog, gecko): frame shape, palette, binary alpha, margins and facing.</summary>
+/// <summary>Preview art for the new species (hamster, dog, gecko, goose): frame shape, palette, binary alpha, margins and facing.</summary>
 public class PetArtTests
 {
     private static IReadOnlyList<char[,]> Frames(string species, string name) =>
-        species switch { "hamster" => HamsterArt.FramesFor(name), "gecko" => GeckoArt.FramesFor(name), _ => DogArt.FramesFor(name) };
+        species switch { "hamster" => HamsterArt.FramesFor(name), "gecko" => GeckoArt.FramesFor(name), "goose" => GooseArt.FramesFor(name), _ => DogArt.FramesFor(name) };
 
     private static IReadOnlyDictionary<string, byte[]> Generate(string species) =>
-        species switch { "hamster" => HamsterArt.Generate(), "gecko" => GeckoArt.Generate(), _ => DogArt.Generate() };
+        species switch { "hamster" => HamsterArt.Generate(), "gecko" => GeckoArt.Generate(), "goose" => GooseArt.Generate(), _ => DogArt.Generate() };
 
     private static string DisplayName(string species) =>
-        species switch { "hamster" => HamsterArt.DisplayName, "gecko" => GeckoArt.DisplayName, _ => DogArt.DisplayName };
+        species switch { "hamster" => HamsterArt.DisplayName, "gecko" => GeckoArt.DisplayName, "goose" => GooseArt.DisplayName, _ => DogArt.DisplayName };
 
     public static TheoryData<string, string> Strips()
     {
@@ -23,6 +23,7 @@ public class PetArtTests
         foreach (var n in HamsterArt.Names) d.Add("hamster", n);
         foreach (var n in DogArt.Names) d.Add("dog", n);
         foreach (var n in GeckoArt.Names) d.Add("gecko", n);
+        foreach (var n in GooseArt.Names) d.Add("goose", n);
         return d;
     }
 
@@ -33,12 +34,14 @@ public class PetArtTests
         HamsterArt.Names.ShouldBe(cat.Select(s => s.Name));
         DogArt.Names.ShouldBe(cat.Select(s => s.Name));
         GeckoArt.Names.ShouldBe(cat.Select(s => s.Name));
+        GooseArt.Names.ShouldBe(cat.Select(s => s.Name));
         HamsterArt.Names.Count.ShouldBe(32);
-        foreach (var strips in new[] { HamsterArt.Strips(), DogArt.Strips(), GeckoArt.Strips() })
+        foreach (var strips in new[] { HamsterArt.Strips(), DogArt.Strips(), GeckoArt.Strips(), GooseArt.Strips() })
             strips.Select(s => (s.Name, s.Fps, s.Loop)).ShouldBe(cat.Select(s => (s.Name, s.Fps, s.Loop)));
         Should.Throw<ArgumentException>(() => HamsterArt.FramesFor("nope"));
         Should.Throw<ArgumentException>(() => DogArt.FramesFor("nope"));
         Should.Throw<ArgumentException>(() => GeckoArt.FramesFor("nope"));
+        Should.Throw<ArgumentException>(() => GooseArt.FramesFor("nope"));
     }
 
     [Fact]
@@ -48,6 +51,7 @@ public class PetArtTests
         HamsterArt.Variants().Single(v => v.Action == "idle" && v.Animation == "idle_excited").Emotion.ShouldBe("excited");
         DogArt.Variants().Single(v => v.Action == "happy").Animation.ShouldBe("idle_happy");
         GeckoArt.Variants().Single(v => v.Action == "happy").Animation.ShouldBe("idle_happy");
+        GooseArt.Variants().Single(v => v.Action == "happy").Animation.ShouldBe("idle_happy");
         // the excited strip is the cheek-pouch stuffing: the cheek grows, so the last frame has more white than the first
         var stuff = HamsterArt.FramesFor("idle_excited");
         Count(stuff[^1], 'W').ShouldBeGreaterThan(Count(stuff[0], 'W'));
@@ -57,6 +61,7 @@ public class PetArtTests
     [InlineData("hamster")]
     [InlineData("dog")]
     [InlineData("gecko")]
+    [InlineData("goose")]
     public void Generate_writes_32_strips_and_a_manifest_inside_the_pack_limits(string species)
     {
         var files = Generate(species);
@@ -73,6 +78,7 @@ public class PetArtTests
     [InlineData("hamster")]
     [InlineData("dog")]
     [InlineData("gecko")]
+    [InlineData("goose")]
     public void Checked_in_pack_matches_the_generator(string species)
     {
         var files = Generate(species);
@@ -157,6 +163,9 @@ public class PetArtTests
     [InlineData("gecko", "idle")]
     [InlineData("gecko", "walk")]
     [InlineData("gecko", "idle_happy")]
+    [InlineData("goose", "idle")]
+    [InlineData("goose", "walk")]
+    [InlineData("goose", "idle_happy")]
     public void Standing_frames_face_right_and_the_mirror_faces_left(string species, string name)
     {
         foreach (var f in Frames(species, name))
@@ -170,6 +179,7 @@ public class PetArtTests
     [InlineData("hamster")]
     [InlineData("dog")]
     [InlineData("gecko")]
+    [InlineData("goose")]
     public void Idle_stands_on_one_ground_row(string species)
     {
         var rows = Frames(species, "idle").Select(LowestRow).Distinct().ToList();
@@ -192,7 +202,7 @@ public class PetArtTests
     [Fact]
     public void Climb_frames_hug_the_right_wall_like_the_cat()
     {
-        foreach (var species in new[] { "hamster", "dog", "gecko" })
+        foreach (var species in new[] { "hamster", "dog", "gecko", "goose" })
             foreach (var f in Frames(species, "climb")) Right(f).ShouldBeGreaterThanOrEqualTo(58, species);
     }
 
@@ -209,6 +219,38 @@ public class PetArtTests
         // gecko flavour: the tongue (pink) leaves the mouth in idle_a and eat
         foreach (var name in new[] { "idle_a", "eat" })
             GeckoArt.FramesFor(name).Max(f => Count(f, 'P')).ShouldBeGreaterThan(8, name);
+    }
+
+    [Fact]
+    public void The_goose_is_white_with_a_long_neck_and_its_orange_beak_is_the_front_of_its_head()
+    {
+        var idle = GooseArt.FramesFor("idle")[0];
+        Count(idle, 'W').ShouldBeGreaterThan(Count(idle, 'S') * 2); // a white bird, grey only as shading
+        Count(idle, 'N').ShouldBeGreaterThan(20);                  // orange beak and feet that read at 1x
+        Height(idle).ShouldBeGreaterThanOrEqualTo(40);              // the long neck: a tall standing bird
+        // the cursor prank holds the cursor at the front-most solid column of the upper half of the art: on the goose that
+        // must be the beak tip (orange within 2 px), in every move the prank uses and with the wings spread
+        foreach (var name in new[] { "idle", "walk", "run_a", "jump_a", "idle_happy", "idle_excited" })
+            foreach (var (f, i) in GooseArt.FramesFor(name).Select((f, i) => (f, i)))
+            {
+                var rows = Enumerable.Range(0, 64).Where(y => Enumerable.Range(0, 64).Any(x => f[y, x] != '.')).ToList();
+                var band = rows.Min() + (int)Math.Ceiling((rows.Max() - rows.Min() + 1) * 0.5);
+                int front = -1, fy = -1;
+                for (var y = rows.Min(); y < band; y++)
+                    for (var x = 63; x > front; x--)
+                        if (f[y, x] != '.') { front = x; fy = y; break; }
+                var beak = false;
+                for (var y = rows.Min(); y < band; y++)
+                    for (var x = front - 2; x <= front; x++)
+                        beak |= f[y, x] is 'N' or 'n';
+                beak.ShouldBeTrue($"{name}[{i}]: front of the head at ({front},{fy}) is not the beak");
+            }
+        // wings spread in the jump, the excited flap and the throw: grey flight feathers up above the back (idle has none there)
+        int Raised(char[,] f) => Enumerable.Range(0, 36).Sum(y => Enumerable.Range(0, 64).Count(x => f[y, x] is 'S' or 's'));
+        Raised(idle).ShouldBe(0);
+        foreach (var name in new[] { "jump_a", "idle_excited", "thrown" })
+            foreach (var f in GooseArt.FramesFor(name))
+                Raised(f).ShouldBeGreaterThan(8, name);
     }
 
     /// <summary>Longest chain of horizontally adjacent (allowing one step up or down) interior 'K' pixels on the right half.</summary>

@@ -1,0 +1,92 @@
+namespace DesktopPet.Core.Settings;
+
+/// <summary>One voice per built-in species. Silent = a skin pack: no vocal sounds, only the plain effect sounds.</summary>
+public enum PetVoice { Silent, Cat, Hamster, Dog, Gecko, Goose }
+
+/// <summary>Something happened that may make a sound. Eat and the bubble blip keep their original tones.</summary>
+public enum SoundCue
+{
+    Petting,
+    PickUp,
+    Land,
+    LandHard,
+    Welcome,
+    PrankGrab,
+    ChaseCatch,
+    Snore,
+    IdleCall,
+    Happy,
+}
+
+/// <summary>
+/// Species to voice and (voice, cue) to sound. Pure. Kept separate from HouseGuests on purpose: the sound code names
+/// "builtin:goose" itself so it works whether or not the doorway-head mapping knows the goose yet.
+/// </summary>
+public static class PetVoices
+{
+    /// <summary>A soft landing below this impact speed (art px/s) makes no sound (little hops and steps stay quiet).</summary>
+    public const double LandSoundMinArtPxPerS = 350.0;
+
+    public static PetVoice ForSkin(string? skin) => skin switch
+    {
+        null or "" => PetVoice.Cat,
+        "builtin:hamster" => PetVoice.Hamster,
+        "builtin:dog" => PetVoice.Dog,
+        "builtin:gecko" => PetVoice.Gecko,
+        "builtin:goose" => PetVoice.Goose,
+        _ => PetVoice.Silent,
+    };
+
+    /// <summary>The landing cue for an impact speed, or null for a landing too soft to hear (or a non-finite speed).</summary>
+    public static SoundCue? ForLanding(double impactArtPxPerS, double hardArtPxPerS)
+    {
+        if (!double.IsFinite(impactArtPxPerS) || impactArtPxPerS < LandSoundMinArtPxPerS) return null;
+        return impactArtPxPerS >= hardArtPxPerS ? SoundCue.LandHard : SoundCue.Land;
+    }
+
+    /// <summary>The sound for a cue in a voice, or null when that voice stays silent for it.</summary>
+    public static ToneKind? Sound(PetVoice voice, SoundCue cue)
+    {
+        switch (cue)
+        {
+            // Plain effect sounds: every pet, skin packs included.
+            case SoundCue.Land: return ToneKind.Thud;
+            case SoundCue.LandHard: return ToneKind.ThudHard;
+            case SoundCue.PrankGrab: return ToneKind.Grab;
+            case SoundCue.ChaseCatch: return ToneKind.Catch;
+            case SoundCue.Petting:
+                return voice switch
+                {
+                    PetVoice.Cat => ToneKind.Purr,
+                    PetVoice.Goose => ToneKind.Honk,
+                    _ => ToneKind.Petting, // the original petting tone, skin packs included
+                };
+        }
+        if (voice == PetVoice.Silent) return null; // skin packs have no voice
+        return cue switch
+        {
+            SoundCue.PickUp => ToneKind.PickUp,
+            SoundCue.Snore => ToneKind.Snore,
+            SoundCue.Welcome => voice switch
+            {
+                PetVoice.Cat => ToneKind.MeowGreet,
+                PetVoice.Hamster => ToneKind.SqueakGreet,
+                PetVoice.Dog => ToneKind.WoofGreet,
+                PetVoice.Gecko => ToneKind.ChirpGreet,
+                _ => ToneKind.HonkGreet,
+            },
+            SoundCue.IdleCall => Call(voice),
+            SoundCue.Happy => voice == PetVoice.Goose ? ToneKind.Honk : null, // the goose honks on its happy/excited emote
+            _ => null,
+        };
+    }
+
+    private static ToneKind Call(PetVoice voice) => voice switch
+    {
+        PetVoice.Cat => ToneKind.Meow,
+        PetVoice.Hamster => ToneKind.Squeak,
+        PetVoice.Dog => ToneKind.Woof,
+        PetVoice.Gecko => ToneKind.Chirp,
+        _ => ToneKind.Honk,
+    };
+}

@@ -52,10 +52,11 @@ Open **Settings...** from the tray menu. Every change applies immediately and is
 |---------|----------|
 | General | Ask before quitting, Speech bubbles, Chase the cursor (each on or off). |
 | Appearance | **Pet size** slider from 50% to 150% in steps of 10 (default 100%; the label shows the current value, and the new size applies when you let go of the slider or use the arrow keys; at 100% the pet is 64 pixels at normal display scaling, 32 pixels at 50%; a size saved as 200% by an older version becomes 150%); Activity Calm, Normal or Chaotic (how often the pet moves and changes what it does); **Where your pet walks**: Taskbar and windows (default) or Whole desktop, applies at once to every pet (see "Where your pet walks"); **Expressive animations** (on by default, applies immediately; turn it off to get the previous behaviour). Expressive visuals (moods, variants, grab, throw and landing poses) only show when a version 2 skin is loaded, such as the candidate pack described below; the shipped built-in pet looks the same with the checkbox on or off. |
+| Appearance, under Expressive animations | **React to how you work** (on by default; greyed out while Expressive animations is off). The pets peek at the window you use, get excited when you are busy, doze while you read and remind you to take a break. See "React to how you work". |
 | Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
-| Sound | Play sounds (off by default) and a volume slider. |
+| Sound | **Play sounds** (off by default) and a **Volume** slider (0 to 100, default 50). The one switch and the slider control every pet sound, voices included; there are no per-sound switches. Volume 0 is silent. See "Sounds". |
 | Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Off by default. Turning one on the first time asks for your confirmation; a status line under each switch says whether it can run right now and, if not, why. See Icon play and desktop pranks. |
-| Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
+| Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, **Goose (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
 | Panic hotkey | Shows the current combination and a Change button. |
 | Startup | Start with Windows (may be greyed out, see below). |
 | Updates | Check for updates automatically, a status line and Check now. |
@@ -119,6 +120,28 @@ These are covered by automated tests only; nothing here has been seen on screen 
 
 See `PRIVACY.md` for exactly what is read (draft wording, not yet approved).
 
+## Sounds
+
+Sounds are **off by default**. Turn them on with **Play sounds** in Settings (Sound); the **Volume** slider sets how loud every sound is. All sounds are short, cute chiptune-style sounds made by the app itself (no recorded audio, nothing downloaded). Covered by automated tests only; nobody has listened to them on real speakers yet.
+
+Each built-in pet has its own voice: the cat meows and purrs, the hamster squeaks, the dog gives a small friendly woof, the gecko chirps and the goose honks. Your own skin packs have no voice: they keep only the plain sounds (petting chime, eating, landing thuds, the prank grab and the chase catch).
+
+| When | Sound |
+|------|-------|
+| You pet it (click) | The cat purrs, the goose honks, the others play the petting chime. |
+| It eats | The eating chomp (every pet). |
+| A speech bubble appears | A small blip. |
+| You pick it up | A short squeak. |
+| It lands after a fall or a throw | A soft thud; a louder, longer thud for a hard landing. Tiny hops make no sound. |
+| You come back after being away (it was napping) | Its greeting: "mrrp-meow", three squeaks, "arf arf", a run of chirps or "honk honk". |
+| The cursor prank: it grabs the cursor | A "got it!" blip. |
+| The cursor chase ends in a pounce | A springy "boing" (only with Expressive animations on, like the pounce itself). |
+| It sleeps | Now and then a quiet snore, about one every 20 to 40 seconds, not every breath. |
+| The goose is happy (its heart) | A honk. |
+| Now and then while awake | Its call (meow, squeak, woof, chirp or honk): rare, at most once every 5 minutes per pet (usually every 5 to 15 minutes), and with several pets never two calls within the same minute. |
+
+There are no footstep sounds. The app stays silent while a fullscreen app is in front (on any monitor), while the pet is paused, while the PC is locked, asleep or the display is off, in a remote desktop session, and while the pet is hidden. A new sound replaces one that is still playing, and sounds closer together than 0.3 seconds are dropped so they do not keep cutting each other off. Sounds never take the keyboard focus and never block the app. With sounds off the app does no sound work at all; snores and calls are only checked when the pet is already updating, so sleeping stays as cheap as before (while a pet sleeps in its house the app wakes rarely, so it snores less often there).
+
 ## Living pet feel
 
 This section describes what the pet does when you leave and come back, when you are idle, and when it reaches your cursor. All of it is covered by automated tests only and is not seen on screen yet. It only runs when **Expressive animations** is on (Settings, Appearance); with it off the pet keeps the plain idle, walk and happy behaviour. The pet uses only the idle time and the cursor position it already reads; neither is stored (not stored, not logged and not sent anywhere).
@@ -141,6 +164,23 @@ The bubble is skipped when **Speech bubbles** is off, and on **Calm** activity o
 **Pounce and invite to play.** When a chase reaches the cursor the pet jumps (or shows the happy pose) and is excited for about 3 seconds, at most once per chase, under the existing Chase the cursor setting and cooldown. If you then keep the cursor still for 20 seconds and have not typed in the last 5 seconds, the pet sits near it looking curious for up to 15 seconds, then gives up and does not try again for 10 minutes. This shows no bubble and never happens with Chase the cursor off or in a fullscreen app. For the pet reaching a cursor that is above it, see Chase climbing below.
 
 A skin that lacks `fidget_yawn`, `fidget_look`, `fidget_stretch`, `turn` or `jump` falls back silently to a simpler clip (see [SKIN-PACKS.md](SKIN-PACKS.md)). None of this has been seen on screen: it is not seen on screen and rests on automated tests only.
+
+## React to how you work
+
+Settings, Appearance, **React to how you work** (under **Expressive animations**) is on by default. It is greyed out while Expressive animations is off, and with Expressive animations off none of this runs. It is saved in `settings.json` as `"reactToWork": true` or `false`; a missing or unreadable value means on.
+
+The pets notice how you are working, never what you are doing:
+
+- **Peeking at your window.** When a pet has been resting for a while and the same window has been in front for about 20 seconds, the pet walks over to it and sits on its top edge for half a minute or so, glancing down now and then. If it cannot get onto the top edge (a maximized window, a top that is too high to hop onto, or a top it could not stand on) it sits on the taskbar or the window top below the window's centre and looks up instead. In Whole desktop mode it walks to just outside the window's top-left corner (kept inside the screen) and settles there. Only one pet peeks at a time (the one that has been resting longest; the others carry on), the same window is visited at most once every 5 minutes, even if you switch away and back, and two peeks are at least 2 minutes apart. Switching quickly between windows (Alt-Tab) never sends a pet chasing after them.
+- **Busy burst.** When you have been typing or using the mouse in most seconds (70 percent or more) for about 45 seconds, every awake pet gets excited and shows a "!" (at most once every 10 minutes). When a busy stretch of 2 minutes or more ends (about 10 seconds without input) they cheer with a happy pose and a heart (at most once every 15 minutes).
+- **Reading.** When the same window has been in front for 8 minutes and you are giving only a little input (some, but in fewer than a quarter of the seconds), one resting pet gets sleepy and naps right where it is (not in the house) for about 3 minutes. It wakes when its nap ends, when a busy burst starts, or as usual when you go away and come back, pick it up or click it. If you stop using the PC completely, the ordinary away nap takes over instead.
+- **Break reminder.** After about an hour of near-continuous activity (no pause of 5 minutes or more) every awake pet yawns, stretches and shows a "zzz", once. It does not do this again for 2 hours. There is no pop-up and no notification.
+
+On **Calm** activity only the peek and the break reminder happen; the busy burst and the reading nap are skipped. Nothing here runs while a full-screen app hides the pets, while they are paused or hidden, or while the PC is locked or asleep; a pet that is held, eating, in the house, napping or in the middle of a prank is left alone.
+
+What it reads: the same last-input time the pet already uses for its naps (so only whether any input happened in each second, never which keys or where the mouse was), and how long the same window has been in front (an internal window number, never its title or program name). It adds no timer or wakeup of its own. Nothing is stored or logged, and nothing is sent anywhere.
+
+The peek uses the skin's `sit` and `fidget_look` clips, the cheer `happy`, the break reminder `fidget_yawn` and `fidget_stretch`, and the reading nap `sleep`; a skin without them falls back silently to a simpler clip. This is covered by automated tests only and has not been seen on screen.
 
 ## Where your pet walks
 
@@ -224,7 +264,7 @@ By default you have one pet, exactly as before. Nothing adds a second pet for yo
 - **Remove.** Removing an added pet asks for confirmation and takes only that pet away.
 - **Chase is the only pet-to-pet interaction.** When you have been idle for a few seconds one pet may chase another pet and then rest. Pets do not play together in any other way.
 - **One shared bowl and one house.** All pets share the single food bowl (one portion, so only one pet eats it) and the single house (one sleeper at a time). A tired pet that cannot get into the house naps where it is.
-- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick the hamster, the dog, the gecko or any skin pack, but cannot switch back to the built-in cat, so for example a cat, a hamster and a gecko can be out together.
+- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick the hamster, the dog, the gecko, the goose or any skin pack, but cannot switch back to the built-in cat, so for example a cat, a hamster and a gecko can be out together.
 - **Per pet, with some sharing.** The pet feel of [Living pet feel](#living-pet-feel) (return greeting, idle ladder, looking at the cursor, pounce) and the chase climbing run for each pet separately, and only one pet speaks the welcome-back bubble. Each pet reads the idle and cursor state on the same shared check cadence, so extra pets add no extra wake-ups of their own.
 - **Safety gates apply to every pet.** A fullscreen app on one monitor hides only the pets on that monitor, and the panic hotkey and the tray hide switch hide all pets at once. Opt-in pranks are off unless you turn them on, and the same gates stop them.
 - **Where it is stored.** `pets.json` in your data folder holds the added pets' names, skins, positions and needs. It stays on your PC and is never sent anywhere. It is not created while you have one pet.
@@ -256,15 +296,16 @@ A corrupt or too-new file is renamed to `.bad` and defaults are used; nothing is
 
 ## Choosing a pet type
 
-The app comes with four pets: the calico **cat** (the default), a golden **hamster**, a small shiba-like **dog** and a yellow, spotted leopard **gecko**. Open Settings and pick one in the **Skin** list: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)** or **Gecko (built-in)**. The pet changes at once and your choice is saved. With several pets (see [Multiple pets](#multiple-pets)) each added pet has its own list in the **Pets** section, so every pet can be a different animal.
+The app comes with five pets: the calico **cat** (the default), a golden **hamster**, a small shiba-like **dog**, a yellow, spotted leopard **gecko** and a white **goose**. Open Settings and pick one in the **Skin** list: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)** or **Goose (built-in)**. The pet changes at once and your choice is saved. With several pets (see [Multiple pets](#multiple-pets)) each added pet has its own list in the **Pets** section, so every pet can be a different animal.
 
-- All four behave the same way: they walk, run, sit, sleep, climb walls, eat from the bowl and react to being picked up. Each has its own poses for these.
+- All five behave the same way: they walk, run, sit, sleep, climb walls, eat from the bowl and react to being picked up. Each has its own poses for these.
 - The **hamster** is smaller than the cat. Its jump is a low hop: it travels through the air like the cat, but its pose is a small hop. Its happy move is stuffing a seed into its cheek pouches; it also washes its face and sleeps flat on its belly.
 - The **dog** wags its tail and hops on its front paws when it is happy, does a play bow when it stretches or gets excited, and scratches behind its ear.
 - The **gecko** is long and low, with a big round head and a wide smile. Its happy move is a grin with a wagging, curling tail. It licks its own eye, does little push-ups when excited, waves its tail when scared, basks propped up on its front legs, sleeps sprawled on its belly or curled up with its tail round its front, catches a mealworm when it eats and climbs walls flat against them. Asleep in the house, its smiling head shows in the doorway.
-- The hamster, the dog and the gecko are installed with the app. Nothing is copied into your skins folder, and your own skins cannot replace them. If an install is missing one of them, the cat is used instead and you see a short notice; an added pet uses the first pet's choice instead.
+- The **goose** is a round white goose with a long neck, an orange beak and orange webbed feet, and a cheeky look. It waddles from side to side when it walks. Its happy move is a honk with its neck stretched forward and its beak open; when excited it honks and flaps both wings. It hisses with its neck low when grumpy, ruffles its feathers, preens its wing, sleeps with its head tucked under a wing or its neck curled on its back, pecks up corn when it eats, spreads its wings when it jumps or is thrown, and flaps its way up walls with its feet paddling. Asleep in the house, its long neck and head poke out of the doorway.
+- The hamster, the dog, the gecko and the goose are installed with the app. Nothing is copied into your skins folder, and your own skins cannot replace them. If an install is missing one of them, the cat is used instead and you see a short notice; an added pet uses the first pet's choice instead.
 
-The hamster, the dog and the gecko were checked on rendered preview sheets and by automated tests, not yet on screen.
+The hamster, the dog, the gecko and the goose were checked on rendered preview sheets and by automated tests, not yet on screen.
 
 ## Custom skins
 

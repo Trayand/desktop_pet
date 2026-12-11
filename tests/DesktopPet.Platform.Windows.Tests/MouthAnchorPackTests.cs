@@ -29,6 +29,8 @@ public class MouthAnchorPackTests
     [InlineData("builtin-pack-dog", 2.5)]
     [InlineData("builtin-pack-gecko", 1.0)]
     [InlineData("builtin-pack-gecko", 2.5)]
+    [InlineData("builtin-pack-goose", 1.0)]
+    [InlineData("builtin-pack-goose", 2.5)]
     public void Every_built_in_pet_has_a_mouth_at_the_front_of_its_head(string folder, double scale)
     {
         var pack = Load(folder);

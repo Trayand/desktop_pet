@@ -8,7 +8,9 @@ param(
     [switch]$PlayfulOff,
     [int]$Pets = 1,
     [ValidateSet("", "taskbar", "desktop")]
-    [string]$Movement = ""
+    [string]$Movement = "",
+    [switch]$Sound,
+    [switch]$SoundOff
 )
 
 # OVL-05 / Phase 9 gate: idle CPU of the running pet, as a percentage of total machine CPU.
@@ -28,6 +30,8 @@ param(
 #       The gate command for Success Criterion 4 is `-RestOnly -Pets <PetLimits.MaxPets>`.
 # Whole-desktop mode: -Movement taskbar|desktop pre-seeds "movement" in the same merged settings.json (where the pet walks).
 #       Without -Movement nothing is added and the output is unchanged.
+# Sounds (0.2.0): -Sound / -SoundOff pre-seed "sound" { enabled = true / false, volume = 50 } in the same merged
+#       settings.json, so the gate can be run with sounds on and off. Without either nothing is added.
 # Never touches the real %APPDATA%\DesktopPet (temp data dir), refuses to run when a DesktopPet process already
 # exists, kills only the PID it started, prints no coordinates and no window titles.
 $ErrorActionPreference = 'Stop'
@@ -74,6 +78,7 @@ public static class CpuNative {
 
 if ($Expressive -and $ExpressiveOff) { Write-Output "FAIL idle-cpu (-Expressive and -ExpressiveOff are mutually exclusive)"; exit 1 }
 if ($Playful -and $PlayfulOff) { Write-Output "FAIL idle-cpu (-Playful and -PlayfulOff are mutually exclusive)"; exit 1 }
+if ($Sound -and $SoundOff) { Write-Output "FAIL idle-cpu (-Sound and -SoundOff are mutually exclusive)"; exit 1 }
 if ($Pets -lt 1 -or $Pets -gt 5) { Write-Output "FAIL idle-cpu (-Pets must be 1 to 5)"; exit 1 }
 if (-not (Test-Path $ExePath)) { Write-Output "FAIL idle-cpu (exe not found: $ExePath)"; exit 1 }
 if (Get-Process -Name DesktopPet -ErrorAction SilentlyContinue) {
@@ -91,7 +96,7 @@ if ($RestOnly) { $env:DESKTOPPET_REST_ONLY = "1" }
 $exprMode = "default"
 $playMode = "playful default"
 $moveMode = ""
-if ($Expressive -or $ExpressiveOff -or $Playful -or $PlayfulOff -or $Movement) {
+if ($Expressive -or $ExpressiveOff -or $Playful -or $PlayfulOff -or $Movement -or $Sound -or $SoundOff) {
     $settings = [ordered]@{ schemaVersion = 2; firstRunDone = $true }
     if ($Expressive -or $ExpressiveOff) {
         $exprOn = [bool]$Expressive
@@ -109,6 +114,10 @@ if ($Expressive -or $ExpressiveOff -or $Playful -or $PlayfulOff -or $Movement) {
     if ($Movement) {
         $settings['movement'] = $Movement
         $moveMode = "; movement " + $Movement
+    }
+    if ($Sound -or $SoundOff) {
+        $settings['sound'] = [ordered]@{ enabled = [bool]$Sound; volume = 50 }
+        $moveMode += $(if ($Sound) { "; sound ON" } else { "; sound OFF" })
     }
     ($settings | ConvertTo-Json -Compress) | Set-Content -Path (Join-Path $dataDir 'settings.json') -Encoding UTF8
 }

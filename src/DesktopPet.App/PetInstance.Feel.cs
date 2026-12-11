@@ -43,6 +43,7 @@ internal sealed partial class PetInstance
         if (_disposed || _paused || _pause.IsPaused || _vis.IsHidden) return;
         if (!IdleProbe.TryGetIdleMs(out var idle)) idle = 0; // failure means active, never away
         _awayReturn.Observe(idle);
+        _host.HostNoteWorkSample(now, idle); // "React to how you work": the same reading, no extra probe
         switch (_away.Update(idle, _expr.Enabled ? IdleLadder.NapAfterMs(_activityLevel) : AwayState.EnterAfterMs))
         {
             case AwayTransition.Entered:
@@ -100,6 +101,7 @@ internal sealed partial class PetInstance
     {
         if (_expr.Enabled) _agent.EndNap("fidget_stretch"); else _agent.EndNap(); // 1.5 s stretch
         _fx.ShowEmote(Emote.Exclaim, now, TimeSpan.FromSeconds(1.5));
+        SoundWelcome();
         ApplyNeedsMode();
         _nextInputCheckAt = now; // re-evaluate the cursor cadence at the next tick
         LocalLog.Default.Write("INFO", "away off");
@@ -168,7 +170,10 @@ internal sealed partial class PetInstance
         var arrived = _agent.TakeChaseArrival();
         _agent.ArmPounce(_chasePlay.ShouldArmPounce(gates) ? (_pack.Manifest.Animations.ContainsKey("jump") ? "jump" : "happy") : null);
         if (arrived && _chasePlay.OnChaseArrival(now, gates) == PlayAction.Pounce)
+        {
             _expr.NoteMood(Emotion.Excited, now, ExpressionTuning.PounceExcitedFor);
+            SoundChaseCatch();
+        }
 
         if (cursor is not { } c) return;
         var dx = c.X - _sim.Cx;

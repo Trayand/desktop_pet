@@ -308,6 +308,7 @@ internal sealed partial class PetInstance
                 _agent.SetDurationScale(_expr.IdleScale(_activity));
                 _agent.Tick(dt);
                 if (_agent.LastImpactSpeedArt > 0) _expr.NoteLanding(_agent.LastImpactSpeedArt);
+                if (_agent.LastImpactSpeedArt > 0) SoundLanding(_agent.LastImpactSpeedArt);
                 if (_thrownPending && _agent.Phase != AgentPhase.Falling)
                 {
                     // LIFE-03: a thrown release that reached Stunned notes the landing once; any other exit just clears it.

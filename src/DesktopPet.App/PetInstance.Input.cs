@@ -46,7 +46,7 @@ internal sealed partial class PetInstance
     private int SizeFor(int dpi) => _host.HostSizeFor(dpi);
     private bool TryShowBubble(BubbleKey key, TimeSpan now, bool critical) => _host.HostTryShowBubble(this, key, now, critical);
     private bool RoutineBubbleBlocked() => _host.HostRoutineBubbleBlocked(this);
-    private void PlayTone(ToneKind kind) => _host.HostPlayTone(kind);
+    private void PlayCue(SoundCue cue) => _host.HostPlayCue(this, cue);
     private bool _chaseOn => _host.HostChaseOn;
     private void ApplyNeedsMode() => _host.HostApplyNeedsMode();
 
@@ -96,6 +96,7 @@ internal sealed partial class PetInstance
             var now = _proc.Elapsed;
             if (!_hover.OnEnter(now, blocked)) return;
             _fx.ShowEmote(Emote.Heart, now, TimeSpan.FromSeconds(1.5));
+            SoundHappy();
             if (!_gliding) PresentCurrent();
             ScheduleNext(); // the heart's expiry wakes the loop
         }
@@ -196,6 +197,7 @@ internal sealed partial class PetInstance
         if (u.JustStarted)
         {
             RaiseOwnWindow(); // D-11: a dragged pet is on top
+            SoundPickUp();
             _heldWatch.Restart();
             _holdStartProc = _proc.Elapsed;
             _thrownPending = false;
@@ -413,7 +415,7 @@ internal sealed partial class PetInstance
                     _needsDirty = true;
                     _fx.ShowEmote(Emote.Heart, now, TimeSpan.FromSeconds(1.5));
                     _agent.Stun(TimeSpan.FromSeconds(1.0), "happy");
-                    PlayTone(ToneKind.Petting);
+                    PlayCue(SoundCue.Petting);
                     if (!_hiShown && !RoutineBubbleBlocked())
                     {
                         _hiShown = true;

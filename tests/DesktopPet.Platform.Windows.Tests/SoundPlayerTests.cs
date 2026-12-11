@@ -111,6 +111,41 @@ public class SoundPlayerTests
     }
 
     [Fact]
+    public void Every_sound_plays_its_own_tone_at_the_current_volume()
+    {
+        var (p, calls) = Make();
+        p.Configure(true, 70);
+        calls.Clear(); // the stop sent by the volume change
+        foreach (var kind in Enum.GetValues<ToneKind>())
+        {
+            p.Play(kind);
+            Assert.Equal(ToneSynth.Build(kind, 70), calls[^1]);
+        }
+        Assert.Equal(Enum.GetValues<ToneKind>().Length, calls.Count);
+    }
+
+    [Fact]
+    public void Off_builds_and_plays_nothing_for_new_sounds()
+    {
+        var (p, calls) = Make();
+        foreach (var kind in Enum.GetValues<ToneKind>()) p.Play(kind);
+        Assert.Empty(calls);
+        p.Configure(true, 0);
+        foreach (var kind in Enum.GetValues<ToneKind>()) p.Play(kind);
+        Assert.All(calls, Assert.Null); // only the stop from the volume change
+    }
+
+    [Fact]
+    public void Out_of_range_kind_is_ignored()
+    {
+        var (p, calls) = Make();
+        p.Configure(true, 50);
+        p.Play((ToneKind)999);
+        p.Play((ToneKind)(-1));
+        Assert.Empty(calls);
+    }
+
+    [Fact]
     public void Throwing_backend_never_propagates()
     {
         var p = new SoundPlayer(_ => throw new InvalidOperationException("boom"));
