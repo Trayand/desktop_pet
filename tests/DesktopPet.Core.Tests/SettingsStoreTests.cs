@@ -22,9 +22,9 @@ public sealed class SettingsStoreTests : IDisposable
         var store = new StateStore(_dir);
         store.SaveSettings(AppSettingsFile.Defaults with { SchemaVersion = 1, PetScale = 999 });
         var s = store.LoadSettings();
-        s.PetScale.ShouldBe(200);
+        s.PetScale.ShouldBe(150);
         s.SchemaVersion.ShouldBe(2);
-        File.ReadAllText(P).ShouldContain("\"petScale\": 200");
+        File.ReadAllText(P).ShouldContain("\"petScale\": 150");
     }
 
     [Fact]

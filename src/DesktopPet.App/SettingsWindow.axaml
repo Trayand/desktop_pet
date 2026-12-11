@@ -15,12 +15,8 @@
       <ToggleSwitch x:Name="ChaseSwitch" Content="Chase the cursor" AutomationProperties.Name="Chase the cursor" />
 
       <TextBlock Text="Appearance" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <TextBlock Text="Pet size" />
-      <ComboBox x:Name="ScaleBox" AutomationProperties.Name="Pet size">
-        <ComboBoxItem Content="100%" />
-        <ComboBoxItem Content="150%" />
-        <ComboBoxItem Content="200%" />
-      </ComboBox>
+      <TextBlock x:Name="ScaleText" Text="Pet size: 100%" />
+      <Slider x:Name="ScaleSlider" Minimum="50" Maximum="150" TickFrequency="10" IsSnapToTickEnabled="True" TickPlacement="BottomRight" Width="300" HorizontalAlignment="Left" AutomationProperties.Name="Pet size" />
       <TextBlock Text="Activity" />
       <ComboBox x:Name="ActivityBox" AutomationProperties.Name="Activity">
         <ComboBoxItem Content="Calm" />

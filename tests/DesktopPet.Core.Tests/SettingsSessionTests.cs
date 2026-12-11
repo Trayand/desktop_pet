@@ -60,7 +60,7 @@ public sealed class SettingsSessionTests : IDisposable
     {
         var s = Make();
         s.TryUpdate(x => x with { PetScale = 999 }, out _);
-        Assert.Equal(200, s.Current.PetScale);
+        Assert.Equal(150, s.Current.PetScale);
     }
 
     [Fact]

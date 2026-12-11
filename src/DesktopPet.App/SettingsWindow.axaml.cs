@@ -15,12 +15,13 @@ namespace DesktopPet.App;
 /// <summary>Settings window part 1 (D-12): every control applies at once via SettingsSession.TryUpdate. Created on demand, unsubscribes on close.</summary>
 public partial class SettingsWindow : Window
 {
-    private static readonly int[] Scales = { 100, 150, 200 };
     private static readonly string[] Activities = { "calm", "normal", "chaotic" };
 
     private readonly ISettingsHost _host;
     private readonly ToggleSwitch _confirmQuit, _bubbles, _chase, _sound;
-    private readonly ComboBox _scale, _activity;
+    private readonly ComboBox _activity;
+    private readonly Slider _scale;
+    private readonly TextBlock _scaleText;
     private readonly Slider _volume;
     private readonly TextBlock _volumeText, _status;
     private bool _loading;
@@ -53,7 +54,8 @@ public partial class SettingsWindow : Window
         _bubbles = this.FindControl<ToggleSwitch>("BubblesSwitch")!;
         _chase = this.FindControl<ToggleSwitch>("ChaseSwitch")!;
         _sound = this.FindControl<ToggleSwitch>("SoundSwitch")!;
-        _scale = this.FindControl<ComboBox>("ScaleBox")!;
+        _scale = this.FindControl<Slider>("ScaleSlider")!;
+        _scaleText = this.FindControl<TextBlock>("ScaleText")!;
         _activity = this.FindControl<ComboBox>("ActivityBox")!;
         _volume = this.FindControl<Slider>("VolumeSlider")!;
         _volumeText = this.FindControl<TextBlock>("VolumeText")!;
@@ -115,11 +117,10 @@ public partial class SettingsWindow : Window
         _confirmQuit.IsCheckedChanged += (_, _) => Apply(s => s with { ConfirmQuit = _confirmQuit.IsChecked == true });
         _bubbles.IsCheckedChanged += (_, _) => Apply(s => s with { Bubbles = _bubbles.IsChecked == true });
         _chase.IsCheckedChanged += (_, _) => Apply(s => s with { Chase = _chase.IsChecked == true });
-        _scale.SelectionChanged += (_, _) =>
-        {
-            var i = _scale.SelectedIndex;
-            if (i >= 0) Apply(s => s with { PetScale = Scales[i] });
-        };
+        _scale.ValueChanged += (_, _) => _scaleText.Text = ScaleLabel(ScalePolicy.NormalizeUserPercent((int)Math.Round(_scale.Value)));
+        // Like the volume slider: the label follows the drag, the size is committed on release or keyboard.
+        _scale.PointerCaptureLost += (_, _) => CommitScale();
+        _scale.KeyUp += (_, _) => CommitScale();
         _activity.SelectionChanged += (_, _) =>
         {
             var i = _activity.SelectedIndex;
@@ -164,6 +165,16 @@ public partial class SettingsWindow : Window
         ToolTip.SetTip(_checkNow, why);
     }
 
+    private static string ScaleLabel(int percent) => $"Pet size: {percent}%";
+
+    private void CommitScale()
+    {
+        if (_loading) return;
+        var p = ScalePolicy.NormalizeUserPercent((int)Math.Round(_scale.Value));
+        if (p == _host.Session.Current.PetScale) return;
+        Apply(s => s with { PetScale = p });
+    }
+
     private void CommitVolume()
     {
         if (_loading) return;
@@ -199,7 +210,8 @@ public partial class SettingsWindow : Window
             _confirmQuit.IsChecked = c.ConfirmQuit;
             _bubbles.IsChecked = c.Bubbles;
             _chase.IsChecked = c.Chase;
-            _scale.SelectedIndex = Array.IndexOf(Scales, c.PetScale);
+            _scale.Value = c.PetScale;
+            _scaleText.Text = ScaleLabel(c.PetScale);
             _activity.SelectedIndex = Array.IndexOf(Activities, c.Activity);
             _sound.IsChecked = sound.Enabled;
             _volume.Value = sound.Volume;

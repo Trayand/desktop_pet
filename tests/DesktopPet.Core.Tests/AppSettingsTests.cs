@@ -122,8 +122,10 @@ public sealed class AppSettingsTests
     }
 
     [Theory]
-    [InlineData(999, 200)]
-    [InlineData(120, 100)]
+    [InlineData(999, 150)]
+    [InlineData(200, 150)]
+    [InlineData(120, 120)]
+    [InlineData(45, 50)]
     [InlineData(-5, 100)]
     [InlineData(150, 150)]
     public void PetScale_clamps_to_preset(int input, int expected) =>

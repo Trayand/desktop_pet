@@ -23,6 +23,13 @@ The first public version (planned). Release pipeline files are written but have 
 
 ## [Unreleased]
 
+### Finer pet size (2026-12-11)
+
+#### Changed
+- Pet size in Settings is now a slider from 50% to 150% in steps of 10 (default 100%), with a "Pet size: N%" label. The new size applies when you let go of the slider or use the arrow keys. At normal display scaling the pet is 64 pixels at 100% and 32 pixels at 50%; the house and bowl follow the same size.
+- A saved size outside the range snaps to the nearest step: 200% (the old largest choice) becomes 150%, anything below 50% becomes 50%, and an exact tie goes to the smaller size.
+- Display scaling is still snapped to a whole number when it is close to one, then your chosen percentage is applied exactly, so every step is a visible change.
+
 ### Desktop pranks can be turned on (2026-12-11)
 
 #### Changed

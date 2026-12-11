@@ -367,7 +367,11 @@ public class PropsHostTests
         h.Refresh(WorldGeometry.FromMonitors(m), m, new HashSet<int>());
         h.PropSize(PropKind.House).ShouldBe(ScalePolicy.WindowSize(96, 150));
         h.SetUserScalePercent(999);
-        h.PropSize(PropKind.Bowl).ShouldBe(ScalePolicy.WindowSize(96, 200));
+        h.PropSize(PropKind.Bowl).ShouldBe(ScalePolicy.WindowSize(96, 150)); // 999 snaps to the 150% maximum
+        h.SetUserScalePercent(50);
+        h.PropSize(PropKind.House).ShouldBe(32); // 50% at 96 DPI
+        h.SetUserScalePercent(150);
+        h.PropSize(PropKind.House).ShouldBe(96);
     }
 
     [Fact]

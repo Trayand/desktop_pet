@@ -100,7 +100,7 @@ public sealed class SettingsMigrationTests : IDisposable
         const string json = "{\"schemaVersion\":2,\"petScale\":999,\"sound\":{\"enabled\":true,\"volume\":-5}}";
         File.WriteAllText(P, json);
         var s = new StateStore(_dir).LoadSettings();
-        s.PetScale.ShouldBe(200);
+        s.PetScale.ShouldBe(150);
         s.Sound!.Volume.ShouldBe(0);
         File.ReadAllText(P).ShouldBe(json);
         File.Exists(P + ".bad").ShouldBeFalse();
