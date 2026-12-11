@@ -94,7 +94,7 @@ public sealed partial class PetController
         {
             var a = FindPet(s.A);
             var b = FindPet(s.B);
-            if (a is null || b is null || !PetPlayOn || _playSuppressed || (s.Kind == PlayKind.Tag && !_chaseOn))
+            if (a is null || b is null || !PetPlayOn || _playSuppressed || s.Mode != _movement || (s.Kind == PlayKind.Tag && !_chaseOn))
             {
                 EndPetPlay();
                 return;
@@ -104,6 +104,12 @@ public sealed partial class PetController
             Carry(b, step.ForB, now);
             if (step.Done)
             {
+                // Ended early with no last orders (a pet picked up, a partner woke): the other pet stops walking to a stale spot.
+                if (step.ForA.Kind == PlayOrderKind.Keep && step.ForB.Kind == PlayOrderKind.Keep)
+                {
+                    EndPetPlay();
+                    return;
+                }
                 _playSession = null;
                 PlayPlanner.NoteEnded(now);
             }

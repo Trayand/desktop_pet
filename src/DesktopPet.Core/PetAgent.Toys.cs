@@ -64,7 +64,7 @@ public sealed partial class PetAgent
     }
 
     /// <summary>Grounded, calm enough, not handled, not napping, eating or sleeping, not in a cursor prank.</summary>
-    private bool ToyCanStart() => !_restOnly && !_frozen && _sim.State == MotionState.Grounded && Activity == PetActivity.None
+    private bool ToyCanStart() => !_restOnly && !_frozen && _sim.State == MotionState.Grounded && Activity == PetActivity.None && _anim != "sleep"
         && !InCursorPrank && Phase is AgentPhase.Resting or AgentPhase.Walking or AgentPhase.Running or AgentPhase.Stunned;
 
     /// <summary>True when the pet can take a toy order now (it may already be playing).</summary>

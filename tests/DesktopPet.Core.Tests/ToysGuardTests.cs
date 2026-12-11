@@ -135,4 +135,30 @@ public class ToysGuardTests
         t.ShouldContain("private bool ToysNeedFrames => ToysOut && !_disposed && !ToysBlocked && ToysBusy;");
         t.ShouldContain("_ball is { State: not BallState.Resting }");
     }
+
+    [Fact]
+    public void A_ball_left_held_after_a_hidden_drag_drops_instead_of_hanging()
+    {
+        var t = App("PetController.Toys.cs");
+        var tick = t[t.IndexOf("private void TickBall(", StringComparison.Ordinal)..];
+        tick.ShouldContain("if (ball.State == BallState.Held && !_ballDrag.IsPressed)");
+    }
+
+    [Fact]
+    public void A_tray_throw_starts_the_race_and_only_a_real_delivery_earns_a_heart()
+    {
+        var t = App("PetController.Toys.cs");
+        var tray = t[t.IndexOf("private void ThrowBallFromTray(", StringComparison.Ordinal)..];
+        tray = tray[..tray.IndexOf("\n    }", StringComparison.Ordinal)];
+        tray.ShouldContain("_fetch.StartRace(now);");
+        t.ShouldContain("if (ev.Arrived && FindPet(ev.PetId) is { } giver) giver.ToyBroughtBall(now);");
+    }
+
+    [Fact]
+    public void Pet_play_ends_on_a_movement_mode_switch_and_frees_both_pets_on_an_early_end()
+    {
+        var play = App("PetController.PetPlay.cs");
+        play.ShouldContain("s.Mode != _movement");
+        play.ShouldContain("if (step.ForA.Kind == PlayOrderKind.Keep && step.ForB.Kind == PlayOrderKind.Keep)");
+    }
 }

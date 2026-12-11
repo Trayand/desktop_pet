@@ -271,7 +271,7 @@ public class ToysTests
         o.ShouldContain(x => x.PetId == 0 && x.Kind == FetchOrderKind.Chase);
         o.Clear();
         var ev = g.Update(T0 + TimeSpan.FromSeconds(2), LyingBall(), new[] { Pet(1, 400 - 18 + 5), Pet(0, 300) }, (400, 200), false, o);
-        ev.ShouldBe(new FetchEvent(FetchEventKind.Dropped, 1));
+        ev.ShouldBe(new FetchEvent(FetchEventKind.Dropped, 1, Arrived: true));
         g.Stage.ShouldBe(FetchStage.Idle);
         o.Where(x => x.Kind == FetchOrderKind.Stop).Select(x => x.PetId).OrderBy(x => x).ShouldBe(new[] { 0, 1 });
     }
@@ -550,5 +550,29 @@ public class ToysTests
             ToneSynth.Gain(k).ShouldBeLessThanOrEqualTo(0.6);
         }
         ToneSynth.Build(ToneKind.BallSqueak, 100).ShouldNotBe(ToneSynth.Build(ToneKind.Squeak, 100));
+    }
+
+    [Fact]
+    public void A_carrier_picked_up_mid_carry_drops_the_ball_without_having_brought_it()
+    {
+        var g = new FetchGame();
+        g.StartRace(T0);
+        var o = new List<FetchOrder>();
+        g.Update(T0, LyingBall(), new[] { Pet(1, 985) }, (400, 200), false, o);
+        var ev = g.Update(T0 + TimeSpan.FromSeconds(1), LyingBall(), new[] { Pet(1, 800, usable: false) }, (400, 200), false, o);
+        ev.Kind.ShouldBe(FetchEventKind.Dropped);
+        ev.Arrived.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_carry_that_runs_out_of_time_is_not_a_delivery()
+    {
+        var g = new FetchGame();
+        g.StartRace(T0);
+        var o = new List<FetchOrder>();
+        g.Update(T0, LyingBall(), new[] { Pet(1, 985) }, (400, 200), false, o);
+        var ev = g.Update(T0 + TimeSpan.FromSeconds(FetchGame.CarryMaxSeconds + 1), LyingBall(), new[] { Pet(1, 800) }, (400, 200), false, o);
+        ev.Kind.ShouldBe(FetchEventKind.Dropped);
+        ev.Arrived.ShouldBeFalse();
     }
 }

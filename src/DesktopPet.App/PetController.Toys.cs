@@ -119,6 +119,7 @@ public sealed partial class PetController
         // A little pop into the world so it is noticed: up and away from the pet.
         _ball.Hold(now);
         _ball.Release(_world, mon.WorkArea, (x < pet._sim.Cx ? -1 : 1) * 60, _movement == MovementMode.FreeRoam ? 0 : -260, now);
+        _fetch.StartRace(now); // the pets race for it, as for a ball the user throws
         _ballWin ??= CreateBallWindow();
         _ballWin.SetVisible(true);
         PresentBall();
@@ -364,6 +365,13 @@ public sealed partial class PetController
             return;
         }
         if (ball.Mode != _movement) ball.SetMode(_movement);
+        if (ball.State == BallState.Held && !_ballDrag.IsPressed)
+        {
+            // The drag ended without a BallUp (the toys were hidden mid-drag): let it drop, so it never hangs in the air.
+            var area = MonitorOfPoint(ball.Cx, ball.CenterY)?.WorkArea ?? ball.Area;
+            ball.Release(_world, area, 0, 0, now);
+            _ballWorld = _world;
+        }
         if (ball.State is BallState.Resting or BallState.Flying)
         {
             if (!ReferenceEquals(_ballWorld, _world))
@@ -418,7 +426,7 @@ public sealed partial class PetController
                         ball.Release(_world, mon?.WorkArea ?? ball.Area, dir * 40, free ? 0 : -60, now);
                         _ballWorld = _world;
                     }
-                    if (FindPet(ev.PetId) is { } giver) giver.ToyBroughtBall(now);
+                    if (ev.Arrived && FindPet(ev.PetId) is { } giver) giver.ToyBroughtBall(now); // a heart only for a ball brought all the way
                     break;
             }
         }

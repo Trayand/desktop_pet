@@ -84,6 +84,9 @@ jobs:
 
   sign-pack-draft:
     needs: build-test
+    # Skipped (not failed) until SignPath is set up: without the SIGNPATH_ORG_ID variable there is nothing to sign with, and the
+    # unsigned beta workflow (beta-unsigned.yml) builds the release instead.
+    if: vars.SIGNPATH_ORG_ID != ''
     runs-on: windows-latest
     # GitHub Environment holding the SignPath token, with required reviewers.
     environment: release-signing

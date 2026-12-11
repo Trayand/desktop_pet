@@ -13,7 +13,9 @@ public readonly record struct FetchOrder(int PetId, FetchOrderKind Kind, double 
 
 public enum FetchEventKind { None, PickedUp, Dropped, GaveUp }
 
-public readonly record struct FetchEvent(FetchEventKind Kind, int PetId);
+/// <summary>What the fetch game did this tick. <see cref="Arrived"/>: a Dropped ball was brought all the way (not dropped because the carrier
+/// was picked up, fell, hid or ran out of time).</summary>
+public readonly record struct FetchEvent(FetchEventKind Kind, int PetId, bool Arrived = false);
 
 /// <summary>
 /// One pet as the fetch game sees it (physical px). <see cref="Usable"/>: shown, awake, free and not handled by the user.
@@ -151,7 +153,8 @@ public sealed class FetchGame
             if (p.Id == CarrierId) carrier = p;
         var elapsed = (now - _stageStart).TotalSeconds;
 
-        var drop = carrier is not { Usable: true } || ball.HeldByUser || elapsed >= CarryMaxSeconds;
+        var forced = carrier is not { Usable: true } || ball.HeldByUser || elapsed >= CarryMaxSeconds;
+        var drop = forced;
         var goal = (0.0, 0.0);
         if (!drop)
         {
@@ -168,7 +171,7 @@ public sealed class FetchGame
             foreach (var p in pets)
                 if ((Races(p, ball.Area) && !_gaveUp.Contains(p.Id)) || p.Id == id) orders.Add(new FetchOrder(p.Id, FetchOrderKind.Stop, 0, 0));
             Cancel();
-            return new FetchEvent(FetchEventKind.Dropped, id);
+            return new FetchEvent(FetchEventKind.Dropped, id, Arrived: !forced);
         }
 
         var cr = carrier!.Value;

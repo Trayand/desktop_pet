@@ -174,4 +174,13 @@ public class PetAgentToysTests
         a.CanWalkToToy(900, 700).ShouldBeFalse();
         a.CanWalkToToy(double.NaN, 1032).ShouldBeFalse();
     }
+
+    [Fact]
+    public void A_pet_sleeping_where_it_stands_does_not_join_the_toys()
+    {
+        var (a, _) = Platform();
+        a.PlayNap(TimeSpan.FromSeconds(60), 1).ShouldBeTrue();
+        a.View.Anim.ShouldBe("sleep");
+        a.ToyReady.ShouldBeFalse();
+    }
 }
