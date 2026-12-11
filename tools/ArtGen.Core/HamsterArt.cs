@@ -115,6 +115,20 @@ public static class HamsterArt
 
     private static bool OnPad(double x, double y, double px, double py) => In(x, y, P(px + 0.8, py - 1.9), 3.1, 1.9) && y > py - 3.2;
 
+    /// <summary>
+    /// Top of the white belly at column x for a loaf with body centre b and head centre h: the curved belly line, ramping
+    /// straight up to where the head's white lower face meets the head outline, then following that face line.
+    /// </summary>
+    private static double BellyLine(double x, V b, V h)
+    {
+        double Curve(double u) => b.Y + 4.5 - 7.5 * Sq(Math.Max(0, (u - b.X + 4) / 19));
+        double Face(double u) => h.Y + 1.5 + (h.X - u) * 0.25;
+        var xh = h.X - 10.5; var xs = xh - 6;
+        if (x <= xs) return Curve(x);
+        if (x <= xh) return Math.Min(Curve(x), Curve(xs) + (Face(xh) - Curve(xs)) * (x - xs) / (xh - xs));
+        return Math.Min(Curve(x), Face(x));
+    }
+
     private static Canvas Loafing(Loaf s) => Draw(c =>
     {
         var k = s.Stretch;
@@ -125,25 +139,29 @@ public static class HamsterArt
         double hn = s.HN + s.Dx - k * 2, hf = s.HF + s.Dx - k * 2, fn = s.FN + s.Dx + k * 5, ff = s.FF + s.Dx + k * 5;
         double hny = s.HNY + s.Dy, hfy = s.HFY + s.Dy, fny = s.FNY + s.Dy, ffy = s.FFY + s.Dy;
 
-        foreach (var (x, y) in new[] { (hf, hfy), (ff, ffy) })
-        {
-            var far = new Mask(); AddFoot(far, x, y, b.Y + 4);
-            c.Paint(far, (px, py) => OnPad(px, py, x, y) ? 'P' : 'C');
-        }
-        Ears(c, f);
         var chest = P(39 + s.HeadDx * 0.5 + s.Dx + k * 3, 50.5 + s.Bob + s.Dy + s.Squash * 0.5 + k);
         var cr = 8.5 - s.Squash * 0.4;
+        // Far legs hang from low under the body and the far fore foot never steps out ahead of the chest, so no far
+        // limb shows up beside the cheek (it read as a hand passing through the head); their pads only show below the body.
+        ff = Math.Min(ff, chest.X + 6);
+        bool Under(double x, double y) => !In(x, y, b, rx, ry) && !In(x, y, chest, cr, cr);
+        foreach (var (x, y) in new[] { (hf, hfy), (ff, ffy) })
+        {
+            var far = new Mask(); AddFoot(far, x, y, b.Y + 7);
+            c.Paint(far, (px, py) => OnPad(px, py, x, y) && Under(px, py) ? 'P' : 'C');
+        }
+        Ears(c, f);
         var m = new Mask().Ellipse(b, rx, ry).Ellipse(chest, cr, cr);
         AddHead(m, f);
         AddFoot(m, hn, hny, b.Y + 4); AddFoot(m, fn, fny, b.Y + 4);
         c.Paint(m, (x, y) =>
         {
-            if (OnPad(x, y, hn, hny) || OnPad(x, y, fn, fny)) return 'P';
+            if ((OnPad(x, y, hn, hny) || OnPad(x, y, fn, fny)) && Under(x, y)) return 'P';
             if (!In(x, y, b, rx, ry) && !In(x, y, f.H, 10.5, 9.7) && !In(x, y, chest, cr + 0.1, cr + 0.1) && y > b.Y + 4) return 'W';
             if (HeadFur(x, y, f) is { } hc && (hc == 'W' || !In(x, y, b, rx, ry) || x > b.X + 9)) return hc;
-            // soft curved belly line rising to the chest
-            var line = b.Y + 4.5 - 7.5 * Sq(Math.Max(0, (x - b.X + 4) / 19));
-            if (y > line) return y > b.Y + ry - 2.5 ? 'C' : 'W';
+            // soft curved belly line rising to the chest, then one smooth ramp up into the white lower face (without
+            // the ramp a gold wedge poked in between the belly and the cheek: a zig-zag along the belly line)
+            if (y > BellyLine(x, b, f.H)) return y > b.Y + ry - 2.5 ? 'C' : 'W';
             return In(x, y, b + P(1.6, -1.4), rx - 1.2, ry - 0.8) ? 'G' : 'g';
         });
         foreach (var (x, y) in new[] { (hn, hny), (fn, fny) }) c.Ink((int)Math.Round(x + 2), (int)Math.Round(y) - 2, 'K');
@@ -349,7 +367,7 @@ public static class HamsterArt
         {
             var p = i / 6.0;
             var hn = Step(p, 22, 62, half, lift); var fn = Step(p - 0.5, 42, 62, half, lift);
-            var hf = Step(p - 0.5, 27, 62, half, lift); var ff = Step(p, 46, 62, half, lift);
+            var hf = Step(p - 0.5, 27, 62, half, lift); var ff = Step(p, 44.5, 62, half, lift);
             yield return Loafing(new Loaf
             {
                 Bob = i % 3 == 1 ? -1 : 0, HeadDy = i % 3 == 2 ? -0.6 : 0, Twitch = i % 2 == 1, Cheek = cheek, Stretch = stretch,
@@ -422,12 +440,45 @@ public static class HamsterArt
         }
     }
 
-    private static Canvas Thrown(int q)
+    /// <summary>
+    /// Thrown: splayed like a little skydiver, all four paws flung out with the pink pads showing, cheeks puffed and ears
+    /// back, flailing between frames; the body only rocks a pixel (no quarter-turn spin, so no rotated-pixel artifacts).
+    /// </summary>
+    private static Canvas Splay(double flail, double rock, HEyes eyes) => Draw(c =>
     {
-        var c = Loafing(new Loaf { Dy = -8, Eyes = HEyes.Wide, Mouth = Nibble, EarsBack = true, HN = 18, HF = 23, FN = 47, FF = 51, HNY = 60, HFY = 60, FNY = 60, FFY = 60 });
-        c.Rotate(q);
-        c.Settle(4);
-        return c;
+        var b = P(28, 36 + rock * 0.5);
+        var f = new Head(P(41, 30 - rock * 0.5), eyes, Nibble, false, 1.0, true);
+        void Limb(Mask m, V root, V paw) => m.Capsule(root, paw, 3.0, 2.4).Ellipse(paw, 2.7, 2.7);
+        // far paws behind the body: fore reaching forward-down past the cheek, hind kicked back and up
+        var farFore = P(54 - flail * 0.5, 44 - flail * 0.8); var farHind = P(10 - flail * 0.5, 27 - flail * 1.5);
+        foreach (var (root, paw) in new[] { (P(35, 40), farFore), (P(20, 33), farHind) })
+        {
+            var far = new Mask(); Limb(far, root, paw);
+            c.Paint(far, (x, y) => In(x, y, paw, 2.2, 2.2) ? 'P' : 'C');
+        }
+        Ears(c, f);
+        var nearFore = P(44 + flail * 0.5, 51 + flail); var nearHind = P(13 + flail, 47 + flail * 0.5);
+        var m = new Mask().Ellipse(b, 14.5, 10.5);
+        AddHead(m, f);
+        Limb(m, b + P(8, 5), nearFore); Limb(m, b + P(-8, 5), nearHind);
+        m.Ellipse(b + P(-14, -3), 2.2, 1.8); // tail nub
+        c.Paint(m, (x, y) =>
+        {
+            if (In(x, y, nearFore, 2.2, 2.2) || In(x, y, nearHind, 2.2, 2.2)) return 'P';
+            if (HeadFur(x, y, f) is { } hc && (hc == 'W' || !In(x, y, b, 14.5, 10.5) || x > b.X + 9)) return hc;
+            if (!In(x, y, b, 14.6, 10.6)) return 'W'; // near legs
+            if (y > b.Y + 3.5 - (x - b.X) * 0.12) return y > b.Y + 8.5 ? 'C' : 'W';
+            return In(x, y, b + P(1.6, -1.4), 13.3, 9.4) ? 'G' : 'g';
+        });
+        Features(c, f);
+    });
+
+    private static IEnumerable<Canvas> Thrown()
+    {
+        yield return Splay(0, 0, HEyes.Wide);
+        yield return Splay(2.5, 1, HEyes.Squeeze);
+        yield return Splay(-1, 0, HEyes.Wide);
+        yield return Splay(2, -1, HEyes.Squeeze);
     }
 
     private static List<Canvas> Canvases(string name) => (name switch
@@ -483,7 +534,7 @@ public static class HamsterArt
         ],
         "grabbed" => [Hang(0, HEyes.Wide, Nibble, P(12, -3), P(-6, 12), P(8, 13)), Hang(2, HEyes.Wide, Closed, P(10, 1), P(-3, 15), P(6, 13))],
         "dangling" => new[] { -2.0, 0, 2, 0 }.Select((s, i) => Hang(s, i == 3 ? HEyes.Closed : HEyes.Half, Closed, P(8, 5), P(-3, 15), P(6, 15))),
-        "thrown" => Enumerable.Range(0, 4).Select(Thrown),
+        "thrown" => Thrown(),
         "turn" => [Front(0), Front(1)],
         "eat" =>
         [

@@ -40,9 +40,21 @@ internal static class Program
                 var dir = args[petIdx + 1];
                 Directory.CreateDirectory(dir);
                 var cat = CatV3Art.FramesFor("idle")[0];
+                // --only a,b,c (optional): writes just <species>-only.png (4x) and <species>-only-actual.png for those strips.
+                var onlyIdx = Array.IndexOf(args, "--only");
+                var onlyNames = onlyIdx >= 0 && onlyIdx + 1 < args.Length ? args[onlyIdx + 1].Split(',') : null;
                 foreach (var s in species)
                 {
                     var rows = s.All();
+                    if (onlyNames != null)
+                    {
+                        var picked = rows.Where(r => onlyNames.Contains(r.Item1)).ToList();
+                        if (picked.Count == 0) continue;
+                        File.WriteAllBytes(Path.Combine(dir, s.Name + "-only.png"), PetSheets.Sheet(s.Name + " (4x)", picked, 4));
+                        File.WriteAllBytes(Path.Combine(dir, s.Name + "-only-actual.png"), PetSheets.ActualSize(picked, cat));
+                        Console.WriteLine(s.Name + " focused preview written: " + dir);
+                        continue;
+                    }
                     File.WriteAllBytes(Path.Combine(dir, s.Name + "-full.png"), PetSheets.Sheet(s.Name + " (4x)", rows, 4));
                     File.WriteAllBytes(Path.Combine(dir, s.Name + "-full-2x-a.png"), PetSheets.Sheet(s.Name + " (2x, 1/2)", rows.Take(16).ToList(), 2));
                     File.WriteAllBytes(Path.Combine(dir, s.Name + "-full-2x-b.png"), PetSheets.Sheet(s.Name + " (2x, 2/2)", rows.Skip(16).ToList(), 2));

@@ -98,15 +98,26 @@ public sealed partial class PetAgent
         GoTo(gx, gy, speedArt, p.Cx);
     }
 
-    private void GoTo(double x, double feetY, double speedArt, double faceX)
+    /// <summary>
+    /// A walk steeper than this (sideways part under a quarter of the up/down part, about 76 degrees) is "mostly vertical":
+    /// the side-view sprite keeps the facing it had instead of turning for a small sideways drift.
+    /// </summary>
+    internal const double SteepWalkSideRatio = 0.25;
+
+    /// <summary>
+    /// Starts (or retargets) a straight walk. It faces the way it walks; a mostly vertical walk (or a cursor straight above)
+    /// keeps the last facing, unless <paramref name="faceX"/> names something to look at (a prop beside the stand point).
+    /// </summary>
+    private void GoTo(double x, double feetY, double speedArt, double? faceX = null)
     {
         _sim.SetFreeGoal(x, feetY, speedArt);
         var goal = _sim.FreeGoal ?? (x, feetY);
-        // A small dead zone keeps a mostly vertical walk (or a cursor straight above) from flipping the sprite back and forth.
+        // A small dead zone, and the steepness rule, keep the sprite from flipping back and forth on a sideways drift.
         var turn = CursorFollow.LookDeadZoneArt * _sim.Scale;
         var dx = goal.Cx - _sim.Cx;
-        if (Math.Abs(dx) >= turn) _facingLeft = dx < 0;
-        else if (Math.Abs(faceX - _sim.Cx) >= turn) _facingLeft = faceX < _sim.Cx;
+        var dy = goal.FeetY - _sim.FeetY;
+        if (Math.Abs(dx) >= Math.Max(turn, Math.Abs(dy) * SteepWalkSideRatio)) _facingLeft = dx < 0;
+        else if (faceX is { } fx && Math.Abs(fx - _sim.Cx) >= turn) _facingLeft = fx < _sim.Cx;
         _walkDir = _facingLeft ? -1 : 1;
         _target = goal.Cx;
     }
@@ -145,6 +156,8 @@ public sealed partial class PetAgent
 
     private void BeginFreeWander(bool run, int dir, double distanceArt)
     {
+        // Sometimes a walk ends on a nearby desktop icon instead (see PetAgent.IconRest.cs).
+        if (!run && TryBeginIconRestWalk()) return;
         var scale = _sim.Scale;
         var dest = FreeBoundsHere() is { } b
             ? FreeRoam.PickDestination(b, _sim.Cx, _sim.FeetY, dir, distanceArt * scale, FreeRoam.MinWanderArt * scale, _rng)
@@ -155,7 +168,7 @@ public sealed partial class PetAgent
             return;
         }
         _sim.SetWalkIntent(0);
-        GoTo(d.Cx, d.FeetY, run ? BehaviorSelector.RunSpeedArt : BehaviorSelector.WalkSpeedArt, d.Cx);
+        GoTo(d.Cx, d.FeetY, run ? BehaviorSelector.RunSpeedArt : BehaviorSelector.WalkSpeedArt);
         Phase = run ? AgentPhase.Running : AgentPhase.Walking;
         SetAnim(run ? "run" : "walk");
     }
@@ -164,7 +177,7 @@ public sealed partial class PetAgent
     private void SteerChase(CursorTarget c)
     {
         var (dx, dy) = CursorOffset(c);
-        GoTo(_sim.Cx + dx, _sim.FeetY + dy, BehaviorSelector.WalkSpeedArt, _sim.Cx + dx);
+        GoTo(_sim.Cx + dx, _sim.FeetY + dy, BehaviorSelector.WalkSpeedArt);
     }
 
     /// <summary>

@@ -229,8 +229,9 @@ public static class PropSprites
     }
 
     /// <summary>
-    /// The sleeping gecko in the doorway: a big round yellow head with brown spots, closed eyes high on the sides,
-    /// pink cheeks and its wide, upturned smile.
+    /// The sleeping gecko in the doorway, matching its front view: a slim neck and a smooth head that narrows to a
+    /// rounded crown, closed eyes high on the sides, a few brown spots, pink cheeks, the wide upturned smile and a pale
+    /// lower jaw.
     /// </summary>
     private static void DrawSleepingGecko(SKCanvas c)
     {
@@ -241,32 +242,41 @@ public static class PropSprites
         using var outline = Stroke(0xFF2B1D16, 1.2f);
         using var line = Stroke(0xFF2B1D16, 1.1f);
 
-        var head = new SKRect(23.6f, 48, 40.4f, 62.5f);
-        c.DrawOval(head, skin);
-        c.Save();
-        using (var clip = new SKPath())
-        {
-            clip.AddOval(head);
-            c.ClipPath(clip, SKClipOperation.Intersect, true);
-            c.DrawOval(new SKRect(26.5f, 59.4f, 37.5f, 67), chin);
-            c.DrawCircle(32, 50.2f, 1.3f, spot);
-            c.DrawCircle(28.6f, 51.2f, 0.9f, spot);
-            c.DrawCircle(35.4f, 51.2f, 0.9f, spot);
-        }
-        c.Restore();
-        c.DrawOval(head, outline);
+        var neck = new SKRect(28, 57, 36, 66);
+        c.DrawOval(neck, skin);
+        c.DrawOval(neck, outline);
 
-        using var eyes = new SKPath(); // closed eyes, set wide apart like a gecko's
-        eyes.MoveTo(25.6f, 54); eyes.QuadTo(27.4f, 55.8f, 29.2f, 54);
-        eyes.MoveTo(34.8f, 54); eyes.QuadTo(36.6f, 55.8f, 38.4f, 54);
+        // one smooth outline: a wide lower head with a narrower crown, so it reads slim rather than as a ball
+        using var head = new SKPath();
+        head.MoveTo(32, 46.6f);
+        head.CubicTo(36.4f, 46.6f, 37.6f, 49.2f, 38.2f, 51.2f);
+        head.CubicTo(40.6f, 52.4f, 41.2f, 55.2f, 40.2f, 57.2f);
+        head.CubicTo(38.6f, 60.6f, 35.2f, 61.6f, 32, 61.6f);
+        head.CubicTo(28.8f, 61.6f, 25.4f, 60.6f, 23.8f, 57.2f);
+        head.CubicTo(22.8f, 55.2f, 23.4f, 52.4f, 25.8f, 51.2f);
+        head.CubicTo(26.4f, 49.2f, 27.6f, 46.6f, 32, 46.6f);
+        head.Close();
+        c.DrawPath(head, skin);
+        c.Save();
+        c.ClipPath(head, SKClipOperation.Intersect, true);
+        c.DrawOval(new SKRect(27.4f, 59.4f, 36.6f, 63.4f), chin); // pale chin under the smile
+        c.DrawCircle(32, 49, 1.1f, spot);
+        c.DrawCircle(29.4f, 50.4f, 0.8f, spot);
+        c.DrawCircle(34.6f, 50.4f, 0.8f, spot);
+        c.Restore();
+        c.DrawPath(head, outline);
+
+        using var eyes = new SKPath(); // closed eyes, high on the sides like a gecko's
+        eyes.MoveTo(24.6f, 53.2f); eyes.QuadTo(26.4f, 55, 28.2f, 53.2f);
+        eyes.MoveTo(35.8f, 53.2f); eyes.QuadTo(37.6f, 55, 39.4f, 53.2f);
         c.DrawPath(eyes, line);
-        c.DrawCircle(26.2f, 57.4f, 1.1f, pink);
-        c.DrawCircle(37.8f, 57.4f, 1.1f, pink);
+        c.DrawCircle(26.6f, 56.4f, 1.0f, pink);
+        c.DrawCircle(37.4f, 56.4f, 1.0f, pink);
         using var smile = new SKPath(); // the wide smile, corners turned up
-        smile.MoveTo(26.4f, 56.6f); smile.QuadTo(32, 61.6f, 37.6f, 56.6f);
+        smile.MoveTo(25.6f, 56.4f); smile.QuadTo(32, 62, 38.4f, 56.4f);
         c.DrawPath(smile, line);
-        c.DrawCircle(30.8f, 55.6f, 0.45f, spot); // nostrils
-        c.DrawCircle(33.2f, 55.6f, 0.45f, spot);
+        c.DrawCircle(30.9f, 55.2f, 0.45f, spot); // nostrils
+        c.DrawCircle(33.1f, 55.2f, 0.45f, spot);
     }
 
     private static void DrawBowl(SKCanvas c, bool full)

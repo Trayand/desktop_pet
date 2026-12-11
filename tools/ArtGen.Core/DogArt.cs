@@ -9,7 +9,7 @@ namespace ArtGen.Core;
 internal enum DEyes { Open, Half, Closed, Happy, Wide, Sad, Angry, Squeeze }
 internal enum DMouth { Smile, Open, Tongue, Chew, Flat, Yawn, Frown }
 
-internal sealed record DFace(DEyes Eyes = DEyes.Open, DMouth Mouth = DMouth.Smile, bool EarsBack = false, double Turn = 0.8);
+internal sealed record DFace(DEyes Eyes = DEyes.Open, DMouth Mouth = DMouth.Smile, bool EarsBack = false, double Turn = 0.8, bool EarsFlat = false);
 
 public static class DogArt
 {
@@ -32,6 +32,13 @@ public static class DogArt
             var baseOut = h + new V(sx * 9.5, -3.5);
             var baseIn = h + new V(sx * 2.0, -8.0);
             var tip = f.EarsBack ? h + new V(sx * 8.0 - side * 5, -13.5) : h + new V(sx * 7.5 + side, -16);
+            if (f.EarsFlat) // pinned flat against the back of the skull, tips pointing backwards past the head
+            {
+                var near = sx == side;
+                baseOut = h + (near ? new V(side * 3, -10) : new V(-side * 2, -10.5));
+                baseIn = h + (near ? new V(-side * 3, -10) : new V(-side * 8.5, -6.5));
+                tip = h + (near ? new V(-side * 11, -16) : new V(-side * 16, -12));
+            }
             Fill(c, new Mask().Triangle(baseOut, tip, baseIn), col);
             var mid = (baseOut + tip + baseIn) * (1 / 3.0);
             var inner = new Mask().Triangle(V.Lerp(mid, baseOut, 0.55), V.Lerp(mid, tip, 0.6), V.Lerp(mid, baseIn, 0.55));
@@ -163,14 +170,32 @@ public static class DogArt
 
     // ---- body --------------------------------------------------------------
 
-    private static void FarLeg(Canvas c, Leg l, double sock)
+    private static void FarLeg(Canvas c, Leg l, double sock) => FarLeg(c, l, (_, y) => y > sock);
+
+    private static void FarLeg(Canvas c, Leg l, Func<double, double, bool> isSock)
     {
         var m = new Mask(); CatParts.AddLeg(m, l, 0.88);
-        c.Paint(m, (_, y) => y > sock ? 'C' : 'o');
+        c.Paint(m, (x, y) => isSock(x, y) ? 'C' : 'o');
         c.Ink((int)Math.Round(l.Paw.X + 2), (int)Math.Round(l.Paw.Y) - 2, 'K');
     }
 
-    private static void Body(Canvas c, Torso t, double sock, params Leg?[] near)
+    /// <summary>
+    /// Sock along the leg rather than below a ground line (free poses: run, jump): the lower part of the shin and the paw,
+    /// about as long as the standing socks.
+    /// </summary>
+    private static bool LegSock(Leg l, double x, double y)
+    {
+        var a = l.Knee; var b = l.Paw + P(0, -2.6);
+        var d = b - a;
+        var len = d.X * d.X + d.Y * d.Y;
+        var t = len < 1e-9 ? 1 : Math.Clamp(((x - a.X) * d.X + (y - a.Y) * d.Y) / len, 0, 1);
+        var px = a.X + d.X * t - x; var py = a.Y + d.Y * t - y;
+        return (t >= 0.1 && px * px + py * py <= 4.5 * 4.5) || In(x, y, l.Paw + P(1.2, -2.0), 4.2, 2.8);
+    }
+
+    private static void Body(Canvas c, Torso t, double sock, params Leg?[] near) => Body(c, t, (_, y) => y > sock, near);
+
+    private static void Body(Canvas c, Torso t, Func<double, double, bool> isSock, params Leg?[] near)
     {
         var m = new Mask();
         m.Ellipse(t.Hip, t.HipR, t.HipR * 0.95);
@@ -184,7 +209,7 @@ public static class DogArt
         c.Paint(m, (x, y) =>
         {
             var onTorso = torso[(int)y, (int)x];
-            if (!onTorso) return y > sock ? 'W' : 'O';
+            if (!onTorso) return isSock(x, y) ? 'W' : 'O';
             if (In(x, y, bib, t.ChestR * 0.6, t.ChestR * 0.95)) return 'W';
             if (y > belly - 2.5) return 'C';
             if (y > belly - 5.5 + Math.Max(0, t.Hip.X + 4 - x) * 0.35) return 'W';
@@ -279,9 +304,11 @@ public static class DogArt
 
     private static Canvas Leap(Torso t, V head, V hf, V hn, V ff, V fn, DFace face, double wag = 0, bool haunch = true) => Draw(c =>
     {
-        FarLeg(c, Leg.Hind(t.Hip + P(4, 2), hf.X, hf.Y), 99);
-        FarLeg(c, Leg.Fore(t.Chest + P(2, 2), ff.X, ff.Y), 99);
-        Body(c, t, 99, Leg.Hind(t.Hip + P(-1, 2), hn.X, hn.Y), Leg.Fore(t.Chest + P(-1, 3), fn.X, fn.Y));
+        var farHind = Leg.Hind(t.Hip + P(4, 2), hf.X, hf.Y); var farFore = Leg.Fore(t.Chest + P(2, 2), ff.X, ff.Y);
+        FarLeg(c, farHind, (x, y) => LegSock(farHind, x, y));
+        FarLeg(c, farFore, (x, y) => LegSock(farFore, x, y));
+        var nearHind = Leg.Hind(t.Hip + P(-1, 2), hn.X, hn.Y); var nearFore = Leg.Fore(t.Chest + P(-1, 3), fn.X, fn.Y);
+        Body(c, t, (x, y) => LegSock(nearHind, x, y) || LegSock(nearFore, x, y), nearHind, nearFore);
         if (haunch) CatParts.Haunch(c, t.Hip + P(0, 1), 7.5);
         CurlTail(c, t.Hip + P(-5, -6), wag);
         NeckCollar(c, t);
@@ -299,18 +326,50 @@ public static class DogArt
         yield return Leap(new(P(23, 41), 9.5, P(29, 37), 9.2, P(36, 43), 8.8), P(46, 32), P(36, 57), P(32, 59), P(30, 54), P(35, 53), face, 1);
     }
 
-    private static Canvas Crouch(double depth, double shake, DFace face, int tail = 0) => Draw(c =>
+    private static Canvas Crouch(double depth, double shake, DFace face) => Draw(c =>
     {
         var t = new Torso(P(19 + shake, 49 + depth * 0.3), 10, P(28 + shake, 49 + depth * 0.5), 9, P(37 + shake, 49 + depth * 0.5), 9);
-        if (tail == 0) CurlTail(c, t.Hip + P(-4, -6), 0);
+        CurlTail(c, t.Hip + P(-4, -6), 0);
         FarLeg(c, Leg.Hind(t.Hip + P(4, 3), 27, 62, -6), 55);
         FarLeg(c, Leg.Fore(t.Chest + P(3, 2), 48, 62), 55);
-        if (tail == 2) LowTail(c, t.Hip + P(-4, 3), true);
         Body(c, t, 55, Leg.Hind(t.Hip + P(0, 3), 20, 63, -7), Leg.Fore(t.Chest + P(0, 2), 43, 63));
         CatParts.Haunch(c, t.Hip, 8.5);
         NeckCollar(c, t);
         Head(c, P(45 + shake, 35 + depth * 1.4), face);
     });
+
+    /// <summary>
+    /// idle_scared: rump low, back hunched, head pulled in below the shoulders with the ears pinned flat, and the tail
+    /// clamped down around the rump and tucked forward under the belly (drawn over the haunch so it reads at 1x).
+    /// <paramref name="shake"/> trembles the whole dog sideways; <paramref name="ticks"/> adds little shiver marks.
+    /// </summary>
+    private static Canvas Cower(double shake, DFace face, bool ticks) => Draw(c =>
+    {
+        var t = new Torso(P(20 + shake, 53), 9.5, P(27 + shake, 47.5), 9.5, P(36 + shake, 51), 8.5);
+        FarLeg(c, Leg.Hind(t.Hip + P(4, 3), 29 + shake, 62, -6), 56);
+        FarLeg(c, Leg.Fore(t.Chest + P(3, 2), 47 + shake, 62, 2), 56);
+        Body(c, t, 56, Leg.Hind(t.Hip + P(1, 3), 24 + shake, 63, -6), Leg.Fore(t.Chest + P(1, 3), 42 + shake, 63, 2));
+        CatParts.Haunch(c, t.Hip + P(0, 1), 8.5);
+        var r = t.Hip;
+        Tail(c, r + P(-8, -4), r + P(-14, 4), r + P(-4, 9.5), r + P(9, 6.5), r + P(-2, 2), 3.2);
+        NeckCollar(c, t);
+        Head(c, P(45 + shake, 43), face);
+        if (!ticks) return;
+        Ticks(c, (9, 36), (10, 37), (9, 39), (10, 40));       // shiver marks behind the back
+        Ticks(c, (58, 31), (57, 32), (58, 34), (57, 35));     // and in front of the face
+    });
+
+    /// <summary>
+    /// Motion ticks: light cores with a dark halo on the transparent pixels round them, so they read on both light and
+    /// dark desktops (plain outline-coloured ticks vanished on dark ones).
+    /// </summary>
+    private static void Ticks(Canvas c, params (int X, int Y)[] pts)
+    {
+        foreach (var (x, y) in pts)
+            foreach (var (dx, dy) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
+                if (x + dx is >= 0 and < Canvas.N && y + dy is >= 0 and < Canvas.N && c.P[y + dy, x + dx] == '.') c.P[y + dy, x + dx] = 'K';
+        foreach (var (x, y) in pts) c.Set(x, y, 'W');
+    }
 
     private static IEnumerable<Canvas> Jump()
     {
@@ -321,16 +380,33 @@ public static class DogArt
         yield return Leap(new(P(20, 31), 9.5, P(28, 37), 8.6, P(35, 44), 8.8), P(45, 35), P(13, 43), P(9, 40), P(49, 60), P(46, 62), new DFace(DEyes.Open, DMouth.Open), 0, false);
     }
 
+    /// <summary>
+    /// Thrown: splayed like a little skydiver, all four legs flung out, ears back and tail streaming, flailing between
+    /// frames; the body only rocks a little (no quarter-turn spin, so no rotated-pixel artifacts).
+    /// </summary>
+    private static Canvas Splay(double flail, double rock, double whip, DFace face) => Draw(c =>
+    {
+        var t = new Torso(P(21, 36 - rock), 9.2, P(29, 35), 8.4, P(37, 34 + rock), 8.6);
+        var tail = t.Hip + P(-6, -3);
+        Tail(c, tail, tail + P(-3, -6), tail + P(-3 + whip, -13), tail + P(1 + whip * 1.5, -18), tail + P(3, -9), 3.2);
+        var farHind = new Leg(t.Hip + P(2, -1), t.Hip + P(-7, -5 - flail * 0.5), t.Hip + P(-14 - flail * 0.5, -4 - flail * 1.5));
+        var farFore = new Leg(t.Chest + P(2, 0), t.Chest + P(11, -1 + flail * 0.5), t.Chest + P(19, 1 + flail * 1.5));
+        FarLeg(c, farHind, (x, y) => LegSock(farHind, x, y));
+        FarLeg(c, farFore, (x, y) => LegSock(farFore, x, y));
+        var nearHind = new Leg(t.Hip + P(-1, 3), t.Hip + P(-8, 8 + flail), t.Hip + P(-13 + flail, 17 + flail));
+        var nearFore = new Leg(t.Chest + P(0, 3), t.Chest + P(8, 9 - flail), t.Chest + P(13 - flail, 18 - flail));
+        Body(c, t, (x, y) => LegSock(nearHind, x, y) || LegSock(nearFore, x, y), nearHind, nearFore);
+        CatParts.Haunch(c, t.Hip + P(0, 1), 7.5);
+        NeckCollar(c, t);
+        Head(c, P(45, 22 + rock * 0.5), face);
+    });
+
     private static IEnumerable<Canvas> Thrown()
     {
-        for (var q = 0; q < 4; q++)
-        {
-            var c = Leap(new(P(23, 34), 9.5, P(30, 31), 9, P(36, 34), 8.8), P(42, 24), P(18, 50), P(13, 46), P(52, 44), P(47, 48),
-                new DFace(DEyes.Wide, DMouth.Open, true), 0, false);
-            c.Rotate(q);
-            c.Settle(4);
-            yield return c;
-        }
+        yield return Splay(0, 0, -2, new DFace(DEyes.Wide, DMouth.Open, true, 0.5));
+        yield return Splay(3, 1.2, 2, new DFace(DEyes.Squeeze, DMouth.Open, true, 0.5));
+        yield return Splay(-1, 0, 3, new DFace(DEyes.Wide, DMouth.Yawn, true, 0.5));
+        yield return Splay(2, -1.2, -1, new DFace(DEyes.Squeeze, DMouth.Open, true, 0.5));
     }
 
     // ---- sitting rig -------------------------------------------------------
@@ -339,7 +415,7 @@ public static class DogArt
     {
         public double HeadDx, HeadDy, Breath, Slump, Wag;
         public DFace Face = new(Turn: 0.6);
-        public double? ScratchY;    // near hind paw raised to the ear (sit_b)
+        public double? ScratchY;    // sit_b: near hind leg scratching behind the ear, 1 = stroke up, 0 = down
         public bool LowTail;
     }
 
@@ -349,25 +425,45 @@ public static class DogArt
         FarLeg(c, Leg.Fore(t.Chest + P(5, 4), 43, 62), 52);
         if (s.LowTail) Tail(c, P(14, 55), P(8, 62), P(22, 63), P(34, 61), P(20, 57), 3.0);
         Body(c, t, 52, Leg.Fore(t.Chest + P(1, 5), 37, 63));
-        CatParts.Haunch(c, P(23, 53), 9.5, -0.7, 0.35);
-        if (s.ScratchY is { } sy)
+        if (s.ScratchY is null)
         {
-            var paw = P(31, sy);
-            var knee = P(34, 44);
-            var leg = new Mask().Ellipse(P(24, 52), 7, 7.5).Capsule(P(26, 50), knee, 4.5, 3).Capsule(knee, paw, 3, 2.4)
-                .Ellipse(paw + P(0.5, 0), 3.0, 2.4);
-            c.Paint(leg, (x, y) => In(x, y, paw + P(0.5, 0), 3.1, 2.5) || (y < knee.Y - 4 && y > paw.Y + 2) ? 'W' : 'O');
-            c.Ink((int)Math.Round(paw.X) + 1, (int)Math.Round(paw.Y) - 1, 'K');
-        }
-        else
-        {
+            CatParts.Haunch(c, P(23, 53), 9.5, -0.7, 0.35);
             Fill(c, new Mask().Ellipse(P(29, 60.4), 6, 2.4), 'W');
             c.Ink(33, 61, 'K');
         }
         if (!s.LowTail) CurlTail(c, P(15, 46), s.Wag);
         NeckCollar(c, t);
-        Head(c, P(39 + s.HeadDx, 25 + s.Slump * 1.3 + s.HeadDy), s.Face);
+        var h = P(39 + s.HeadDx, 25 + s.Slump * 1.3 + s.HeadDy);
+        Head(c, h, s.Face);
+        if (s.ScratchY is { } sy) ScratchLeg(c, h, sy);
     });
+
+    /// <summary>
+    /// sit_b: the near hind leg swings forward and up over the chest so the paw rubs the back of the head behind the ear.
+    /// <paramref name="up"/> (0..1) is the scratch stroke: 1 = paw high behind the ear, 0 = paw low on the cheek; the
+    /// strip alternates the two with little motion ticks so the scratching reads even at 1x.
+    /// </summary>
+    private static void ScratchLeg(Canvas c, V head, double up)
+    {
+        var hip = P(24, 52);
+        var paw = head + P(-10.5 + up * 0.5, -1.5 - up * 4);
+        var knee = P(37, 47 - up);
+        var hock = P(34.5, 38 - up * 1.5);
+        var leg = new Mask().Ellipse(hip, 8.5, 8).Capsule(hip + P(2, -1), knee, 5.5, 3.6).Capsule(knee, hock, 3.4, 2.5)
+            .Capsule(hock, paw, 2.3, 2.1).Ellipse(paw, 3.0, 2.7);
+        c.Paint(leg, (x, y) =>
+        {
+            if (In(x, y, paw, 3.4, 3.1)) return 'W';
+            if (y < hock.Y - 2) return 'W'; // white sock from the hock up to the paw
+            return In(x, y, hip + P(-1.5, -1.5), 8.2, 7.6) ? 'O' : x < hip.X ? 'o' : 'O';
+        });
+        c.Ink((int)Math.Round(paw.X) - 1, (int)Math.Round(paw.Y) - 2, 'K');
+        c.Ink((int)Math.Round(paw.X) + 1, (int)Math.Round(paw.Y) - 2, 'K');
+        // scratch ticks above and behind the paw
+        var px = (int)Math.Round(paw.X); var py = (int)Math.Round(paw.Y);
+        if (up > 0.5) Ticks(c, (px - 6, py - 4), (px - 5, py - 5), (px - 7, py), (px - 6, py - 1));
+        else Ticks(c, (px - 6, py - 2), (px - 5, py - 3), (px - 6, py + 3), (px - 7, py + 2));
+    }
 
     // ---- lying, curled and play bow ----------------------------------------
 
@@ -542,7 +638,7 @@ public static class DogArt
                 break;
             case "scared":
                 for (var i = 0; i < 4; i++)
-                    yield return Crouch(4, i % 2, new DFace(DEyes.Wide, i < 2 ? DMouth.Frown : DMouth.Open, true, 0.5), 2);
+                    yield return Cower(i % 2 == 0 ? 0 : 1, new DFace(DEyes.Wide, DMouth.Flat, true, 0.5, EarsFlat: true), i % 2 == 1);
                 break;
             case "curious":
             {
@@ -590,8 +686,8 @@ public static class DogArt
         })),
         "sit_b" => Enumerable.Range(0, 6).Select(i => Sitting(new Sit // scratches behind the ear with a hind leg
         {
-            ScratchY = i % 2 == 0 ? 27 : 30, HeadDx = 1, HeadDy = 3,
-            Face = new DFace(DEyes.Happy, i % 2 == 0 ? DMouth.Tongue : DMouth.Open, i % 2 == 0, 0.6),
+            ScratchY = i % 2 == 0 ? 1 : 0, HeadDx = 2, HeadDy = i % 2 == 0 ? 4 : 5,
+            Face = new DFace(i % 3 == 2 ? DEyes.Squeeze : DEyes.Happy, i % 2 == 0 ? DMouth.Tongue : DMouth.Open, false, 0.6),
         })),
         "sleep_a" => Enumerable.Range(0, 6).Select(i => Lying(i is 2 or 3 or 4 ? 1.5 : 0, i / 5.0, new DFace(DEyes.Closed, DMouth.Flat, i != 5, 0.45))),
         "sleep_b" => Enumerable.Range(0, 6).Select(i => Donut(i is 2 or 3 or 4 ? 1.5 : 0, i / 5.0, i == 5)),

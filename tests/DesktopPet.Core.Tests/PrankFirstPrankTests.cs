@@ -130,7 +130,7 @@ public class PrankFirstPrankTests
         r.Advance(1);
         r.Coord.Tick();
         Assert.False(r.Coord.IsRunning(PrankKind.Cursor));
-        Assert.StartsWith("waiting: its turn (last one pulled the cursor, released: ", r.Coord.Explain(PrankKind.Cursor));
+        Assert.StartsWith("waiting: its turn (last one carried the cursor, let go: ", r.Coord.Explain(PrankKind.Cursor));
         Assert.True(r.Coord.UntilDue(PrankKind.Cursor) > TimeSpan.Zero);
     }
 

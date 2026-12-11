@@ -179,3 +179,71 @@ public sealed class FakeForegroundProbe : IForegroundProbe
     public ForegroundState State { get; set; } = ForegroundState.Safe;
     public ForegroundState Probe() => State;
 }
+
+/// <summary>
+/// Scriptable pet for the cursor prank. By default it reaches the cursor at once (mouth on the cursor) and, once carrying,
+/// moves its mouth right at <see cref="CarrySpeedPxPerSec"/> from the clock; it finishes after <see cref="CarryDistancePx"/>.
+/// </summary>
+public sealed class FakePrankPet : IPrankPet
+{
+    private readonly FakePrankClock _clock;
+    private TimeSpan _carryAt;
+    private PxPoint _carryFrom;
+
+    public FakePrankPet(FakePrankClock clock) => _clock = clock;
+
+    public bool Reachable { get; set; } = true;
+    public bool ReachInstantly { get; set; } = true;
+    public double CarrySpeedPxPerSec { get; set; } = 90;
+    public double CarryDistancePx { get; set; } = 10_000;
+    public int GrabRadius { get; set; } = 8;
+    public int LostGrip { get; set; } = 96;
+
+    /// <summary>The mouth while not carrying (set by a test to walk the mouth to the cursor).</summary>
+    public PxPoint? MouthPos { get; set; }
+
+    public PrankPetState CurrentState { get; set; } = PrankPetState.Gone;
+    public int ApproachCalls { get; private set; }
+    public int CarryCalls { get; private set; }
+    public List<(CursorReleaseReason Reason, bool Carried)> Ends { get; } = new();
+
+    public bool TryApproach(PxPoint cursor)
+    {
+        ApproachCalls++;
+        if (!Reachable) return false;
+        CurrentState = PrankPetState.Approaching;
+        if (ReachInstantly) MouthPos = cursor;
+        return true;
+    }
+
+    public PrankPetState State => CurrentState;
+
+    public PrankMouth? Mouth
+    {
+        get
+        {
+            if (MouthPos is not { } m) return null;
+            if (CurrentState == PrankPetState.Carrying)
+            {
+                var d = Math.Min(CarryDistancePx, CarrySpeedPxPerSec * (_clock.Elapsed - _carryAt).TotalSeconds);
+                if (d >= CarryDistancePx) CurrentState = PrankPetState.Done;
+                m = new PxPoint(_carryFrom.X + (int)Math.Round(d), _carryFrom.Y);
+            }
+            return new PrankMouth(m, GrabRadius, LostGrip);
+        }
+    }
+
+    public void BeginCarry()
+    {
+        CarryCalls++;
+        CurrentState = PrankPetState.Carrying;
+        _carryAt = _clock.Elapsed;
+        _carryFrom = MouthPos ?? default;
+    }
+
+    public void End(CursorReleaseReason reason, bool carried)
+    {
+        Ends.Add((reason, carried));
+        CurrentState = PrankPetState.Gone;
+    }
+}

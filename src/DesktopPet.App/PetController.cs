@@ -289,7 +289,8 @@ public sealed partial class PetController : IDisposable
         // The writer is reachable only through the factory; the guarded write paths stay refused while unverified (D-14).
         _prank = new PrankCoordinator(
             new PrankCoordinatorPorts(_shell, DesktopShellFactory.WriterOf(_shell), new WindowMover(Environment.ProcessId),
-                new CursorHost(), new ForegroundProbe(), new PrankJournalStore(), new ProcClock(_proc), new Random()),
+                new CursorHost(), new ForegroundProbe(), new PrankJournalStore(), new ProcClock(_proc), new Random(),
+                new CursorPrankPet(this)),
             new PrankCoordinatorInputs(
                 Evaluate: EvaluatePrank,
                 Activity: () => _activityLevel,
@@ -1595,6 +1596,7 @@ public sealed partial class PetController : IDisposable
             LocalLog.Default.Write("INFO", $"movement {MovementModes.ToSetting(movement)}");
             ScheduleAll(); // a resting pet may now have to fall, or stop climbing
         }
+        foreach (var p in _pets) WireIconRest(p); // whole desktop: icons to rest on, read lazily (a new pet included)
 
         foreach (var p in _pets)
         {

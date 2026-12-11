@@ -11,7 +11,8 @@ public sealed record PrankCoordinatorPorts(
     IForegroundProbe Foreground,
     IPrankJournalStore Store,
     IPrankClock Clock,
-    Random Rng);
+    Random Rng,
+    IPrankPet? Pet = null);
 
 public sealed record PrankCoordinatorInputs(
     Func<PrankKind, PrankDecision> Evaluate,
@@ -79,12 +80,16 @@ public sealed class PrankCoordinator : IDisposable
         _scheduler = new PrankScheduler(ports.Clock, ports.Rng);
         _restore = new RestoreCoordinator(ports.Reader, ports.Writer, ports.Windows, ports.Store);
         _nudge = new WindowNudgeRunner(ports.Windows, ports.Store, ports.Clock);
-        _cursor = new CursorGrabMachine(ports.Cursor, ports.Foreground, ports.Clock);
+        _cursor = new CursorGrabMachine(ports.Cursor, ports.Foreground, ports.Clock, ports.Pet);
         _icons = NewIconRunner();
     }
 
     public PrankKind? Active => _active;
+    /// <summary>True from the start of the pet's walk to the cursor until the release (busy; the cursor may not be held yet).</summary>
     public bool CursorGrabActive => _cursor.Active;
+
+    /// <summary>True only while the cursor is in the pet's mouth (the only time it is moved).</summary>
+    public bool CursorCarrying => _cursor.Carrying;
     public bool RestorePending => _restorePending;
 
     public IDisposable Subscribe(Action<PrankNotice> h) => _notices.Subscribe(h);
@@ -329,7 +334,8 @@ public sealed class PrankCoordinator : IDisposable
                 if (!t.Active)
                 {
                     _active = null;
-                    _last[(int)PrankKind.Cursor] = "pulled the cursor, released: " + (t.Released?.ToString() ?? "unknown");
+                    _last[(int)PrankKind.Cursor] = (t.Carried ? "carried the cursor, let go: " : "went for the cursor, stopped: ")
+                        + (t.Released?.ToString() ?? "unknown");
                 }
                 return t.Active ? CursorGrabMachine.TickInterval : IdleWake(d, now);
         }

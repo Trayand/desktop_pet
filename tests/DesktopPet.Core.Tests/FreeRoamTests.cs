@@ -118,6 +118,49 @@ public class FreeRoamTests
     }
 
     [Fact]
+    public void Wander_is_never_steeper_than_about_70_degrees_in_open_space()
+    {
+        // The pet is drawn from the side: a walk needs a visible sideways part to look like walking.
+        var b = FreeRoam.BoundsIn(Area, Size);
+        var rng = new Random(21);
+        for (var i = 0; i < 2000; i++)
+        {
+            var d = FreeRoam.PickDestination(b, 960, 520, i % 2 == 0 ? -1 : 1, 40 + rng.NextDouble() * 400, 40, rng)!.Value;
+            var dx = Math.Abs(d.Cx - 960);
+            var dy = Math.Abs(d.FeetY - 520);
+            dy.ShouldBeLessThanOrEqualTo(dx * 2.75 + 1e-9, $"pick {i}: dx {dx:F1}, dy {dy:F1}");
+        }
+    }
+
+    [Fact]
+    public void Wander_from_a_side_edge_heads_back_into_the_room_instead_of_sliding_along_the_edge()
+    {
+        var b = FreeRoam.BoundsIn(Area, Size);
+        for (var seed = 0; seed < 300; seed++)
+        {
+            var rng = new Random(seed);
+            // Planned toward the edge it already touches (a jump choice can do that): the walk must not go straight up or down.
+            var right = FreeRoam.PickDestination(b, b.MaxCx, 520, 1, 300, 40, rng)!.Value;
+            (right.Cx - b.MaxCx).ShouldBeLessThan(0);
+            Math.Abs(right.FeetY - 520).ShouldBeLessThanOrEqualTo((b.MaxCx - right.Cx) * 2.75 + 1e-9);
+            var left = FreeRoam.PickDestination(b, b.MinCx, 520, -1, 300, 40, rng)!.Value;
+            (left.Cx - b.MinCx).ShouldBeGreaterThan(0);
+            Math.Abs(left.FeetY - 520).ShouldBeLessThanOrEqualTo((left.Cx - b.MinCx) * 2.75 + 1e-9);
+        }
+    }
+
+    [Fact]
+    public void Wander_in_an_area_barely_wider_than_the_pet_still_goes_up_and_down()
+    {
+        var narrow = new PxRect(0, 0, Size + 4, 1032);
+        var b = FreeRoam.BoundsIn(narrow, Size);
+        var d = FreeRoam.PickDestination(b, b.MinCx + 2, 520, 1, 300, 40, new Random(4));
+        d.ShouldNotBeNull();
+        Math.Abs(d.Value.FeetY - 520).ShouldBeGreaterThanOrEqualTo(40 - 1e-9);
+        d.Value.Cx.ShouldBeInRange(b.MinCx, b.MaxCx);
+    }
+
+    [Fact]
     public void AreaFor_picks_the_monitor_under_the_sprite_and_the_nearest_one_off_screen()
     {
         var left = new PxRect(0, 0, 1920, 1032);
@@ -329,6 +372,65 @@ public class FreeRoamTests
         agent2.IsChasing.ShouldBeFalse();
         agent2.TakeChaseArrival().ShouldBeTrue();
         Dist(sim2, near).ShouldBeLessThanOrEqualTo(CursorFollow.StopShortArt + 2);
+    }
+
+    [Fact]
+    public void A_mostly_vertical_chase_keeps_the_last_facing_and_a_clear_diagonal_turns()
+    {
+        foreach (var startLeft in new[] { false, true })
+        {
+            // Face a known way first (a look plan), then chase a cursor far above and a little to the other side.
+            var (agent, sim) = Free(cx: 960, feet: 900);
+            agent.PlanOverride = _ => new BehaviorPlan(Behavior.Look, startLeft ? -1 : 1, 0, TimeSpan.FromSeconds(1));
+            agent.Reset();
+            agent.View.FacingLeft.ShouldBe(startLeft);
+            var side = startLeft ? 1 : -1;
+            // 30 px sideways is well past the 8 px look dead zone, but the walk is about 84 degrees steep.
+            var steep = new CursorTarget(960 + side * 30, true, 900 - Size / 2.0 - 300);
+            agent.SetCursor(0, steep);
+            agent.PlanOverride = c => c.Chase.Available ? new BehaviorPlan(Behavior.Chase, c.Chase.Direction, c.Chase.DistanceArt,
+                TimeSpan.FromSeconds(CursorFollow.ChaseMaxSeconds)) : LongIdle();
+            agent.Reset();
+            agent.IsChasing.ShouldBeTrue();
+            for (var i = 0; i < (int)(3 / Dt); i++)
+            {
+                agent.Tick(Dt);
+                agent.View.FacingLeft.ShouldBe(startLeft, $"tick {i}");
+            }
+            sim.FeetY.ShouldBeLessThan(900 - 100);
+
+            // A clear diagonal to the same side turns the pet.
+            var (a2, _) = Free(cx: 960, feet: 900);
+            a2.PlanOverride = _ => new BehaviorPlan(Behavior.Look, startLeft ? -1 : 1, 0, TimeSpan.FromSeconds(1));
+            a2.Reset();
+            a2.SetCursor(0, new CursorTarget(960 + side * 250, true, 900 - Size / 2.0 - 300));
+            a2.PlanOverride = c => c.Chase.Available ? new BehaviorPlan(Behavior.Chase, c.Chase.Direction, c.Chase.DistanceArt,
+                TimeSpan.FromSeconds(CursorFollow.ChaseMaxSeconds)) : LongIdle();
+            a2.Reset();
+            a2.View.FacingLeft.ShouldBe(!startLeft);
+        }
+    }
+
+    [Fact]
+    public void A_prop_straight_below_is_faced_on_the_way_down()
+    {
+        // The stand point is beside the prop on the pet's side; walking down to it the pet looks at the prop.
+        var (agent, sim) = Free(cx: 1000 - PetAgent.EatStandOffArt, feet: 300);
+        agent.PlanOverride = _ => new BehaviorPlan(Behavior.Look, -1, 0, TimeSpan.FromSeconds(1));
+        agent.Reset();
+        agent.View.FacingLeft.ShouldBeTrue();
+        agent.SetFood(new PropTarget(1000, 1032, null));
+        agent.AnswersFood = true;
+        agent.PlanOverride = c => c.Food.Available ? new BehaviorPlan(Behavior.Eat, c.Food.Direction, c.Food.DistanceArt, TimeSpan.FromSeconds(6)) : LongIdle();
+        agent.Reset();
+        agent.View.FacingLeft.ShouldBeFalse();
+        for (var i = 0; i < (int)(30 / Dt) && agent.Activity != PetActivity.Eating; i++)
+        {
+            agent.Tick(Dt);
+            agent.View.FacingLeft.ShouldBeFalse();
+        }
+        agent.Activity.ShouldBe(PetActivity.Eating);
+        sim.FeetY.ShouldBe(1032, 0.5);
     }
 
     private static double Dist(PetSimulation sim, CursorTarget c)

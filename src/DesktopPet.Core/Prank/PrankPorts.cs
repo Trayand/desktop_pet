@@ -66,3 +66,40 @@ public interface ICursorPort
     bool AnyKeyDown();
     bool PrimaryButtonDown();
 }
+
+/// <summary>The pet's mouth as presented this tick (physical px), with the grab zone and the lost-grip distance around it.</summary>
+public readonly record struct PrankMouth(PxPoint Point, int GrabRadiusPx, int LostGripPx);
+
+/// <summary>Where the pet is in the cursor prank, as the cursor machine sees it.</summary>
+public enum PrankPetState
+{
+    /// <summary>Not in the prank (gave up, was picked up, hidden, removed): the machine ends the prank.</summary>
+    Gone,
+    /// <summary>Walking (or jumping) to the cursor; the cursor is never moved in this state.</summary>
+    Approaching,
+    /// <summary>Carrying the cursor in its mouth.</summary>
+    Carrying,
+    /// <summary>The carry walk is over: the pet lets go.</summary>
+    Done,
+}
+
+/// <summary>
+/// The pet side of the cursor prank. The pet first goes to the cursor; only when the cursor is inside its mouth grab zone does
+/// the machine start moving the cursor, and then only to the mouth. Members must be cheap; the machine guards every call.
+/// </summary>
+public interface IPrankPet
+{
+    /// <summary>Starts the walk (or jump) to the cursor. False when the pet cannot reach it from where it is: no prank.</summary>
+    bool TryApproach(PxPoint cursor);
+
+    PrankPetState State { get; }
+
+    /// <summary>The mouth now; null when unknown (no frame shown, hidden).</summary>
+    PrankMouth? Mouth { get; }
+
+    /// <summary>Contact: the pet walks away carrying the cursor.</summary>
+    void BeginCarry();
+
+    /// <summary>The prank is over (any reason). <paramref name="carried"/> is true when the cursor was in the pet's mouth.</summary>
+    void End(CursorReleaseReason reason, bool carried);
+}

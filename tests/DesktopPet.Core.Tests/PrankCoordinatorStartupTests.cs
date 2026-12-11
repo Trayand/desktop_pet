@@ -17,6 +17,7 @@ internal sealed class CoordRig
     public FakeForegroundProbe Probe { get; } = new();
     public InMemoryJournalStore Store { get; } = new();
     public FakePrankClock Clock { get; } = new();
+    public FakePrankPet Pet { get; }
     public Func<PrankKind, PrankDecision> Evaluate { get; set; } = _ => new PrankDecision(false, PrankBlockReason.ToggleOff);
     public ActivityLevel Level { get; set; } = ActivityLevel.Normal;
     public string LayoutText { get; set; } = "L1";
@@ -31,8 +32,9 @@ internal sealed class CoordRig
         Shell.Icons.Add(new IconSnapshot("e", 1200, 700, true));
         Cursor.Idle = TimeSpan.FromSeconds(30);
         Cursor.Position = new PxPoint(500, 500);
+        Pet = new FakePrankPet(Clock);
 
-        var ports = new PrankCoordinatorPorts(wrapReader?.Invoke(Shell) ?? Shell, Shell, Windows, Cursor, Probe, Store, Clock, new Random(seed));
+        var ports = new PrankCoordinatorPorts(wrapReader?.Invoke(Shell) ?? Shell, Shell, Windows, Cursor, Probe, Store, Clock, new Random(seed), Pet);
         var inputs = new PrankCoordinatorInputs(
             k => Evaluate(k),
             () => Level,

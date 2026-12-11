@@ -377,9 +377,67 @@ public class PrankCoordinatorPranksTests
         Assert.Equal(PrankKind.Cursor, r.Coord.Active);
         Assert.True(r.Coord.CursorGrabActive);
         Assert.True(info.NeedsFastTicks);
+        Assert.Equal(0, r.Cursor.SetPosCalls); // the pet goes to the cursor first
+        r.Advance(0.033);
+        r.Coord.Tick(); // contact: the cursor is in the mouth
+        Assert.True(r.Coord.CursorCarrying);
+        Assert.Equal(0, r.Cursor.SetPosCalls);
+        r.Advance(0.033);
+        r.Coord.Tick(); // the pet walks: the cursor goes with its mouth
+        Assert.True(r.Cursor.SetPosCalls > 0);
+        Assert.Equal(r.Pet.Mouth!.Value.Point, r.Cursor.Position);
+    }
+
+    [Fact]
+    public void Cursor_prank_with_an_unreachable_cursor_never_starts_or_moves_it()
+    {
+        var r = new CoordRig();
+        r.Pet.Reachable = false;
+        r.Evaluate = Only(PrankKind.Cursor);
+        r.Coord.Start();
+        for (var i = 0; i < 120; i++) { r.Coord.Tick(); r.Advance(1); }
+        Assert.Null(r.Coord.Active);
+        Assert.Equal(0, r.Cursor.SetPosCalls);
+        Assert.True(r.Pet.ApproachCalls >= 2); // retried after the begin gap, never forced
+        Assert.Contains("Unreachable", r.Coord.Explain(PrankKind.Cursor));
+    }
+
+    [Fact]
+    public void Cursor_prank_approach_cancelled_by_input_leaves_the_cursor_alone()
+    {
+        var r = new CoordRig();
+        r.Pet.ReachInstantly = false;
+        r.Pet.MouthPos = new PxPoint(100, 500);
+        r.Evaluate = Only(PrankKind.Cursor);
+        r.Coord.Start();
+        r.Coord.Tick();
+        for (var i = 0; i < 10; i++) { r.Advance(0.033); r.Coord.Tick(); }
+        Assert.True(r.Coord.CursorGrabActive);
+        Assert.False(r.Coord.CursorCarrying);
+        r.Cursor.UserMoveTo(600, 600);
         r.Advance(0.033);
         r.Coord.Tick();
-        Assert.True(r.Cursor.SetPosCalls > 0);
+        Assert.Null(r.Coord.Active);
+        Assert.Equal(0, r.Cursor.SetPosCalls);
+        Assert.Equal((CursorReleaseReason.HardMove, false), r.Pet.Ends.Single());
+        r.Advance(1);
+        r.Coord.Tick();
+        Assert.Contains("went for the cursor, stopped: HardMove", r.Coord.Explain(PrankKind.Cursor));
+    }
+
+    [Fact]
+    public void Cursor_prank_panic_during_the_approach_tells_the_pet_and_never_moves_the_cursor()
+    {
+        var r = new CoordRig();
+        r.Pet.ReachInstantly = false;
+        r.Pet.MouthPos = new PxPoint(100, 500);
+        r.Evaluate = Only(PrankKind.Cursor);
+        r.Coord.Start();
+        r.Coord.Tick();
+        r.Coord.OnPanic();
+        Assert.False(r.Coord.CursorGrabActive);
+        Assert.Equal((CursorReleaseReason.Panic, false), r.Pet.Ends.Single());
+        Assert.Equal(0, r.Cursor.SetPosCalls);
     }
 
     [Fact]
@@ -423,9 +481,13 @@ public class PrankCoordinatorPranksTests
 
         var r2 = new CoordRig();
         BeginCursor(r2);
+        r2.Advance(0.033);
+        r2.Coord.Tick(); // contact: the 2 s cap counts from here
+        Assert.True(r2.Coord.CursorCarrying);
         r2.Advance(2.1);
         r2.Coord.Tick();
         Assert.False(r2.Coord.CursorGrabActive);
+        Assert.Equal((CursorReleaseReason.Cap, true), r2.Pet.Ends.Single());
     }
 
     [Fact]

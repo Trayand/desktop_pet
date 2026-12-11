@@ -33,13 +33,13 @@ public static class PrankCopy
         var does = kind switch
         {
             PrankKind.Icons => "I will sometimes slide your desktop icons around a little.",
-            PrankKind.Cursor => "I will sometimes hold your mouse cursor for a moment.",
+            PrankKind.Cursor => "I will sometimes walk up to your mouse cursor, grab it in my mouth and carry it a short way.",
             _ => "I will sometimes nudge an open window a short way.",
         };
         var undo = kind switch
         {
             PrankKind.Icons => "It is reversible: I put every icon back where it was.",
-            PrankKind.Cursor => "It is reversible: it lasts only a moment and you can move the mouse to take it back.",
+            PrankKind.Cursor => "It is reversible: I let go after a moment, and moving the mouse or pressing any key takes it back at once.",
             _ => "It is reversible: I put the window back where it was.",
         };
         var off = string.IsNullOrWhiteSpace(panicComboText)

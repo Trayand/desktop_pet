@@ -434,6 +434,7 @@ public sealed partial class PetAgent
         var r = _sim.Step(dtSeconds);
         LastEvents = r.Events;
         LastImpactSpeedArt = r.ImpactSpeedArt;
+        if (_prankStage != CursorPrankStage.None && TickCursorPrank(r)) return; // the cursor prank runs its own stages
 
         switch (Phase)
         {
@@ -650,6 +651,7 @@ public sealed partial class PetAgent
         _pounceAnim = null;
         _arrival = false;
         Activity = PetActivity.None;
+        if (InCursorPrank) _prankStage = CursorPrankStage.GaveUp; // any other reaction ends the cursor prank
     }
 
     public void Hold()
@@ -843,6 +845,11 @@ public sealed partial class PetAgent
             {
                 StartNext();
             }
+            return;
+        }
+        if (_iconRestPending && reached && (r.Events & SimEvents.HitWall) == 0 && _iconRest is { } spot && Near(spot.Cx, spot.FeetY))
+        {
+            BeginIconRest(); // whole desktop: arrived on the icon, rest there
             return;
         }
         if (reached || (r.Events & SimEvents.HitWall) != 0)
@@ -1122,6 +1129,7 @@ public sealed partial class PetAgent
 
     private void StartNext()
     {
+        ClearIconRest();
         WaitingByBowl = false;
         _bowlWaitPending = false;
         _reachPending = false;

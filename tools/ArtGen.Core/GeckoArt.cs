@@ -36,10 +36,10 @@ public static class GeckoArt
 
     // Mouth lines relative to the (rounded) head centre: the jaw runs from the snout tip back under the eye and turns
     // up at the corner. That upturn is the gecko's smile.
-    private static readonly (int X, int Y)[] SmileLine = [(-4, 0), (-3, 1), (-2, 2), (-1, 3), (0, 4), (1, 4), (2, 5), (3, 5), (4, 5), (5, 5), (6, 5), (7, 4), (8, 4), (9, 3)];
-    private static readonly (int X, int Y)[] GrinLow = [(-1, 4), (0, 6), (1, 7), (2, 7), (3, 8), (4, 8), (5, 8), (6, 7), (7, 6), (8, 4)];
-    private static readonly (int X, int Y)[] FlatLine = [(-1, 4), (0, 4), (9, 4)];
-    private static readonly (int X, int Y)[] FrownLine = [(-2, 6), (-1, 5), (0, 5), (1, 4), (9, 4)];
+    private static readonly (int X, int Y)[] SmileLine = [(-4, 0), (-3, 1), (-2, 2), (-1, 3), (0, 3), (1, 4), (2, 4), (3, 4), (4, 4), (5, 4), (6, 3), (7, 3), (8, 2)];
+    private static readonly (int X, int Y)[] GrinLow = [(-1, 3), (0, 5), (1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (6, 5), (7, 4), (8, 2)];
+    private static readonly (int X, int Y)[] FlatLine = [(-1, 3), (0, 3), (8, 3)];
+    private static readonly (int X, int Y)[] FrownLine = [(-2, 5), (-1, 4), (0, 4), (1, 3), (8, 3)];
 
     private static (int X, int Y)[] Line(GMouth m) => m switch
     {
@@ -82,14 +82,14 @@ public static class GeckoArt
         }
     }
 
-    private static readonly (double X, double Y)[] HeadSpots = [(-6.5, -3.5), (-3, -6.5), (-8, 1.5)];
+    private static readonly (double X, double Y)[] HeadSpots = [(-6, -2.5), (-2.5, -5.5), (-6.5, 2)];
 
     private static void Features(Canvas c, V head, Face f)
     {
         int hx = (int)Math.Round(head.X), hy = (int)Math.Round(head.Y);
-        Eye(c, hx, hy - 7, f.Eyes);
-        if (f.Blush) { c.Ink(hx - 4, hy - 1, 'P'); c.Ink(hx - 5, hy - 1, 'P'); c.Ink(hx - 5, hy - 2, 'P'); }
-        c.Ink(hx + 9, hy - 1, 'K'); // nostril
+        Eye(c, hx, hy - 6, f.Eyes);
+        if (f.Blush) { c.Ink(hx - 3, hy, 'P'); c.Ink(hx - 4, hy, 'P'); c.Ink(hx - 4, hy - 1, 'P'); }
+        c.Ink(hx + 8, hy - 1, 'K'); // nostril
         switch (f.Mouth)
         {
             case GMouth.Grin:
@@ -101,13 +101,13 @@ public static class GeckoArt
                 break;
             case GMouth.Yawn:
             {
-                var m = new Mask().Ellipse(P(hx + 4.5, hy + 4.2), 4.4, 2.7);
-                c.Paint(m, (x, y) => y > hy + 5 && x > hx + 2 && x < hx + 7 ? 'P' : 'p');
+                var m = new Mask().Ellipse(P(hx + 4, hy + 3.6), 3.9, 2.4);
+                c.Paint(m, (x, y) => y > hy + 4.4 && x > hx + 1.5 && x < hx + 6.5 ? 'P' : 'p');
                 break;
             }
             case GMouth.O:
                 Polyline(c, hx, hy, FlatLine, 'K');
-                c.Stamp(hx + 5, hy + 3, ".K.", "KPK", "KPK", ".K.");
+                c.Stamp(hx + 4, hy + 2, ".K.", "KPK", "KPK", ".K.");
                 break;
             default:
                 Polyline(c, hx, hy, Line(f.Mouth), 'K');
@@ -116,14 +116,14 @@ public static class GeckoArt
         switch (f.Tongue)
         {
             case GTongue.Flick:
-                PaintTongue(c, [P(hx + 8.5, hy + 3.5), P(hx + 11, hy + 3.5), P(hx + 12.4, hy + 3)]);
-                c.Set(hx + 14, hy + 2, 'K'); c.Set(hx + 14, hy + 4, 'K');
+                PaintTongue(c, [P(hx + 7.5, hy + 2.5), P(hx + 9.5, hy + 2.5), P(hx + 10.6, hy + 2)]);
+                c.Set(hx + 12, hy + 1, 'K'); c.Set(hx + 12, hy + 3, 'K');
                 break;
             case GTongue.Lick:
-                PaintTongue(c, [P(hx + 8.5, hy + 3.5), P(hx + 11.5, hy + 2.5), P(hx + 11.5, hy - 1)]);
+                PaintTongue(c, [P(hx + 7.5, hy + 2.5), P(hx + 10.5, hy + 1.5), P(hx + 10.5, hy - 2)]);
                 break;
             case GTongue.Eye:
-                PaintTongue(c, [P(hx + 8.5, hy + 3.5), P(hx + 11.5, hy + 1), P(hx + 9.5, hy - 3.5), P(hx + 6.5, hy - 5.5)]);
+                PaintTongue(c, [P(hx + 7.5, hy + 2.5), P(hx + 10.5, hy), P(hx + 8.5, hy - 4.5), P(hx + 5.5, hy - 5.5)]);
                 break;
         }
     }
@@ -153,7 +153,7 @@ public static class GeckoArt
                 {
                     var t = (double)k / steps; double t2 = t * t, t3 = t2 * t;
                     Pts.Add((p1 * 2 + (p2 - p0) * t + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * t2 + (p1 * 3 - p0 - p2 * 3 + p3) * t3) * 0.5);
-                    R.Add(r[i] + (r[i + 1] - r[i]) * t);
+                    R.Add(r[i] + (r[i + 1] - r[i]) * (3 - 2 * t) * t * t); // eased, so the outline has no kinks at the nodes
                 }
             }
             Pts.Add(cp[^1]); R.Add(r[^1]);
@@ -194,13 +194,16 @@ public static class GeckoArt
         }
     }
 
-    /// <summary>A leg: root inside the body, elbow/knee, ankle; the three toes fan out along Dir with round pads.</summary>
-    private sealed record Limb(V Root, V Elbow, V Ankle, V Dir, double Spread = 2.6);
+    /// <summary>
+    /// A leg: root inside the body, elbow/knee, ankle; the three toes fan out along Dir with round pads. Toe scales the
+    /// toe length (the climb's wall feet use long splayed toes).
+    /// </summary>
+    private sealed record Limb(V Root, V Elbow, V Ankle, V Dir, double Spread = 2.6, double Toe = 1);
 
     private static V[] Toes(Limb l)
     {
         var d = Unit(l.Dir); var n = P(-d.Y, d.X);
-        return [l.Ankle + d * 2.0 - n * l.Spread, l.Ankle + d * 2.6, l.Ankle + d * 2.0 + n * l.Spread];
+        return [l.Ankle + d * (2.0 * l.Toe) - n * l.Spread, l.Ankle + d * (2.6 * l.Toe), l.Ankle + d * (2.0 * l.Toe) + n * l.Spread];
     }
 
     private static void AddLimb(Mask m, Limb l, double k)
@@ -223,10 +226,38 @@ public static class GeckoArt
         public Face Face = new();
         public Limb[] Near = [], Far = [];
         public bool TailOver;    // tail drawn on top with its own outline (curled up)
+        public bool HeadLeft;    // head turned to face left (climb: looking away from the wall), drawn on top
     }
 
-    private static readonly (double F, double V)[] BackSpots = [(0.06, -0.45), (0.25, -0.1), (0.36, -0.62), (0.55, -0.25), (0.7, -0.68), (0.86, -0.3)];
-    private const double HeadRx = 10.5, HeadRy = 9;
+    private static readonly (double F, double V)[] BackSpots = [(0.04, -0.45), (0.2, -0.05), (0.32, -0.6), (0.48, -0.2), (0.62, -0.62), (0.78, -0.25), (0.92, -0.55)];
+    private const double HeadRx = 9, HeadRy = 7.5;
+
+    /// <summary>
+    /// Cleans single-pixel bumps and notches off a mask so the painted outline runs smooth: drops pixels with at most one
+    /// filled 4-neighbour and fills holes with at least three.
+    /// </summary>
+    private static void Smooth(Mask m)
+    {
+        const int n = Mask.N;
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var src = (bool[,])m.M.Clone();
+            int Count(int x, int y) => (x > 0 && src[y, x - 1] ? 1 : 0) + (x < n - 1 && src[y, x + 1] ? 1 : 0)
+                + (y > 0 && src[y - 1, x] ? 1 : 0) + (y < n - 1 && src[y + 1, x] ? 1 : 0);
+            for (var y = 0; y < n; y++)
+                for (var x = 0; x < n; x++)
+                {
+                    var k = Count(x, y);
+                    if (src[y, x] && k <= 1) m.M[y, x] = false;
+                    else if (!src[y, x] && k >= 3) m.M[y, x] = true;
+                }
+        }
+    }
+
+    private static void Union(Mask into, Mask m)
+    {
+        for (var y = 0; y < Mask.N; y++) for (var x = 0; x < Mask.N; x++) into.M[y, x] |= m.M[y, x];
+    }
 
     private static Canvas Render(Rig r, Action<Canvas>? before = null, Action<Canvas>? after = null) => Draw(c =>
     {
@@ -239,12 +270,17 @@ public static class GeckoArt
             c.Paint(fm, (x, y) => OnPad(x, y, l) ? 'C' : 'y');
         }
         var mT = new Mask(); torso.AddTo(mT);
+        // the neck flares smoothly into the back of the head, so head and body read as one shape
+        var neck = r.Torso[^1];
+        var toHead = Unit(r.Head - neck);
+        mT.Capsule(neck, r.Head - toHead * 3.5, r.TorsoR[^1], HeadRy - 1.2);
         var mTail = new Mask(); tail.AddTo(mTail);
         var mH = new Mask().Ellipse(r.Head, HeadRx, HeadRy);
         var mL = new Mask(); foreach (var l in r.Near) AddLimb(mL, l, 1);
         var all = new Mask();
-        foreach (var m in r.TailOver ? new[] { mT, mH, mL } : new[] { mT, mH, mL, mTail })
-            for (var y = 0; y < Mask.N; y++) for (var x = 0; x < Mask.N; x++) all.M[y, x] |= m.M[y, x];
+        if (r.HeadLeft) mH = new Mask();
+        foreach (var m in r.TailOver ? new[] { mT, mH, mL } : new[] { mT, mH, mL, mTail }) Union(all, m);
+        Smooth(all);
         var spots = BackSpots.Select(s => torso.At(s.F, s.V)).ToArray();
         int hx = (int)Math.Round(r.Head.X), hy = (int)Math.Round(r.Head.Y);
         var line = Line(r.Face.Mouth);
@@ -261,13 +297,7 @@ public static class GeckoArt
         c.Paint(all, (x, y) =>
         {
             int cx = (int)x, cy = (int)y;
-            if (mH.M[cy, cx])
-            {
-                var dx = cx - hx; var dy = cy - hy;
-                if (dx >= line[0].X && dy > Math.Round(LineY(line, dx)) + 1) return 'W';
-                if (dx > line[^1].X && dy > line[^1].Y + 1) return 'W';
-                return HeadSpots.Any(s => In(x, y, P(hx + Math.Round(s.X), hy + Math.Round(s.Y)), 1.2, 1.2)) ? 'B' : 'Y';
-            }
+            if (mH.M[cy, cx]) return HeadCol(cx, cy, hx, hy, line);
             if (mT.M[cy, cx])
             {
                 var (_, v) = torso.Nearest(x, y);
@@ -279,9 +309,44 @@ public static class GeckoArt
             return r.Near.Any(l => OnPad(x, y, l)) ? 'C' : 'Y';
         });
         if (r.TailOver) c.Paint(mTail, TailCol);
-        Features(c, r.Head, r.Face);
+        if (r.HeadLeft) LeftHead(c, r.Head, r.Face, all);
+        else Features(c, r.Head, r.Face);
         after?.Invoke(c);
     });
+
+    /// <summary>Head skin: pale lower jaw under the mouth line, yellow above with a few brown spots.</summary>
+    private static char HeadCol(int cx, int cy, int hx, int hy, (int X, int Y)[] line)
+    {
+        var dx = cx - hx; var dy = cy - hy;
+        if (dx >= line[0].X && dy > Math.Round(LineY(line, dx)) + 1) return 'W';
+        if (dx > line[^1].X && dy > line[^1].Y + 1) return 'W';
+        return HeadSpots.Any(s => In(cx + 0.5, cy + 0.5, P(hx + Math.Round(s.X), hy + Math.Round(s.Y)), 1.2, 1.2)) ? 'B' : 'Y';
+    }
+
+    /// <summary>
+    /// The head turned to face LEFT, centred on <paramref name="head"/>, with its own outline over whatever is below:
+    /// drawn facing right on a scratch canvas at the mirrored spot, then flipped into place. Where the head's outline
+    /// would cross the inside of <paramref name="body"/> (the climb's neck) it is left out, so the neck flows into the
+    /// head without a seam.
+    /// </summary>
+    private static void LeftHead(Canvas c, V head, Face f, Mask body)
+    {
+        var mirrored = P(Mask.N - head.X, head.Y);
+        var t = new Canvas();
+        int hx = (int)Math.Round(mirrored.X), hy = (int)Math.Round(mirrored.Y);
+        var line = Line(f.Mouth);
+        var hm = new Mask().Ellipse(mirrored, HeadRx, HeadRy);
+        t.Paint(hm, (x, y) => HeadCol((int)x, (int)y, hx, hy, line));
+        Features(t, mirrored, f);
+        for (var y = 0; y < Mask.N; y++)
+            for (var x = 0; x < Mask.N; x++)
+            {
+                var mx = Mask.N - 1 - x;
+                if (t.P[y, mx] == '.') continue;
+                if (!hm.M[y, mx] && body.M[y, x]) continue; // the head's outline over the neck
+                c.P[y, x] = t.P[y, mx];
+            }
+    }
 
     // ---- the standing / walking lizard -------------------------------------
 
@@ -289,7 +354,7 @@ public static class GeckoArt
     {
         public double Dx, Dy, Low, FrontUp, HeadUp, HeadDx, Breath, TailUp, TailCurl, TailWag, Long;
         public Face Face = new();
-        public double HN = 17, HF = 22, FN = 41, FF = 45;      // ankle x: near/far hind, near/far fore
+        public double HN = 18, HF = 23, FN = 42.5, FF = 46.5;  // ankle x: near/far hind, near/far fore
         public double HNL, HFL, FNL, FFL;                       // lift off the ground
         public bool Sprawl;                                     // legs flat out to the sides (lying down)
         public bool Air;                                        // legs spread in the air
@@ -298,18 +363,21 @@ public static class GeckoArt
 
     private static Rig Build(G g)
     {
-        var by = 50.5 + g.Low + g.Dy;
-        var hip = P(22 - g.Long * 1.5 + g.Dx, by);
-        var mid = P(30 + g.Dx, by - 0.4 - g.FrontUp * 0.35);
-        var sh = P(37 + g.Long * 1.5 + g.Dx, by - 0.6 - g.FrontUp * 0.8);
-        var neck = P(41.5 + g.Long * 2 + g.Dx + g.HeadDx * 0.4, by - 2.5 - g.FrontUp - g.HeadUp * 0.4);
-        var head = P(47 + g.Long * 2.5 + g.Dx + g.HeadDx, by - 8.5 - g.FrontUp - g.HeadUp);
+        // long, slim and low: a gently arched back, a neck that flows into a rounder-than-wide head, and a long tail that
+        // tapers to a fine point near the left edge of the frame
+        var by = 51.5 + g.Low + g.Dy;
+        var hip = P(23 - g.Long * 1.2 + g.Dx, by);
+        var mid = P(31 + g.Dx, by - 0.8 - g.FrontUp * 0.35);
+        var sh = P(38.5 + g.Long * 1.2 + g.Dx, by - 0.7 - g.FrontUp * 0.8);
+        var neck = P(43 + g.Long * 1.6 + g.Dx + g.HeadDx * 0.4, by - 2.8 - g.FrontUp - g.HeadUp * 0.4);
+        var head = P(48.5 + g.Long * 1.7 + g.Dx + g.HeadDx, by - 7.5 - g.FrontUp - g.HeadUp);
         var b = g.Breath;
         var tail = new[]
         {
-            P(4.5 - g.Long * 0.5 + g.Dx + g.TailCurl * 1.5, by + 2.5 - g.TailUp - g.TailCurl * 2.5 + g.TailWag),
-            P(8.5 - g.Long + g.Dx, by + 4 - g.TailUp * 0.55 + g.TailWag * 0.5),
-            P(14.5 - g.Long * 1.2 + g.Dx, by + 1.8 - g.TailUp * 0.2),
+            P(3.5 - g.Long * 0.3 + g.Dx + g.TailCurl * 1.5, by - 1 - g.TailUp - g.TailCurl * 2.5 + g.TailWag),
+            P(6.5 - g.Long * 0.6 + g.Dx, by + 2.2 - g.TailUp * 0.7 + g.TailWag * 0.6),
+            P(11.5 - g.Long * 0.9 + g.Dx, by + 3.4 - g.TailUp * 0.35 + g.TailWag * 0.25),
+            P(17 - g.Long * 1.1 + g.Dx, by + 2 - g.TailUp * 0.1),
             hip,
         };
         var ground = 62 + g.Dy;
@@ -327,21 +395,22 @@ public static class GeckoArt
                 var e = (root + a) * 0.5 + P(0, -1.5);
                 return new Limb(root, e, a, fore ? P(0.8, 0.6 + g.Reach) : P(-0.8, 0.6 + g.Reach), 2.4);
             }
+            // elbows and knees stick out sideways-up like a real lizard's; a lifted foot swings with its toes leading
             var an = P(ax, ground - 3.6 - lift);
-            var el = (root + an) * 0.5 + P(fore ? -3 : 3, -0.8 - g.Low * 0.3);
-            return new Limb(root, el, an, lift > 0.5 ? P(fore ? 0.45 : -0.45, 1) : P(0, 1));
+            var el = (root + an) * 0.5 + P(fore ? -3.2 : 3.2, -0.4 - lift * 0.3 - g.Low * 0.3);
+            return new Limb(root, el, an, lift > 0.5 ? P(fore ? 0.6 : -0.6, 1) : P(0, 1));
         }
         var dx = g.Dx;
         return new Rig
         {
             Torso = [hip, mid, sh, neck],
-            TorsoR = [5.8 + b * 0.3, 6.4 + b * 0.5, 6.0 + b * 0.3, 5.3],
+            TorsoR = [4.9 + b * 0.3, 5.4 + b * 0.5, 5.0 + b * 0.3, 4.2],
             Tail = tail,
-            TailR = [1.8, 3.9, 5.2, 5.9 + b * 0.3],
+            TailR = [0.9, 1.9, 2.9, 3.9, 4.7 + b * 0.3],
             Head = head,
             Face = g.Face,
-            Near = [Leg(hip + P(1, 3), g.HN + dx, g.HNL, false, 1), Leg(sh + P(0, 3), g.FN + dx, g.FNL, true, 1)],
-            Far = [Leg(hip + P(2.5, 1), g.HF + dx, g.HFL, false, 0.85), Leg(sh + P(2, 1), g.FF + dx, g.FFL, true, 0.85)],
+            Near = [Leg(hip + P(1, 2.5), g.HN + dx, g.HNL, false, 1), Leg(sh + P(0, 2.5), g.FN + dx, g.FNL, true, 1)],
+            Far = [Leg(hip + P(2.5, 0.5), g.HF + dx, g.HFL, false, 0.85), Leg(sh + P(2, 0.5), g.FF + dx, g.FFL, true, 0.85)],
         };
     }
 
@@ -352,14 +421,16 @@ public static class GeckoArt
     /// <summary>Held up by the middle: body hangs down under the head, legs splay out, the tail dangles.</summary>
     private static Canvas Hang(double sway, Face face, V fore, V foreFar, V hind, V hindFar, double tailWag = 0) => Draw(c =>
     {
-        var head = P(35, 14.5);
-        var neck = P(33, 22); var sh = P(32, 27); var mid = P(32 + sway * 0.3, 34); var hip = P(32 + sway * 0.6, 41);
+        // slim like the side view: a narrow body under the head and a long tail that tapers to a fine point as it
+        // swings out and curls up at the bottom of the frame
+        var head = P(35, 13);
+        var neck = P(33.5, 20); var sh = P(32.5, 25.5); var mid = P(32 + sway * 0.3, 31.5); var hip = P(32 + sway * 0.6, 37.5);
         var rig = new Rig
         {
             Torso = [hip, mid, sh, neck],
-            TorsoR = [5.6, 6.0, 5.6, 5.0],
-            Tail = [P(32 + sway + tailWag * 3, 60), P(35 + sway + tailWag, 55), P(33 + sway * 0.8, 48), hip],
-            TailR = [1.5, 3.0, 4.4, 5.6],
+            TorsoR = [4.4, 4.7, 4.3, 3.7],
+            Tail = [P(47 + sway + tailWag * 2, 54 - tailWag), P(44 + sway * 0.9 + tailWag, 59.5), P(37.5 + sway * 0.8, 58.5), P(33.5 + sway * 0.7, 50), hip],
+            TailR = [0.9, 1.9, 2.8, 3.6, 4.2],
             Head = head,
             Face = face,
             Near = [HangLimb(sh + P(1.5, 1), fore), HangLimb(hip + P(1.5, 0), hind)],
@@ -391,7 +462,7 @@ public static class GeckoArt
         var rig = new Rig
         {
             Torso = [P(22, by), P(29, by - 0.6 - breath * 0.3), P(36, by - 0.4), P(41, by - 1.5)],
-            TorsoR = [5.8 + breath * 0.3, 6.4 + breath * 0.5, 6.0, 5.3],
+            TorsoR = [5.0 + breath * 0.3, 5.5 + breath * 0.5, 5.1, 4.4],
             Tail = [P(44, 60.4), P(34, 61), P(24, 61), P(16, 59.8), P(14, 56.8), P(17.5, 54.5)],
             TailR = [1.4, 2.4, 3.2, 3.8, 4.2, 4.4],
             Head = P(46, 51),
@@ -404,35 +475,48 @@ public static class GeckoArt
         c.P = canvas.P;
     });
 
-    /// <summary>Front view for the turn strip: the wide smile, both eyes set on the sides of the round head.</summary>
+    /// <summary>
+    /// Front view for the turn strip, matching the slim side view: a smooth, gently wedge-shaped head no wider than the
+    /// splayed front legs, eyes set high on its sides, the wide U smile, a narrow chest and the long tail tapering off
+    /// to one side.
+    /// </summary>
     private static Canvas Front(int look) => Draw(c =>
     {
-        // splayed front legs behind, then the tail curling out to one side
+        // splayed front legs behind, then the long tail curling out to one side and tapering to a point
         foreach (var s in new[] { -1, 1 })
         {
-            var l = new Limb(P(32 + s * 6, 52), P(32 + s * 11, 53), P(32 + s * 14, 58.4), P(s * 0.3, 1), 2.4);
+            var l = new Limb(P(32 + s * 4, 52), P(32 + s * 9.5, 53), P(32 + s * 13, 58.4), P(s * 0.35, 1), 2.4);
             var lm = new Mask(); AddLimb(lm, l, 1);
+            Smooth(lm);
             c.Paint(lm, (x, y) => OnPad(x, y, l) ? 'C' : 'Y');
         }
-        var tm = new Mask().Path([P(36, 58), P(44, 60), P(51, 58.5), P(54, 54.5)], 3.6, 1.4);
-        c.Paint(tm, (x, y) => x > 47 && x < 49.5 || x > 41 && x < 43.5 ? 'B' : 'Y');
-        var m = new Mask().Ellipse(P(32, 54), 10, 6.5).Ellipse(P(32, 40.5), 14, 11);
+        var tail = new Spine([P(54, 49), P(56, 55.5), P(51, 60), P(42, 60.5), P(35, 58.5)], [0.8, 1.5, 2.4, 3.1, 3.6]);
+        var tm = new Mask(); tail.AddTo(tm);
+        Smooth(tm);
+        c.Paint(tm, (x, y) =>
+        {
+            var (i, _) = tail.Nearest(x, y);
+            var fromBody = tail.Length - tail.S[i];
+            return fromBody > 3 && (fromBody - 3) % 6 < 2.2 ? 'B' : 'Y';
+        });
+        var hc = P(32, 41); const double hrx = 11.5, hry = 8.6;
+        // narrow chest with a pale belly, then the head over it with its own outline so the chin line reads
+        var body = new Mask().Ellipse(P(32, 54), 6.8, 6);
+        c.Paint(body, (x, y) => In(x, y, P(32, 57), 3.6, 4.5) ? 'W' : In(x, y, P(27.5, 54), 1.2, 1.2) || In(x, y, P(36.5, 54), 1.2, 1.2) ? 'B' : 'Y');
+        var m = new Mask().Ellipse(hc, hrx, hry).Ellipse(P(32, 36.5), 8.5, 5.5);
+        Smooth(m);
         c.Paint(m, (x, y) =>
         {
-            if (In(x, y, P(32, 40.5), 14, 11))
-            {
-                if (In(x, y, P(32, 50), 9, 5) && y > 46.5) return 'W';
-                return In(x, y, P(32, 31.5), 1.4, 1.4) || In(x, y, P(26.5, 33), 1.1, 1.1) || In(x, y, P(37.5, 33), 1.1, 1.1) ? 'B' : 'Y';
-            }
-            return y > 56 ? 'W' : In(x, y, P(28, 53), 1.3, 1.3) || In(x, y, P(36, 53), 1.3, 1.3) ? 'B' : 'Y';
+            if (y > 46.6 && In(x, y, P(32, 49), 8, 3)) return 'W'; // pale lower jaw, as on the side view
+            return In(x, y, P(32, 33.5), 1.3, 1.2) || In(x, y, P(27.5, 35), 1, 1) || In(x, y, P(36.5, 35), 1, 1) ? 'B' : 'Y';
         });
-        foreach (var ex in new[] { 20, 39 }) c.Stamp(ex + look, 34, ".KKK.", "KWWKK", "KWKKK", "KKKKK", ".KKK.");
+        foreach (var ex in new[] { 21, 38 }) c.Stamp(ex + look, 35, ".KKK.", "KWWKK", "KWKKK", "KKKKK", ".KKK.");
         c.Set(30, 41, 'K'); c.Set(34, 41, 'K');
         // the wide U smile, corners turned up
-        (int, int)[] smile = [(20, 42), (21, 43), (22, 44), (23, 45), (24, 45), (25, 46), (26, 46), (27, 46), (28, 47), (29, 47), (30, 47), (31, 47),
-            (32, 47), (33, 47), (34, 47), (35, 47), (36, 46), (37, 46), (38, 46), (39, 45), (40, 45), (41, 44), (42, 43), (43, 42)];
+        (int, int)[] smile = [(22, 42), (23, 43), (24, 44), (25, 44), (26, 45), (27, 45), (28, 46), (29, 46), (30, 46), (31, 46),
+            (32, 46), (33, 46), (34, 46), (35, 46), (36, 45), (37, 45), (38, 44), (39, 44), (40, 43), (41, 42)];
         foreach (var (x, y) in smile) c.Set(x, y, 'K');
-        c.Stamp(18, 41, "PP"); c.Stamp(44, 41, "PP");
+        c.Stamp(23, 41, "PP"); c.Stamp(39, 41, "PP");
     });
 
     // ---- strips --------------------------------------------------------------
@@ -547,44 +631,54 @@ public static class GeckoArt
         yield return Leap(-8, 0.6, 0, new Face(GEyes.Squeeze, GMouth.O, Blush: false), 0, 0, 0);
     }
 
-    /// <summary>The climb: the walk cycle pressed flat, splayed toes, turned so the feet are on the wall to the right.</summary>
+    /// <summary>
+    /// The climb: body flat against the wall to the right (belly on the wall), toes splayed on the wall, diagonal legs
+    /// stepping together, the tail trailing down. The head turns away from the wall to face out (left), so the big eye
+    /// and the smile stay visible.
+    /// </summary>
     private static Canvas Climbing(double p)
     {
-        var hn = Step(p, 17, 62, 3.5, 1.5); var ff = Step(p, 45, 62, 3.5, 1.5);
-        var hf = Step(p - 0.5, 22, 62, 3.5, 1.5); var fn = Step(p - 0.5, 41, 62, 3.5, 1.5);
-        var rig = Build(new G
+        var s = Sin(p);
+        var bob = 0.8 * Sin(2 * p + 0.25);
+        var hip = P(48, 47 + bob); var mid = P(49, 39 + bob); var sh = P(49, 31 + bob); var neck = P(47.5, 25 + bob);
+        var wag = Sin(p + 0.25);
+        // wall feet: long toes splayed in a fan pressed flat on the wall, each ending in a round pad
+        Limb WallLeg(V root, V ankle, double up, double knee) =>
+            new(root, (root + ankle) * 0.5 + P(0.5, knee), ankle, P(0.25, up * 2.4), 3.3, 1.9);
+        var rig = new Rig
         {
-            Low = 1.5, TailWag = Sin(p) * 1.2, Face = new Face(GEyes.Open),
-            HN = hn.X, HNL = 62 - hn.Y, FF = ff.X, FFL = 62 - ff.Y, HF = hf.X, HFL = 62 - hf.Y, FN = fn.X, FNL = 62 - fn.Y,
-        });
-        rig = rig with
-        {
-            Near = rig.Near.Select(l => l with { Spread = 3.0 }).ToArray(),
-            Far = rig.Far.Select(l => l with { Spread = 3.0 }).ToArray(),
+            Torso = [hip, mid, sh, neck],
+            TorsoR = [4.9, 5.4, 5.0, 4.2],
+            Tail = [P(35 + wag * 2.5, 61), P(39.5 + wag * 1.2, 59.5), P(43.5, 56.5), P(46.5, 52.5), hip],
+            TailR = [0.9, 1.9, 2.9, 3.9, 4.7],
+            Head = P(41.5, 17.5 + bob * 0.5),
+            Face = new Face(GEyes.Open, GMouth.Smile),
+            HeadLeft = true,
+            // near fore and far hind step together, then the other diagonal
+            Near = [WallLeg(sh + P(2, -1), P(56.5, sh.Y - 6 - 3 * s), -0.5, 2), WallLeg(hip + P(2, 1), P(56.5, hip.Y + 3 + 3 * s), 0.5, -3)],
+            Far = [WallLeg(sh + P(1.5, 1), P(56, sh.Y - 1 + 3 * s), -0.4, 2), WallLeg(hip + P(1.5, 2), P(56, hip.Y + 8 - 3 * s), 0.4, -3)],
         };
-        var c = Render(rig);
-        c.Rotate(3);
-        return c;
+        return Render(rig);
     }
 
-    // mealworm for the eat strip
+    // mealworm for the eat strip: fat and bright golden with darker segment bands and a white highlight, so it reads at 1x
     private static void Worm(Canvas c, V a, V b)
     {
-        var m = new Mask().Capsule(a, b, 1.6, 1.4);
+        var m = new Mask().Capsule(a, b, 2.2, 1.9);
         var d = b - a;
-        c.Paint(m, (x, y) => ((x - a.X) * d.X + (y - a.Y) * d.Y) / Math.Max(1e-6, d.X * d.X + d.Y * d.Y) * 4 % 1 < 0.35 ? 'g' : 'G');
+        c.Paint(m, (x, y) => ((x - a.X) * d.X + (y - a.Y) * d.Y) / Math.Max(1e-6, d.X * d.X + d.Y * d.Y) * 5 % 1 < 0.3 ? 'g' : In(x, y, V.Lerp(a, b, 0.35) + P(0, -1), 2.2, 0.7) ? 'W' : 'G');
     }
 
     private static IEnumerable<Canvas> Eat()
     {
         yield return Stand(new G { HeadUp = -2, HeadDx = 0.5, Face = new Face(GEyes.Wide, GMouth.Smile, GTongue.Flick) },
-            after: c => Worm(c, P(53, 59.6), P(59, 60)));
+            after: c => Worm(c, P(51.5, 59.2), P(59.2, 59.8)));
         yield return Stand(new G { HeadUp = -4.5, HeadDx = 2, Long = 0.3, Face = new Face(GEyes.Squeeze, GMouth.Grin) },
-            after: c => Worm(c, P(53, 59.6), P(59, 60)));
+            after: c => Worm(c, P(51.5, 59.2), P(59.2, 59.8)));
         yield return Stand(new G { HeadUp = 0, Face = new Face(GEyes.Happy, GMouth.Smile) },
-            after: c => Worm(c, P(56, 47.5), P(60, 49)));
+            after: c => Worm(c, P(55, 49), P(59.5, 52.5)));
         yield return Stand(new G { HeadUp = 0.5, Breath = 0.6, Face = new Face(GEyes.Happy, GMouth.Smile) },
-            after: c => Worm(c, P(56, 47.5), P(58, 48)));
+            after: c => Worm(c, P(55, 48.5), P(57.5, 50)));
         yield return Stand(new G { HeadUp = 0.5, Face = new Face(GEyes.Happy, GMouth.Grin) });
         yield return Stand(new G { HeadUp = 0.5, Face = new Face(GEyes.Happy, GMouth.Smile, GTongue.Lick) });
     }
@@ -592,7 +686,7 @@ public static class GeckoArt
     private static List<Canvas> Canvases(string name) => (name switch
     {
         "idle" => Idle(),
-        "walk" => Walk(3.5, 2.2, _ => new Face()),
+        "walk" => Walk(4.5, 3.2, _ => new Face()),
         "held" => Enumerable.Range(0, 4).Select(Held),
         "idle_a" => // licks its own eye, as geckos do
         [
@@ -601,8 +695,8 @@ public static class GeckoArt
             Stand(new G { HeadUp = 0.5, Face = new Face(GEyes.Closed, GMouth.Smile, GTongue.Eye) }),
             Stand(new G { Face = new Face(GEyes.Happy) }),
         ],
-        "walk_a" => Walk(3.5, 2.2, i => new Face(GEyes.Open, GMouth.Smile, i is 1 or 4 ? GTongue.Flick : GTongue.None), headUp: 0.5),
-        "run_a" => Walk(5, 3, i => new Face(GEyes.Open, i % 3 == 0 ? GMouth.Grin : GMouth.Smile), low: -0.5, tailUp: 3),
+        "walk_a" => Walk(4.5, 3.2, i => new Face(GEyes.Open, GMouth.Smile, i is 1 or 4 ? GTongue.Flick : GTongue.None), headUp: 0.5),
+        "run_a" => Walk(5.5, 4, i => new Face(GEyes.Open, i % 3 == 0 ? GMouth.Grin : GMouth.Smile), low: -0.5, tailUp: 3),
         "jump_a" =>
         [
             Leap(-5, 0, 2, new Face(GEyes.Wide, GMouth.Grin), 2),

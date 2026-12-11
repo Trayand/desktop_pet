@@ -23,9 +23,20 @@ The first public version (planned). Release pipeline files are written but have 
 
 ## [Unreleased]
 
+### Cursor prank: the pet carries the cursor (2026-12-11)
+
+Verified by automated tests, including an end-to-end run on every built-in pet's art with an in-memory cursor. One live run on the real cursor in whole-desktop mode: the cursor stayed still until contact, then followed the mouth. Taskbar mode is covered by tests only.
+
+#### Changed
+- The cursor prank no longer pulls the cursor across the screen toward the pet. The pet now walks to the cursor first (on the taskbar and windows it can jump straight up to a cursor just above its head; on the whole desktop it walks straight to it), grabs it in its mouth only when the cursor is right at the front of its head, runs a few body lengths with the cursor stuck to its mouth, then lets go with a happy pose and a heart. The cursor is never moved before the grab; a cursor the pet cannot reach means no prank.
+- The consent window describes the new behaviour ("walk up to your mouse cursor, grab it in my mouth and carry it a short way").
+
+#### Unchanged
+- Every safety rule: off by default, consent first, at least 10 seconds idle, at most 2 seconds holding the cursor, released at once by any mouse movement, key or button, the panic hotkey, Pause, fullscreen, lock, hide or quitting. No input hook and no cursor confinement.
+
 ### Where your pet walks: whole desktop mode (2026-12-11)
 
-Verified by automated tests and the idle CPU script; not yet seen on screen.
+Verified by automated tests, the idle CPU script and `scripts/free-roam-smoke.ps1` (window positions sampled on screen); not yet watched by a person.
 
 #### Added
 - Settings, Appearance, **Where your pet walks**: **Taskbar and windows** (the existing behaviour, still the default and unchanged) or **Whole desktop**. Saved as `"movement"` in `settings.json` (`"taskbar"` or `"desktop"`; missing or unknown means taskbar). Applies to every pet at once, without a restart.
@@ -33,6 +44,12 @@ Verified by automated tests and the idle CPU script; not yet seen on screen.
 - Whole desktop: a dropped pet stays where you let go; a thrown pet slides, bounces softly off the screen edges and stops, without a landing impact. The cursor chase and pets chasing each other go straight toward the target in 2D. The pet walks to the bowl and the house wherever they are on its monitor.
 - Switching modes while running: from Whole desktop to Taskbar and windows a pet off the floor falls to the floor below; the other way the pet stays exactly where it is and stops any climb or jump.
 - `scripts/measure-idle-cpu.ps1 -Movement taskbar|desktop` measures idle CPU in either mode.
+- Whole desktop: now and then (about 3 walks in 10) the pet walks to a desktop icon near it on the same monitor and rests on it with its usual idle, sit or sleep, then wanders on. Read-only (icon positions only; it never moves, selects or opens an icon), not a prank, no confirmation needed. Skipped when icons are hidden or unreadable or the pet would stick out over the taskbar or a screen edge; two pets never share an icon; positions are read at most every 30 seconds and only when a walk heads for an icon. The log says `icon rest` (no icon name or position).
+- `scripts/free-roam-smoke.ps1 [-Movement desktop|taskbar]`: on-screen smoke that samples the pet window for 150 s and checks it never leaves the work area (or, in taskbar mode, never reaches over the taskbar), walks up and down and sideways in Whole desktop mode, does not jitter and is not stuck in a corner.
+
+#### Changed
+- Whole desktop: walks are never steeper than about 70 degrees (was about 80), and a walk planned into the screen edge the pet already touches heads back into the room instead of sliding straight up or down along that edge.
+- Whole desktop: a mostly vertical walk or chase keeps the facing the pet already had instead of turning for a small sideways drift (as this guide already described); walks to the bowl, the house or an icon play spot still face that thing.
 
 #### Unchanged
 - Every prank safety rule. Icon play and pranks work in both modes; in Whole desktop mode icon play still uses icons above the pet, and the pet stays on the icon spot afterwards instead of dropping.
