@@ -15,8 +15,8 @@
 - **Feeding and a house.** Click the bowl to feed your pet; click the house to send it to bed and see its sleeping head in the doorway.
 - **Reacts to how you work.** It peeks at the window you are using, gets excited when you are busy, dozes while you read and yawns when you have gone an hour without a break. It never reads titles, program names or what you type.
 - **Sounds.** Each pet has its own little synthesised voice (off by default).
-- **Pets play together** (in the next release). Two pets close to each other play tag, play-fight, groom each other or nap side by side.
-- **Toys** (in the next release). From the tray menu, throw a ball for the pets to race for and bring back, turn on a laser dot for them to chase, or give a treat.
+- **Pets play together.** Two pets close to each other play tag, play-fight, groom each other or nap side by side.
+- **Toys.** From the tray menu, throw a ball for the pets to race for and bring back, turn on a laser dot for them to chase, or give a treat.
 - **Pranks, only if you ask.** Moving a desktop icon, carrying off the cursor or nudging a window are all off by default and each needs your confirmation.
 - **Never in the way.** It never takes keyboard focus, never shows in the taskbar or Alt-Tab, and clicks on transparent pixels go to whatever is underneath. It hides during full-screen apps.
 - **Custom skins.** Drop in your own sprite pack.

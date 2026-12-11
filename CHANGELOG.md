@@ -1,8 +1,10 @@
 # Changelog
 
-All notable changes to Desktop Pet are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). There is no tagged release yet, so everything is under *Unreleased*, grouped by feature area (newest first).
+All notable changes to Desktop Pet are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each release groups its changes by feature area (newest first); changes not yet released are under *Unreleased*.
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-12
 
 ### Project page
 
