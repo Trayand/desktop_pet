@@ -1,0 +1,92 @@
+# Unsigned beta release (manual start only).
+#
+# Used until SignPath signing is approved. It builds, tests, packs WITHOUT code signing and uploads a DRAFT
+# GitHub release. Nothing is published: the owner reviews the draft and publishes it by hand.
+# Windows SmartScreen will warn on these files ("More info" then "Run anyway"); say so in the release notes.
+# Once signing works, use release.yml (tag push) instead and stop using this workflow.
+name: Beta (unsigned)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without the leading v, for example 0.1.0'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  beta:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The input reaches the shell only through env, and is checked against a SemVer pattern before use.
+      - name: Validate version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:INPUT_VERSION -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            Write-Error 'Version is not SemVer like 0.1.0'
+            exit 1
+          }
+          "VERSION=$env:INPUT_VERSION" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+
+      - name: Install vpk (pinned)
+        shell: pwsh
+        run: dotnet tool install --global vpk --version 1.2.161
+
+      - name: Build
+        shell: pwsh
+        run: dotnet build DesktopPet.sln -c Release
+
+      - name: Test Core
+        shell: pwsh
+        run: dotnet test --project tests/DesktopPet.Core.Tests -c Release --no-build
+
+      - name: Test Platform.Windows
+        shell: pwsh
+        run: dotnet test --project tests/DesktopPet.Platform.Windows.Tests -c Release --no-build
+
+      - name: Publish with the version
+        shell: pwsh
+        run: |
+          dotnet publish src/DesktopPet.App -c Release -r win-x64 --self-contained true "-p:Version=$env:VERSION" -o artifacts/publish
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Check the published version
+        shell: pwsh
+        run: |
+          $pv = [System.Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path 'artifacts/publish/DesktopPet.exe').Path).ProductVersion
+          $core = ($pv -split '\+')[0]
+          if ($core -cne $env:VERSION) { Write-Error ('ProductVersion {0} does not equal {1}' -f $pv, $env:VERSION); exit 1 }
+
+      # Same arguments as release.yml.
+      - name: Pack with Velopack (unsigned)
+        shell: pwsh
+        run: |
+          vpk pack -u DesktopPet -v $env:VERSION -p artifacts/publish -e DesktopPet.exe -o artifacts/releases --icon assets/placeholder/app.ico --shortcuts StartMenuRoot --packTitle 'Desktop Pet' --packAuthors 'Desktop Pet contributors'
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Check portable layout
+        shell: pwsh
+        run: ./scripts/verify-portable-layout.ps1 -Zip 'artifacts/releases/*-Portable.zip'
+
+      # Draft only. The token comes from env and is never printed.
+      - name: Upload DRAFT release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          BUILT_SHA: ${{ github.sha }}
+        run: |
+          vpk upload github -o artifacts/releases --repoUrl $env:REPO_URL --token $env:GITHUB_TOKEN --tag "v$env:VERSION" --releaseName "Desktop Pet $env:VERSION (beta, unsigned)" --targetCommitish $env:BUILT_SHA
+          if ($LASTEXITCODE -ne 0) { exit 1 }

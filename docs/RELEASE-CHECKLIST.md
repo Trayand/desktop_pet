@@ -20,6 +20,10 @@ The release pipeline (`.github/workflows/ci.yml`, `.github/workflows/release.yml
 16. **Publish the draft** from the GitHub Releases page.
 17. **Run the 24-hour soak.** `scripts\soak-idle.ps1 -Hours 24` on a normal desktop session. Record CPU, memory, and GDI and USER object counts.
 
+## Unsigned beta (until signing is approved)
+
+`.github/workflows/beta-unsigned.yml` is started by hand (Actions, "Beta (unsigned)", "Run workflow", version such as `0.1.0`). It builds, runs the tests, packs without signing and uploads a **draft** release; it never publishes. Before publishing the draft: install its `Setup.exe` once, and keep the release notes' warning that Windows SmartScreen shows "Windows protected your PC" for unsigned files ("More info", then "Run anyway"). Publish it as a normal release, not a pre-release: the app only looks for updates in normal releases. After SignPath is approved, use the signed pipeline above with the next version number.
+
 ## Not part of this release
 
 - Microsoft Store and MSIX packaging are deferred until after version 1.
