@@ -5,31 +5,40 @@ using Xunit;
 
 namespace DesktopPet.ArtGen.Tests;
 
-/// <summary>Preview art for the new species (hamster, dog): frame shape, palette, binary alpha, margins and facing.</summary>
+/// <summary>Preview art for the new species (hamster, dog, gecko): frame shape, palette, binary alpha, margins and facing.</summary>
 public class PetArtTests
 {
     private static IReadOnlyList<char[,]> Frames(string species, string name) =>
-        species == "hamster" ? HamsterArt.FramesFor(name) : DogArt.FramesFor(name);
+        species switch { "hamster" => HamsterArt.FramesFor(name), "gecko" => GeckoArt.FramesFor(name), _ => DogArt.FramesFor(name) };
+
+    private static IReadOnlyDictionary<string, byte[]> Generate(string species) =>
+        species switch { "hamster" => HamsterArt.Generate(), "gecko" => GeckoArt.Generate(), _ => DogArt.Generate() };
+
+    private static string DisplayName(string species) =>
+        species switch { "hamster" => HamsterArt.DisplayName, "gecko" => GeckoArt.DisplayName, _ => DogArt.DisplayName };
 
     public static TheoryData<string, string> Strips()
     {
         var d = new TheoryData<string, string>();
         foreach (var n in HamsterArt.Names) d.Add("hamster", n);
         foreach (var n in DogArt.Names) d.Add("dog", n);
+        foreach (var n in GeckoArt.Names) d.Add("gecko", n);
         return d;
     }
 
     [Fact]
-    public void Both_species_ship_the_cats_32_strip_names_with_the_same_fps_and_loop()
+    public void Every_species_ships_the_cats_32_strip_names_with_the_same_fps_and_loop()
     {
         var cat = CatV3Art.Strips();
         HamsterArt.Names.ShouldBe(cat.Select(s => s.Name));
         DogArt.Names.ShouldBe(cat.Select(s => s.Name));
+        GeckoArt.Names.ShouldBe(cat.Select(s => s.Name));
         HamsterArt.Names.Count.ShouldBe(32);
-        foreach (var strips in new[] { HamsterArt.Strips(), DogArt.Strips() })
+        foreach (var strips in new[] { HamsterArt.Strips(), DogArt.Strips(), GeckoArt.Strips() })
             strips.Select(s => (s.Name, s.Fps, s.Loop)).ShouldBe(cat.Select(s => (s.Name, s.Fps, s.Loop)));
         Should.Throw<ArgumentException>(() => HamsterArt.FramesFor("nope"));
         Should.Throw<ArgumentException>(() => DogArt.FramesFor("nope"));
+        Should.Throw<ArgumentException>(() => GeckoArt.FramesFor("nope"));
     }
 
     [Fact]
@@ -38,6 +47,7 @@ public class PetArtTests
         HamsterArt.Variants().Single(v => v.Action == "happy").Animation.ShouldBe("idle_excited");
         HamsterArt.Variants().Single(v => v.Action == "idle" && v.Animation == "idle_excited").Emotion.ShouldBe("excited");
         DogArt.Variants().Single(v => v.Action == "happy").Animation.ShouldBe("idle_happy");
+        GeckoArt.Variants().Single(v => v.Action == "happy").Animation.ShouldBe("idle_happy");
         // the excited strip is the cheek-pouch stuffing: the cheek grows, so the last frame has more white than the first
         var stuff = HamsterArt.FramesFor("idle_excited");
         Count(stuff[^1], 'W').ShouldBeGreaterThan(Count(stuff[0], 'W'));
@@ -46,24 +56,26 @@ public class PetArtTests
     [Theory]
     [InlineData("hamster")]
     [InlineData("dog")]
+    [InlineData("gecko")]
     public void Generate_writes_32_strips_and_a_manifest_inside_the_pack_limits(string species)
     {
-        var files = species == "hamster" ? HamsterArt.Generate() : DogArt.Generate();
+        var files = Generate(species);
         files.Count.ShouldBe(33);
         files.Keys.Where(k => k.EndsWith(".png")).Select(k => k[..^4]).OrderBy(k => k, StringComparer.Ordinal)
             .ShouldBe(CatV3Art.Strips().Select(s => s.Name).OrderBy(k => k, StringComparer.Ordinal));
         foreach (var (name, bytes) in files) bytes.Length.ShouldBeLessThanOrEqualTo(GridArt.MaxBytes, name);
         var json = System.Text.Encoding.UTF8.GetString(files["pack.json"]);
-        json.ShouldContain("\"name\": \"" + (species == "hamster" ? HamsterArt.DisplayName : DogArt.DisplayName) + "\"");
+        json.ShouldContain("\"name\": \"" + DisplayName(species) + "\"");
         json.ShouldContain("\"climb\": { \"file\": \"climb.png\"");
     }
 
     [Theory]
     [InlineData("hamster")]
     [InlineData("dog")]
+    [InlineData("gecko")]
     public void Checked_in_pack_matches_the_generator(string species)
     {
-        var files = species == "hamster" ? HamsterArt.Generate() : DogArt.Generate();
+        var files = Generate(species);
         var dir = Path.Combine(RepoRoot(), "assets", "builtin-pack-" + species);
         Directory.GetFiles(dir).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal)
             .ShouldBe(files.Keys.OrderBy(n => n, StringComparer.Ordinal));
@@ -142,6 +154,9 @@ public class PetArtTests
     [InlineData("dog", "idle")]
     [InlineData("dog", "walk")]
     [InlineData("dog", "idle_happy")]
+    [InlineData("gecko", "idle")]
+    [InlineData("gecko", "walk")]
+    [InlineData("gecko", "idle_happy")]
     public void Standing_frames_face_right_and_the_mirror_faces_left(string species, string name)
     {
         foreach (var f in Frames(species, name))
@@ -154,6 +169,7 @@ public class PetArtTests
     [Theory]
     [InlineData("hamster")]
     [InlineData("dog")]
+    [InlineData("gecko")]
     public void Idle_stands_on_one_ground_row(string species)
     {
         var rows = Frames(species, "idle").Select(LowestRow).Distinct().ToList();
@@ -176,8 +192,45 @@ public class PetArtTests
     [Fact]
     public void Climb_frames_hug_the_right_wall_like_the_cat()
     {
-        foreach (var species in new[] { "hamster", "dog" })
+        foreach (var species in new[] { "hamster", "dog", "gecko" })
             foreach (var f in Frames(species, "climb")) Right(f).ShouldBeGreaterThanOrEqualTo(58, species);
+    }
+
+    [Fact]
+    public void The_gecko_is_long_and_low_with_a_big_head_and_a_visible_smile()
+    {
+        var idle = GeckoArt.FramesFor("idle")[0];
+        ((double)Width(idle)).ShouldBeGreaterThan(Height(idle) * 1.6, $"width {Width(idle)}, height {Height(idle)}");
+        Height(idle).ShouldBeLessThan(Height(CatV3Art.FramesFor("idle")[0]));
+        // the smile: a run of outline pixels inside the head, below the eye, at least 8 columns wide
+        foreach (var name in new[] { "idle", "idle_happy", "eat" })
+            foreach (var f in GeckoArt.FramesFor(name).Take(1))
+                LongestInnerOutlineRun(f).ShouldBeGreaterThanOrEqualTo(8, name);
+        // gecko flavour: the tongue (pink) leaves the mouth in idle_a and eat
+        foreach (var name in new[] { "idle_a", "eat" })
+            GeckoArt.FramesFor(name).Max(f => Count(f, 'P')).ShouldBeGreaterThan(8, name);
+    }
+
+    /// <summary>Longest chain of horizontally adjacent (allowing one step up or down) interior 'K' pixels on the right half.</summary>
+    private static int LongestInnerOutlineRun(char[,] f)
+    {
+        bool Inner(int x, int y) => x > 0 && x < 63 && y > 0 && y < 63 && f[y, x] == 'K'
+            && f[y - 1, x] != '.' && f[y + 1, x] != '.' && f[y, x - 1] != '.' && f[y, x + 1] != '.';
+        var best = 0;
+        for (var y = 1; y < 63; y++)
+            for (var x = 32; x < 63; x++)
+            {
+                if (!Inner(x, y)) continue;
+                int len = 1, cx = x, cy = y;
+                while (true)
+                {
+                    var next = new[] { cy, cy - 1, cy + 1 }.FirstOrDefault(ny => Inner(cx + 1, ny), -1);
+                    if (next < 0) break;
+                    cx++; cy = next; len++;
+                }
+                best = Math.Max(best, len);
+            }
+        return best;
     }
 
     [Fact]

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "name": "Gecko",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "facesLeft": false,
+  "animations": {
+    "idle": { "file": "idle.png", "fps": 4, "loop": true },
+    "walk": { "file": "walk.png", "fps": 8, "loop": true },
+    "held": { "file": "held.png", "fps": 1, "loop": true },
+    "idle_a": { "file": "idle_a.png", "fps": 4, "loop": true },
+    "idle_happy": { "file": "idle_happy.png", "fps": 4, "loop": true },
+    "idle_sad": { "file": "idle_sad.png", "fps": 4, "loop": true },
+    "idle_sleepy": { "file": "idle_sleepy.png", "fps": 4, "loop": true },
+    "idle_excited": { "file": "idle_excited.png", "fps": 4, "loop": true },
+    "idle_grumpy": { "file": "idle_grumpy.png", "fps": 4, "loop": true },
+    "idle_scared": { "file": "idle_scared.png", "fps": 4, "loop": true },
+    "idle_curious": { "file": "idle_curious.png", "fps": 4, "loop": true },
+    "idle_lonely": { "file": "idle_lonely.png", "fps": 4, "loop": true },
+    "walk_a": { "file": "walk_a.png", "fps": 8, "loop": true },
+    "run_a": { "file": "run_a.png", "fps": 12, "loop": true },
+    "jump_a": { "file": "jump_a.png", "fps": 10, "loop": true },
+    "jump_ant": { "file": "jump_ant.png", "fps": 12, "loop": false },
+    "land": { "file": "land.png", "fps": 12, "loop": false },
+    "land_hard": { "file": "land_hard.png", "fps": 10, "loop": false },
+    "sit_a": { "file": "sit_a.png", "fps": 3, "loop": true },
+    "sit_b": { "file": "sit_b.png", "fps": 3, "loop": true },
+    "sleep_a": { "file": "sleep_a.png", "fps": 3, "loop": true },
+    "sleep_b": { "file": "sleep_b.png", "fps": 3, "loop": true },
+    "struggle_a": { "file": "struggle_a.png", "fps": 12, "loop": true },
+    "fidget_look": { "file": "fidget_look.png", "fps": 8, "loop": false },
+    "fidget_yawn": { "file": "fidget_yawn.png", "fps": 6, "loop": false },
+    "fidget_stretch": { "file": "fidget_stretch.png", "fps": 6, "loop": false },
+    "grabbed": { "file": "grabbed.png", "fps": 8, "loop": false },
+    "dangling": { "file": "dangling.png", "fps": 6, "loop": true },
+    "thrown": { "file": "thrown.png", "fps": 12, "loop": true },
+    "turn": { "file": "turn.png", "fps": 12, "loop": false },
+    "eat": { "file": "eat.png", "fps": 6, "loop": true },
+    "climb": { "file": "climb.png", "fps": 10, "loop": true }
+  },
+  "variants": {
+    "idle": [
+      { "animation": "idle", "emotion": "neutral", "weight": 70 },
+      { "animation": "idle_a", "emotion": "neutral", "weight": 30 },
+      { "animation": "idle_happy", "emotion": "happy", "weight": 100 },
+      { "animation": "idle_sad", "emotion": "sad", "weight": 100 },
+      { "animation": "idle_sleepy", "emotion": "sleepy", "weight": 100 },
+      { "animation": "idle_excited", "emotion": "excited", "weight": 100 },
+      { "animation": "idle_grumpy", "emotion": "grumpy", "weight": 100 },
+      { "animation": "idle_scared", "emotion": "scared", "weight": 100 },
+      { "animation": "idle_curious", "emotion": "curious", "weight": 100 },
+      { "animation": "idle_lonely", "emotion": "lonely", "weight": 100 }
+    ],
+    "walk": [
+      { "animation": "walk", "emotion": "neutral", "weight": 60 },
+      { "animation": "walk_a", "emotion": "neutral", "weight": 40 }
+    ],
+    "run": [
+      { "animation": "run_a", "emotion": "neutral", "weight": 50 }
+    ],
+    "jump": [
+      { "animation": "jump_a", "emotion": "neutral", "weight": 100 }
+    ],
+    "sit": [
+      { "animation": "sit_a", "emotion": "neutral", "weight": 50 },
+      { "animation": "sit_b", "emotion": "neutral", "weight": 50 }
+    ],
+    "sleep": [
+      { "animation": "sleep_a", "emotion": "neutral", "weight": 50 },
+      { "animation": "sleep_b", "emotion": "neutral", "weight": 50 }
+    ],
+    "struggle": [
+      { "animation": "struggle_a", "emotion": "neutral", "weight": 100 }
+    ],
+    "happy": [
+      { "animation": "idle_happy", "emotion": "neutral", "weight": 100 }
+    ]
+  }
+}

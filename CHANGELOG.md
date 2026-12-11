@@ -23,6 +23,29 @@ The first public version (planned). Release pipeline files are written but have 
 
 ## [Unreleased]
 
+### Where your pet walks: whole desktop mode (2026-12-11)
+
+Verified by automated tests and the idle CPU script; not yet seen on screen.
+
+#### Added
+- Settings, Appearance, **Where your pet walks**: **Taskbar and windows** (the existing behaviour, still the default and unchanged) or **Whole desktop**. Saved as `"movement"` in `settings.json` (`"taskbar"` or `"desktop"`; missing or unknown means taskbar). Applies to every pet at once, without a restart.
+- Whole desktop: no gravity; the pet walks in straight lines to random spots inside the usable area of its monitor (never over the taskbar) and rests, sits, sleeps and fidgets wherever it is. It walks over windows instead of on them: no climbing, jumping, window riding or falling. Same art (walk and run clips, facing left or right).
+- Whole desktop: a dropped pet stays where you let go; a thrown pet slides, bounces softly off the screen edges and stops, without a landing impact. The cursor chase and pets chasing each other go straight toward the target in 2D. The pet walks to the bowl and the house wherever they are on its monitor.
+- Switching modes while running: from Whole desktop to Taskbar and windows a pet off the floor falls to the floor below; the other way the pet stays exactly where it is and stops any climb or jump.
+- `scripts/measure-idle-cpu.ps1 -Movement taskbar|desktop` measures idle CPU in either mode.
+
+#### Unchanged
+- Every prank safety rule. Icon play and pranks work in both modes; in Whole desktop mode icon play still uses icons above the pet, and the pet stays on the icon spot afterwards instead of dropping.
+
+### New pet: gecko (2026-12-11)
+
+Checked on rendered preview sheets and by automated tests; not yet seen on screen.
+
+#### Added
+- A fourth built-in pet: a yellow, brown-spotted leopard **gecko** with a big round head, large dark eyes and a wide, upturned smile. Pick it in Settings, **Skin** (**Gecko (built-in)**, after the cat, hamster and dog) or per pet in the **Pets** section. Settings store it as `builtin:gecko`.
+- A full pack with the same 32 animations as the cat (`assets/builtin-pack-gecko`), drawn by the in-repo ArtGen tool in the same style. Its happy move is a grin with a wagging, curling tail; it licks its own eye, does push-ups when excited, waves its tail when scared, basks on its front legs, sleeps sprawled or curled with its tail round its front, catches a mealworm when it eats, splays out when thrown (no spin) and climbs flat against the wall.
+- The house shows the sleeping gecko's smiling head in the doorway.
+
 ### New pets: hamster and dog (2026-12-11)
 
 Checked on rendered preview sheets and by automated tests; not yet seen on screen.

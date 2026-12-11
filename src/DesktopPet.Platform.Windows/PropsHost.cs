@@ -28,6 +28,7 @@ public sealed class PropsHost : IDisposable
         public int Size;
         public int BodyWidth;
         public bool Flag; // bowl full / house occupied
+        public HouseGuest Guest; // who sleeps in the house (doorway head)
         public readonly FullscreenGate Gate = new();
         public readonly DragTracker Tracker = new();
         public bool Dragging;
@@ -190,7 +191,7 @@ public sealed class PropsHost : IDisposable
     }
 
     private static FrameBuffer FrameFor(PropState p) =>
-        p.Kind == PropKind.House ? PropSprites.House(p.Size, p.Flag) : PropSprites.Bowl(p.Size, p.Flag);
+        p.Kind == PropKind.House ? PropSprites.House(p.Size, p.Flag, p.Guest) : PropSprites.Bowl(p.Size, p.Flag);
 
     private static int BodyWidthFor(PropState p)
     {
@@ -260,10 +261,12 @@ public sealed class PropsHost : IDisposable
         if (_initialized && !_concealed && IsShown(_bowl)) Draw(_bowl);
     }
 
-    public void SetHouseOccupied(bool occupied)
+    public void SetHouseOccupied(bool occupied, HouseGuest guest = HouseGuest.Cat)
     {
-        if (_disposed || _house.Flag == occupied) return;
+        if (!occupied) guest = HouseGuest.Cat;
+        if (_disposed || (_house.Flag == occupied && _house.Guest == guest)) return;
         _house.Flag = occupied;
+        _house.Guest = guest;
         if (_initialized && IsShown(_house)) Draw(_house);
     }
 

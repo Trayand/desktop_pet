@@ -1,6 +1,6 @@
 # Desktop Pet
 
-A small animated cat that lives on your Windows desktop. It wanders, falls, lands on the taskbar and on the tops of your windows, follows your cursor, and can be picked up and thrown. It never takes keyboard focus, never shows in the taskbar or Alt-Tab, and clicks on transparent pixels go to whatever is underneath. Custom skins are drop-in sprite packs.
+A small animated cat that lives on your Windows desktop. It wanders, falls, lands on the taskbar and on the tops of your windows, follows your cursor, and can be picked up and thrown. Or, if you prefer, it can roam the whole desktop seen from above (Settings, **Where your pet walks**: Taskbar and windows, or Whole desktop). It never takes keyboard focus, never shows in the taskbar or Alt-Tab, and clicks on transparent pixels go to whatever is underneath. Custom skins are drop-in sprite packs.
 
 Requires Windows 10 (build 17763) or later, 64-bit.
 
@@ -48,6 +48,10 @@ To report a bug, open an issue on the repository and attach the newest log file.
 ## Using it
 
 See [docs/USAGE.md](docs/USAGE.md) for the tray menu, Settings, the panic hotkey, and how the pet behaves. The pet can sometimes dodge a click and can react to the time of day, a low battery and (opt-in) newly opened windows; each is a switch in Settings, and the usage guide explains them. Custom skins are explained in [docs/SKIN-PACKS.md](docs/SKIN-PACKS.md).
+
+Where your pet walks: **Taskbar and windows** (the default platformer: gravity, window tops, climbing, jumping) or **Whole desktop** (it wanders anywhere on the screen, walks over windows, and walks straight to the cursor, the bowl and the house). It applies live to every pet; see the "Where your pet walks" section of docs/USAGE.md. Whole desktop mode is verified by automated tests only and was not seen on screen.
+
+Pet types: the calico **cat** is the default; a golden **hamster**, a small shiba-like **dog** and a smiling leopard **gecko** come with the app too. Pick one in Settings, **Skin** (**Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**), or per pet under Pets; see "Choosing a pet type" in docs/USAGE.md. The hamster, dog and gecko were checked on rendered preview sheets and by automated tests, not yet on screen.
 
 Multiple pets: you start with one pet. In Settings, under Pets, you can add more (the cap is shown there); they share one bowl and one house and may chase each other. This is verified by automated tests only and was not seen on screen. Details are in the Multiple pets section of docs/USAGE.md.
 

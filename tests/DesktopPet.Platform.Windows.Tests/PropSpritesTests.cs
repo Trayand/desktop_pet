@@ -1,3 +1,4 @@
+using DesktopPet.Core;
 using DesktopPet.Platform.Windows;
 using Shouldly;
 using Xunit;
@@ -52,6 +53,61 @@ public class PropSpritesTests
         zz.ShouldBeGreaterThan(0);
         door.ShouldBeGreaterThan(40);
     }
+
+    [Theory]
+    [InlineData(HouseGuest.Hamster)]
+    [InlineData(HouseGuest.Dog)]
+    [InlineData(HouseGuest.Gecko)]
+    public void Each_species_head_stays_in_the_doorway_and_differs_from_the_cat(HouseGuest guest)
+    {
+        var empty = PropSprites.House(64, occupied: false);
+        var cat = PropSprites.House(64, occupied: true, HouseGuest.Cat);
+        var g = PropSprites.House(64, occupied: true, guest);
+        int door = 0, fromCat = 0;
+        for (var y = 0; y < 64; y++)
+            for (var x = 0; x < 64; x++)
+            {
+                var i = (y * 64 + x) * 4;
+                if (!cat.Bgra.AsSpan(i, 4).SequenceEqual(g.Bgra.AsSpan(i, 4))) fromCat++;
+                if (empty.Bgra.AsSpan(i, 4).SequenceEqual(g.Bgra.AsSpan(i, 4))) continue;
+                if (x >= 36 && y <= 16) continue; // Zz
+                if (x >= 22 && x <= 42 && y >= 42) door++;
+                else throw new Xunit.Sdk.XunitException($"unexpected change at ({x},{y})");
+            }
+        door.ShouldBeGreaterThan(40);
+        fromCat.ShouldBeGreaterThan(20);
+    }
+
+    [Fact]
+    public void A_skin_pack_guest_shows_only_the_Zz_and_no_head()
+    {
+        var empty = PropSprites.House(64, occupied: false);
+        var other = PropSprites.House(64, occupied: true, HouseGuest.Other);
+        for (var y = 0; y < 64; y++)
+            for (var x = 0; x < 64; x++)
+            {
+                var i = (y * 64 + x) * 4;
+                if (!empty.Bgra.AsSpan(i, 4).SequenceEqual(other.Bgra.AsSpan(i, 4)))
+                    (x >= 36 && y <= 16).ShouldBeTrue($"change outside the Zz at ({x},{y})");
+            }
+    }
+
+    [Fact]
+    public void The_empty_house_ignores_the_guest()
+    {
+        ReferenceEquals(PropSprites.House(64, false, HouseGuest.Dog), PropSprites.House(64, false)).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(null, HouseGuest.Cat)]
+    [InlineData("", HouseGuest.Cat)]
+    [InlineData("builtin:hamster", HouseGuest.Hamster)]
+    [InlineData("builtin:dog", HouseGuest.Dog)]
+    [InlineData("builtin:gecko", HouseGuest.Gecko)]
+    [InlineData("my-pack", HouseGuest.Other)]
+    [InlineData("builtin:unknown", HouseGuest.Other)]
+    public void Skin_names_map_to_the_doorway_head(string? skin, HouseGuest expected) =>
+        HouseGuests.ForSkin(skin).ShouldBe(expected);
 
     [Fact]
     public void Same_key_is_cached_and_sizes_differ()

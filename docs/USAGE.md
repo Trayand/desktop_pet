@@ -51,11 +51,11 @@ Open **Settings...** from the tray menu. Every change applies immediately and is
 | Section | Controls |
 |---------|----------|
 | General | Ask before quitting, Speech bubbles, Chase the cursor (each on or off). |
-| Appearance | **Pet size** slider from 50% to 150% in steps of 10 (default 100%; the label shows the current value, and the new size applies when you let go of the slider or use the arrow keys; at 100% the pet is 64 pixels at normal display scaling, 32 pixels at 50%; a size saved as 200% by an older version becomes 150%); Activity Calm, Normal or Chaotic (how often the pet moves and changes what it does); **Expressive animations** (on by default, applies immediately; turn it off to get the previous behaviour). Expressive visuals (moods, variants, grab, throw and landing poses) only show when a version 2 skin is loaded, such as the candidate pack described below; the shipped built-in pet looks the same with the checkbox on or off. |
+| Appearance | **Pet size** slider from 50% to 150% in steps of 10 (default 100%; the label shows the current value, and the new size applies when you let go of the slider or use the arrow keys; at 100% the pet is 64 pixels at normal display scaling, 32 pixels at 50%; a size saved as 200% by an older version becomes 150%); Activity Calm, Normal or Chaotic (how often the pet moves and changes what it does); **Where your pet walks**: Taskbar and windows (default) or Whole desktop, applies at once to every pet (see "Where your pet walks"); **Expressive animations** (on by default, applies immediately; turn it off to get the previous behaviour). Expressive visuals (moods, variants, grab, throw and landing poses) only show when a version 2 skin is loaded, such as the candidate pack described below; the shipped built-in pet looks the same with the checkbox on or off. |
 | Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
 | Sound | Play sounds (off by default) and a volume slider. |
 | Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Off by default. Turning one on the first time asks for your confirmation; a status line under each switch says whether it can run right now and, if not, why. See Icon play and desktop pranks. |
-| Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
+| Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
 | Panic hotkey | Shows the current combination and a Change button. |
 | Startup | Start with Windows (may be greyed out, see below). |
 | Updates | Check for updates automatically, a status line and Check now. |
@@ -142,6 +142,25 @@ The bubble is skipped when **Speech bubbles** is off, and on **Calm** activity o
 
 A skin that lacks `fidget_yawn`, `fidget_look`, `fidget_stretch`, `turn` or `jump` falls back silently to a simpler clip (see [SKIN-PACKS.md](SKIN-PACKS.md)). None of this has been seen on screen: it is not seen on screen and rests on automated tests only.
 
+## Where your pet walks
+
+Settings, Appearance, **Where your pet walks** has two choices. It applies to every pet at once, without a restart, and is saved in `settings.json` as `"movement": "taskbar"` or `"movement": "desktop"` (a missing or unknown value means Taskbar and windows).
+
+- **Taskbar and windows** (the default): the pet walks on the taskbar and on the tops of your windows. It falls when there is nothing under it, climbs the screen edges, jumps onto windows and rides a window you move. This is the behaviour described everywhere else in this guide.
+- **Whole desktop**: the pet walks anywhere on the screen, seen from above. There is no gravity. It picks a spot, walks there in a straight line (sometimes it runs), then rests, sits, sleeps or fidgets right where it is. It stays inside the usable area of the monitor it is on (never over the taskbar) and does not walk to another monitor by itself; drag it there to move it. It walks over your windows instead of on them, so it never climbs, jumps, rides a window or falls when a window moves or closes. It is still on top and clicks next to it still go to the window underneath.
+
+In Whole desktop mode:
+
+- **Drag and drop**: the pet stays where you let go (pulled just inside the screen if you drop it partly off it). **Throw**: it slides, slows down, bounces softly off the screen edges and stops. There is no landing thump.
+- **Chasing**: it walks straight toward the cursor, up and down too, and stops a little short of it. Pets chase each other the same way. There is no wall climbing for a cursor above the pet in this mode (nothing to climb).
+- **Bowl and house**: they stay where they always are; the pet walks over to them to eat, nap in the house or wait by an empty bowl. Clicking the house still calls a pet in or out. A bowl or house on a different monitor is not visited.
+- **Icon play and pranks** work as before, and every prank safety rule is unchanged. Icon play still looks for an icon above the pet, walks under it and hops on top; when it is done the pet stays there instead of dropping.
+- Needs, moods, expressions, speech bubbles, looking at the cursor, the idle naps, pause, hide, fullscreen and virtual desktops behave the same in both modes.
+
+Switching while the pet is out: from Whole desktop to Taskbar and windows, a pet that is not on a floor falls to the nearest floor below it. From Taskbar and windows to Whole desktop, the pet stays exactly where it is; if it was climbing, jumping or falling it just stops there. A pet you are holding switches when you let go.
+
+The same pet art is used for both modes: when it walks mostly up or down it uses its walk animation and keeps facing the way it last faced.
+
 ## Chase climbing
 
 When **Chase the cursor** is on, activity is not **Calm** and the cursor is above the pet (well above its head, on the same monitor), the pet may climb toward it instead of only walking along the floor. It either hops onto a low window top or walks to the nearest screen edge and climbs it up to the cursor's height, then lets go and drops. Honest limits:
@@ -197,7 +216,7 @@ By default you have one pet, exactly as before. Nothing adds a second pet for yo
 - **Remove.** Removing an added pet asks for confirmation and takes only that pet away.
 - **Chase is the only pet-to-pet interaction.** When you have been idle for a few seconds one pet may chase another pet and then rest. Pets do not play together in any other way.
 - **One shared bowl and one house.** All pets share the single food bowl (one portion, so only one pet eats it) and the single house (one sleeper at a time). A tired pet that cannot get into the house naps where it is.
-- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick the hamster, the dog or any skin pack, but cannot switch back to the built-in cat, so a cat, a hamster and a dog can be out together.
+- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick the hamster, the dog, the gecko or any skin pack, but cannot switch back to the built-in cat, so for example a cat, a hamster and a gecko can be out together.
 - **Per pet, with some sharing.** The pet feel of [Living pet feel](#living-pet-feel) (return greeting, idle ladder, looking at the cursor, pounce) and the chase climbing run for each pet separately, and only one pet speaks the welcome-back bubble. Each pet reads the idle and cursor state on the same shared check cadence, so extra pets add no extra wake-ups of their own.
 - **Safety gates apply to every pet.** A fullscreen app on one monitor hides only the pets on that monitor, and the panic hotkey and the tray hide switch hide all pets at once. Opt-in pranks are off unless you turn them on, and the same gates stop them.
 - **Where it is stored.** `pets.json` in your data folder holds the added pets' names, skins, positions and needs. It stays on your PC and is never sent anywhere. It is not created while you have one pet.
@@ -229,14 +248,15 @@ A corrupt or too-new file is renamed to `.bad` and defaults are used; nothing is
 
 ## Choosing a pet type
 
-The app comes with three pets: the calico **cat** (the default), a golden **hamster** and a small shiba-like **dog**. Open Settings and pick one in the **Skin** list: **Cat (built-in)**, **Hamster (built-in)** or **Dog (built-in)**. The pet changes at once and your choice is saved. With several pets (see [Multiple pets](#multiple-pets)) each added pet has its own list in the **Pets** section, so every pet can be a different animal.
+The app comes with four pets: the calico **cat** (the default), a golden **hamster**, a small shiba-like **dog** and a yellow, spotted leopard **gecko**. Open Settings and pick one in the **Skin** list: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)** or **Gecko (built-in)**. The pet changes at once and your choice is saved. With several pets (see [Multiple pets](#multiple-pets)) each added pet has its own list in the **Pets** section, so every pet can be a different animal.
 
-- All three behave the same way: they walk, run, sit, sleep, climb walls, eat from the bowl and react to being picked up. Each has its own poses for these.
+- All four behave the same way: they walk, run, sit, sleep, climb walls, eat from the bowl and react to being picked up. Each has its own poses for these.
 - The **hamster** is smaller than the cat. Its jump is a low hop: it travels through the air like the cat, but its pose is a small hop. Its happy move is stuffing a seed into its cheek pouches; it also washes its face and sleeps flat on its belly.
 - The **dog** wags its tail and hops on its front paws when it is happy, does a play bow when it stretches or gets excited, and scratches behind its ear.
-- The hamster and the dog are installed with the app. Nothing is copied into your skins folder, and your own skins cannot replace them. If an install is missing one of them, the cat is used instead and you see a short notice; an added pet uses the first pet's choice instead.
+- The **gecko** is long and low, with a big round head and a wide smile. Its happy move is a grin with a wagging, curling tail. It licks its own eye, does little push-ups when excited, waves its tail when scared, basks propped up on its front legs, sleeps sprawled on its belly or curled up with its tail round its front, catches a mealworm when it eats and climbs walls flat against them. Asleep in the house, its smiling head shows in the doorway.
+- The hamster, the dog and the gecko are installed with the app. Nothing is copied into your skins folder, and your own skins cannot replace them. If an install is missing one of them, the cat is used instead and you see a short notice; an added pet uses the first pet's choice instead.
 
-The hamster and the dog were checked on rendered preview sheets and by automated tests, not yet on screen.
+The hamster, the dog and the gecko were checked on rendered preview sheets and by automated tests, not yet on screen.
 
 ## Custom skins
 

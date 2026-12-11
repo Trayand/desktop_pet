@@ -31,7 +31,8 @@ public sealed record AppSettingsFile(
     bool PlayfulDodge = true,    // D-01: playful dodge is opt-out
     bool ReactTimeOfDay = true,  // D-06: time-of-day reactions on by default
     bool ReactBattery = true,    // D-07: battery reactions on by default
-    bool ReactWindows = false)   // D-08: window reactions are opt-in
+    bool ReactWindows = false,   // D-08: window reactions are opt-in
+    string Movement = MovementModes.TaskbarSetting) // where the pet walks: "taskbar" (platformer, default) or "desktop"
 {
     public const int CurrentSchema = 2;
 

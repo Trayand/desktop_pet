@@ -5,7 +5,7 @@ using Xunit;
 
 namespace DesktopPet.Platform.Windows.Tests;
 
-/// <summary>D-26 with the shipped species: a cat, a hamster and a dog together stay inside the 96 MiB frame budget.</summary>
+/// <summary>D-26 with the shipped species: a cat, a hamster, a dog and a gecko together stay inside the 96 MiB frame budget.</summary>
 public class BuiltInPetsBudgetTests
 {
     private const long MiB = 1024 * 1024;
@@ -22,11 +22,11 @@ public class BuiltInPetsBudgetTests
     [Theory]
     [InlineData(1.0)]
     [InlineData(3.0)] // 150 % pet size on a 200 % display
-    public void Three_pets_of_different_species_fit_the_shared_budget_without_evicting(double scale)
+    public void Four_pets_of_different_species_fit_the_shared_budget_without_evicting(double scale)
     {
-        var budget = FrameBudgetPolicy.PerCacheBytes(3);
+        var budget = FrameBudgetPolicy.PerCacheBytes(4);
         long total = 0;
-        foreach (var folder in new[] { "builtin-pack-v3", "builtin-pack-hamster", "builtin-pack-dog" })
+        foreach (var folder in new[] { "builtin-pack-v3", "builtin-pack-hamster", "builtin-pack-dog", "builtin-pack-gecko" })
         {
             var pack = Load(folder);
             var cache = new FrameCache(pack, new FrameCacheOptions(ByteBudget: budget));

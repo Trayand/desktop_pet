@@ -78,10 +78,11 @@ internal sealed partial class PetInstance
         var curMon = MonitorLayoutMath.FindMonitorForAnchor(_monitors, cur)?.Index ?? -2;
         var decision = _follow.Evaluate(
             new CursorInputs(cur, _sim.Cx, _sim.FeetY, petMon, curMon, _size, _scale, _away.IsAway,
-                AllowAbove: _activityLevel != ActivityLevel.Calm, Chasing: _agent.IsChasing, ClimbChasing: _agent.IsClimbChase), now);
+                AllowAbove: _activityLevel != ActivityLevel.Calm, Chasing: _agent.IsChasing, ClimbChasing: _agent.IsClimbChase,
+                FreeRoam: _agent.FreeRoaming), now);
         _agent.SetCursor(decision.LookDirection,
             _chaseOn && (decision.ChaseAllowed || decision.ChaseAbove)
-                ? new CursorTarget(cur.X, true, decision.ChaseAbove ? cur.Y : null, decision.ChaseAbove)
+                ? new CursorTarget(cur.X, true, decision.ChaseAbove ? cur.Y : decision.TargetY, decision.ChaseAbove)
                 : null);
         _expr.NoteLook(decision.LookDirection);
     }

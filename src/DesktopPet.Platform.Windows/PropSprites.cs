@@ -11,18 +11,18 @@ namespace DesktopPet.Platform.Windows;
 public static class PropSprites
 {
     private const int MinSize = 16;
-    private static readonly ConcurrentDictionary<(PropKind Kind, bool State, int Size), FrameBuffer> s_cache = new();
+    private static readonly ConcurrentDictionary<(PropKind Kind, bool State, HouseGuest Guest, int Size), FrameBuffer> s_cache = new();
 
-    public static FrameBuffer House(int sizePx, bool occupied)
+    public static FrameBuffer House(int sizePx, bool occupied, HouseGuest guest = HouseGuest.Cat)
     {
         var s = Math.Max(MinSize, sizePx);
-        return s_cache.GetOrAdd((PropKind.House, occupied, s), k => Render(k.Size, c => DrawHouse(c, occupied)));
+        return s_cache.GetOrAdd((PropKind.House, occupied, occupied ? guest : HouseGuest.Cat, s), k => Render(k.Size, c => DrawHouse(c, occupied, k.Guest)));
     }
 
     public static FrameBuffer Bowl(int sizePx, bool full)
     {
         var s = Math.Max(MinSize, sizePx);
-        return s_cache.GetOrAdd((PropKind.Bowl, full, s), k => Render(k.Size, c => DrawBowl(c, full)));
+        return s_cache.GetOrAdd((PropKind.Bowl, full, HouseGuest.Cat, s), k => Render(k.Size, c => DrawBowl(c, full)));
     }
 
     private static FrameBuffer Render(int size, Action<SKCanvas> draw)
@@ -63,7 +63,7 @@ public static class PropSprites
         StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round,
     };
 
-    private static void DrawHouse(SKCanvas c, bool occupied)
+    private static void DrawHouse(SKCanvas c, bool occupied, HouseGuest guest)
     {
         using var wall = Fill(0xFFE8C98F);
         using var roof = Fill(0xFFB5523B);
@@ -92,7 +92,13 @@ public static class PropSprites
 
         if (occupied)
         {
-            DrawSleepingHead(c);
+            switch (guest)
+            {
+                case HouseGuest.Cat: DrawSleepingHead(c); break;
+                case HouseGuest.Hamster: DrawSleepingHamster(c); break;
+                case HouseGuest.Dog: DrawSleepingDog(c); break;
+                case HouseGuest.Gecko: DrawSleepingGecko(c); break;
+            }
             using var z = Stroke(0xFFDDEBFF, 1.8f);
             using var zo = Stroke(0xFF3A4A66, 3.4f);
             foreach (var p in new[] { z, zo })
@@ -145,6 +151,122 @@ public static class PropSprites
         eyes.MoveTo(33, 56); eyes.QuadTo(34.5f, 57.4f, 36, 56);
         c.DrawPath(eyes, lid);
         c.DrawCircle(32, 58.6f, 0.9f, pink);
+    }
+
+    /// <summary>Closed sleepy eyes and a small nose, shared by the doorway heads.</summary>
+    private static void DrawSleepyFace(SKCanvas c, float eyeY, uint noseArgb)
+    {
+        using var lid = Stroke(0xFF2B1D16, 1.0f);
+        using var nose = Fill(noseArgb);
+        using var eyes = new SKPath();
+        eyes.MoveTo(28, eyeY); eyes.QuadTo(29.5f, eyeY + 1.4f, 31, eyeY);
+        eyes.MoveTo(33, eyeY); eyes.QuadTo(34.5f, eyeY + 1.4f, 36, eyeY);
+        c.DrawPath(eyes, lid);
+        c.DrawCircle(32, eyeY + 2.6f, 0.9f, nose);
+    }
+
+    /// <summary>The sleeping hamster in the doorway: golden fur, white cheeks, small round ears.</summary>
+    private static void DrawSleepingHamster(SKCanvas c)
+    {
+        using var fur = Fill(0xFFEBAD5E);
+        using var white = Fill(0xFFFFF8EE);
+        using var pink = Fill(0xFFF2A0A8);
+        using var outline = Stroke(0xFF2B1D16, 1.2f);
+
+        foreach (var x in new[] { 26.6f, 37.4f })
+        {
+            c.DrawCircle(x, 51, 2.8f, fur);
+            c.DrawCircle(x, 51, 2.8f, outline);
+            c.DrawCircle(x, 51.2f, 1.4f, pink);
+        }
+
+        var head = new SKRect(24, 50, 40, 62.5f);
+        c.DrawOval(head, fur);
+        c.Save();
+        using (var clip = new SKPath())
+        {
+            clip.AddOval(head);
+            c.ClipPath(clip, SKClipOperation.Intersect, true);
+            c.DrawOval(new SKRect(25.5f, 56, 38.5f, 65), white); // cheeks and muzzle
+        }
+        c.Restore();
+        c.DrawOval(head, outline);
+        DrawSleepyFace(c, 55.5f, 0xFFF2A0A8);
+    }
+
+    /// <summary>The sleeping dog in the doorway: orange coat, white muzzle, pointed ears.</summary>
+    private static void DrawSleepingDog(SKCanvas c)
+    {
+        using var fur = Fill(0xFFD98A3D);
+        using var white = Fill(0xFFFFF8EE);
+        using var innerEar = Fill(0xFFF0DFC4);
+        using var outline = Stroke(0xFF2B1D16, 1.2f);
+
+        using var ears = new SKPath();
+        ears.MoveTo(25.4f, 54); ears.LineTo(26.6f, 44.5f); ears.LineTo(31.4f, 50.5f); ears.Close();
+        ears.MoveTo(32.6f, 50.5f); ears.LineTo(37.4f, 44.5f); ears.LineTo(38.6f, 54); ears.Close();
+        c.DrawPath(ears, fur);
+        c.DrawPath(ears, outline);
+        using var inner = new SKPath();
+        inner.MoveTo(27.2f, 51.5f); inner.LineTo(27.6f, 47.6f); inner.LineTo(29.9f, 50.6f); inner.Close();
+        inner.MoveTo(34.1f, 50.6f); inner.LineTo(36.4f, 47.6f); inner.LineTo(36.8f, 51.5f); inner.Close();
+        c.DrawPath(inner, innerEar);
+
+        var head = new SKRect(25, 49.5f, 39, 62);
+        c.DrawOval(head, fur);
+        c.Save();
+        using (var clip = new SKPath())
+        {
+            clip.AddOval(head);
+            c.ClipPath(clip, SKClipOperation.Intersect, true);
+            c.DrawOval(new SKRect(27.5f, 56.5f, 36.5f, 64), white); // muzzle
+        }
+        c.Restore();
+        c.DrawOval(head, outline);
+        c.DrawCircle(29, 54, 0.8f, white); // shiba eyebrow dots
+        c.DrawCircle(35, 54, 0.8f, white);
+        DrawSleepyFace(c, 56, 0xFF2A2422);
+    }
+
+    /// <summary>
+    /// The sleeping gecko in the doorway: a big round yellow head with brown spots, closed eyes high on the sides,
+    /// pink cheeks and its wide, upturned smile.
+    /// </summary>
+    private static void DrawSleepingGecko(SKCanvas c)
+    {
+        using var skin = Fill(0xFFF5C451);
+        using var spot = Fill(0xFF8B5A2B);
+        using var chin = Fill(0xFFFFF8EE);
+        using var pink = Fill(0xFFF2A0A8);
+        using var outline = Stroke(0xFF2B1D16, 1.2f);
+        using var line = Stroke(0xFF2B1D16, 1.1f);
+
+        var head = new SKRect(23.6f, 48, 40.4f, 62.5f);
+        c.DrawOval(head, skin);
+        c.Save();
+        using (var clip = new SKPath())
+        {
+            clip.AddOval(head);
+            c.ClipPath(clip, SKClipOperation.Intersect, true);
+            c.DrawOval(new SKRect(26.5f, 59.4f, 37.5f, 67), chin);
+            c.DrawCircle(32, 50.2f, 1.3f, spot);
+            c.DrawCircle(28.6f, 51.2f, 0.9f, spot);
+            c.DrawCircle(35.4f, 51.2f, 0.9f, spot);
+        }
+        c.Restore();
+        c.DrawOval(head, outline);
+
+        using var eyes = new SKPath(); // closed eyes, set wide apart like a gecko's
+        eyes.MoveTo(25.6f, 54); eyes.QuadTo(27.4f, 55.8f, 29.2f, 54);
+        eyes.MoveTo(34.8f, 54); eyes.QuadTo(36.6f, 55.8f, 38.4f, 54);
+        c.DrawPath(eyes, line);
+        c.DrawCircle(26.2f, 57.4f, 1.1f, pink);
+        c.DrawCircle(37.8f, 57.4f, 1.1f, pink);
+        using var smile = new SKPath(); // the wide smile, corners turned up
+        smile.MoveTo(26.4f, 56.6f); smile.QuadTo(32, 61.6f, 37.6f, 56.6f);
+        c.DrawPath(smile, line);
+        c.DrawCircle(30.8f, 55.6f, 0.45f, spot); // nostrils
+        c.DrawCircle(33.2f, 55.6f, 0.45f, spot);
     }
 
     private static void DrawBowl(SKCanvas c, bool full)

@@ -20,6 +20,7 @@ public class BuiltInSkinsTests
     [Theory]
     [InlineData("builtin:hamster")]
     [InlineData("builtin:dog")]
+    [InlineData("builtin:gecko")]
     public void Built_in_names_are_valid_settings_values_but_never_folder_names(string name)
     {
         SkinNames.IsValid(name).ShouldBeTrue();
@@ -44,6 +45,8 @@ public class BuiltInSkinsTests
         p.ShouldBe(Path.GetFullPath(Path.Combine(assets, "builtin-pack-hamster")));
         SkinNames.TryResolve("", "builtin:dog", assets, out var d).ShouldBeTrue();
         d.ShouldBe(Path.GetFullPath(Path.Combine(assets, "builtin-pack-dog")));
+        SkinNames.TryResolve("", "builtin:gecko", assets, out var g).ShouldBeTrue();
+        g.ShouldBe(Path.GetFullPath(Path.Combine(assets, "builtin-pack-gecko")));
         // the default overload reads the app's own assets folder
         SkinNames.TryResolve(@"C:\skins", "builtin:dog", out var live).ShouldBeTrue();
         live.ShouldBe(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "assets", "builtin-pack-dog")));
@@ -67,6 +70,7 @@ public class BuiltInSkinsTests
     [Theory]
     [InlineData("builtin:hamster")]
     [InlineData("builtin:dog")]
+    [InlineData("builtin:gecko")]
     public void Settings_round_trip_a_built_in_skin(string name)
     {
         var root = Path.Combine(Path.GetTempPath(), "dp-settings-" + Guid.NewGuid().ToString("N"));
@@ -119,6 +123,9 @@ public class BuiltInSkinsTests
         SkinNames.TryResolve("", "builtin:dog", RepoAssets(), out var dir).ShouldBeTrue();
         Directory.Exists(dir).ShouldBeTrue();
         SkinCatalog.BuiltIns(RepoAssets()).ShouldContain(e => e.FolderName == "builtin:dog" && e.IsValid);
+        SkinNames.TryResolve("", "builtin:gecko", RepoAssets(), out var gecko).ShouldBeTrue();
+        Directory.Exists(gecko).ShouldBeTrue();
+        SkinCatalog.BuiltIns(RepoAssets()).ShouldContain(e => e.FolderName == "builtin:gecko" && e.IsValid);
     }
 
     [Fact]

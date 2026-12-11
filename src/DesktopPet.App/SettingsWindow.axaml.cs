@@ -16,10 +16,11 @@ namespace DesktopPet.App;
 public partial class SettingsWindow : Window
 {
     private static readonly string[] Activities = { "calm", "normal", "chaotic" };
+    private static readonly string[] Movements = { MovementModes.TaskbarSetting, MovementModes.DesktopSetting };
 
     private readonly ISettingsHost _host;
     private readonly ToggleSwitch _confirmQuit, _bubbles, _chase, _sound;
-    private readonly ComboBox _activity;
+    private readonly ComboBox _activity, _movement;
     private readonly Slider _scale;
     private readonly TextBlock _scaleText;
     private readonly Slider _volume;
@@ -58,6 +59,7 @@ public partial class SettingsWindow : Window
         _scale = this.FindControl<Slider>("ScaleSlider")!;
         _scaleText = this.FindControl<TextBlock>("ScaleText")!;
         _activity = this.FindControl<ComboBox>("ActivityBox")!;
+        _movement = this.FindControl<ComboBox>("MovementBox")!;
         _volume = this.FindControl<Slider>("VolumeSlider")!;
         _volumeText = this.FindControl<TextBlock>("VolumeText")!;
         _status = this.FindControl<TextBlock>("StatusText")!;
@@ -126,6 +128,11 @@ public partial class SettingsWindow : Window
         {
             var i = _activity.SelectedIndex;
             if (i >= 0) Apply(s => s with { Activity = Activities[i] });
+        };
+        _movement.SelectionChanged += (_, _) =>
+        {
+            var i = _movement.SelectedIndex;
+            if (i >= 0) Apply(s => s with { Movement = Movements[i] });
         };
         _sound.IsCheckedChanged += (_, _) =>
             Apply(s => s with { Sound = (s.Sound ?? new SoundSettings()) with { Enabled = _sound.IsChecked == true } });
@@ -220,6 +227,7 @@ public partial class SettingsWindow : Window
             _scale.Value = c.PetScale;
             _scaleText.Text = ScaleLabel(c.PetScale);
             _activity.SelectedIndex = Array.IndexOf(Activities, c.Activity);
+            _movement.SelectedIndex = Array.IndexOf(Movements, MovementModes.ToSetting(MovementModes.Parse(c.Movement)));
             _sound.IsChecked = sound.Enabled;
             _volume.Value = sound.Volume;
             _volume.IsEnabled = sound.Enabled;

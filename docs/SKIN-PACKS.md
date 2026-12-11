@@ -130,6 +130,8 @@ set DESKTOPPET_PACK_DIR=C:\path\to\my-pack
 2. Open Settings from the tray menu and press **Refresh** (or **Open skins folder** to reach the folder).
 3. Choose the skin in the Skin list.
 
+The Skin list starts with the pets that ship with the app: **Cat (built-in)** (the default, no skin), then **Hamster (built-in)**, **Dog (built-in)** and **Gecko (built-in)**. Settings and `pets.json` store these three as `builtin:hamster`, `builtin:dog` and `builtin:gecko`, read in place from the app's `assets\builtin-pack-hamster`, `assets\builtin-pack-dog` and `assets\builtin-pack-gecko`. A skin folder name can never contain `:`, so your own packs never collide with or replace them.
+
 If the pack fails validation it is refused, the first reason is shown and the previous skin stays. If a saved skin is no longer valid at startup, the built-in pet runs for that session and the saved choice is kept, so fixing the pack restores it. `DESKTOPPET_PACK_DIR` is a developer override: it takes precedence and disables the picker. No pack is ever executed; a pack is art and a manifest only.
 
 ## Author tool

@@ -521,9 +521,23 @@ public sealed partial class PetController : IDisposable
     {
         var occupant = _claims.HouseOccupant;
         var lit = false;
+        var guest = HouseGuest.Cat;
         foreach (var q in _pets)
-            if (occupant == q.Id && q._sleeping) lit = true;
-        _props?.SetHouseOccupied(lit);
+            if (occupant == q.Id && q._sleeping)
+            {
+                lit = true;
+                guest = HouseGuests.ForSkin(SkinNameOf(q.Id));
+            }
+        _props?.SetHouseOccupied(lit, guest);
+    }
+
+    /// <summary>A pet's skin name as the roster records it (pet 0: the settings skin); empty is the built-in cat.</summary>
+    private string SkinNameOf(int id)
+    {
+        if (id == 0) return PrimarySkinName();
+        foreach (var rec in _roster.Entries)
+            if (rec.Id == id) return rec.Skin ?? "";
+        return "";
     }
 
     /// <summary>
@@ -1571,6 +1585,17 @@ public sealed partial class PetController : IDisposable
             LocalLog.Default.Write("INFO", $"activity {level}");
         }
         _iconCadence?.SetActivity(level);
+
+        // Where the pets walk (taskbar and windows, or the whole desktop): live, every pet, a new pet included. Idempotent.
+        var movement = MovementModes.Parse(s.Movement);
+        foreach (var p in _pets) p.Agent.SetMovementMode(movement);
+        if (movement != _movement)
+        {
+            _movement = movement;
+            LocalLog.Default.Write("INFO", $"movement {MovementModes.ToSetting(movement)}");
+            ScheduleAll(); // a resting pet may now have to fall, or stop climbing
+        }
+
         foreach (var p in _pets)
         {
             // D-37(d): per-pet aliases so the pinned lines below stay textually unchanged.
@@ -1619,6 +1644,7 @@ public sealed partial class PetController : IDisposable
     }
 
     private AppSettingsFile? _settings;
+    private MovementMode _movement = MovementMode.Platform;
 
     /// <summary>
     /// D-15/D-17/D-05: gate-backed prank evaluation (NotImplemented in Phase 6; nothing acts on Allowed).

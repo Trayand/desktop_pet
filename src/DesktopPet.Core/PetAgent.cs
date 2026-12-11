@@ -22,7 +22,7 @@ public readonly record struct AgentView(string Anim, bool FacingLeft, TimeSpan A
 /// Behaviour state machine over <see cref="PetSimulation"/> (D-01..D-05, D-18, D-19, D-22, D-26, D-27, D-34).
 /// Pure Core: no clocks, the caller supplies dt. Plans come from <see cref="BehaviorSelector"/>.
 /// </summary>
-public sealed class PetAgent
+public sealed partial class PetAgent
 {
     /// <summary>D-08: pre-jump anticipation for the wander jump only; the jump impulse is applied when it ends.</summary>
     public const double PreJumpSeconds = 0.12;
@@ -164,13 +164,14 @@ public sealed class PetAgent
         _target = _sim.Cx + _walkDir * hint.DistanceArt * _sim.Scale;
         _bowlWaitPending = true;
         _sim.SetWalkIntent(_walkDir * BehaviorSelector.WalkSpeedArt);
+        if (FreeRoaming) GoToProp(_bowlSpot, EatStandOffArt, BehaviorSelector.WalkSpeedArt);
         Phase = AgentPhase.Walking;
         SetAnim("walk");
     }
 
     private void TickApproachBowl(StepResult r)
     {
-        var reached = _walkDir > 0 ? _sim.Cx >= _target : _sim.Cx <= _target;
+        var reached = Reached();
         if (_bowlSpot is null || _food is not null || (r.Events & SimEvents.HitWall) != 0)
         {
             _bowlWaitPending = false;
@@ -319,6 +320,7 @@ public sealed class PetAgent
 
     internal SelectionContext BuildContext()
     {
+        if (FreeRoaming) return BuildFreeContext();
         var scale = _sim.Scale;
         var w = _sim.World;
         var left = w.FreeRun(_sim.Cx, _sim.FeetY, _sim.BodyWidthPx, _sim.SizePx, -1, RoomLimitArt * scale) / scale;
@@ -377,6 +379,7 @@ public sealed class PetAgent
         if (prop is not { } p || !double.IsFinite(p.Cx) || !double.IsFinite(p.FeetY)) return default;
         if (_sim.State != MotionState.Grounded || _frozen || _restOnly || Activity is PetActivity.Napping or PetActivity.SleepingInHouse
             || Phase is AgentPhase.Held or AgentPhase.Frozen or AgentPhase.Crouching) return default;
+        if (FreeRoaming) return FreePropHint(p, standOffArt);
         var scale = _sim.Scale;
         if (_sim.SupportSurfaceId == p.SurfaceId && Math.Abs(p.FeetY - _sim.FeetY) <= SameFloorTolScale * scale)
         {
@@ -664,6 +667,7 @@ public sealed class PetAgent
     public void Release(double vxArt, double vyArt, bool thrown)
     {
         if (_frozen) return;
+        if (FreeRoaming && !thrown) { DropInPlace(); return; }
         ClearReactions();
         _sim.SetWalkIntent(0);
         _sim.Release(vxArt, vyArt, thrown);
@@ -742,7 +746,7 @@ public sealed class PetAgent
                 _save = true;
                 Phase = AgentPhase.Stunned;
                 // D-12: a non-finite impact counts as a soft landing (T-09-07-04).
-                SetAnim(!ExpressiveEnabled ? "idle"
+                SetAnim(FreeRoaming || !ExpressiveEnabled ? "idle"
                     : double.IsFinite(LastImpactSpeedArt) && LastImpactSpeedArt >= ExpressionTuning.ImpactHardArtPxPerS ? "land_hard" : "land");
                 break;
         }
@@ -825,7 +829,7 @@ public sealed class PetAgent
             StartNext();
             return;
         }
-        var reached = _walkDir > 0 ? _sim.Cx >= _target : _sim.Cx <= _target;
+        var reached = Reached();
         if (_reachPending && reached && (r.Events & SimEvents.HitWall) == 0)
         {
             _reachPending = false;
@@ -855,7 +859,7 @@ public sealed class PetAgent
     {
         var eat = _eatPending;
         var gone = eat ? _food is null : _home is null;
-        var reached = _walkDir > 0 ? _sim.Cx >= _target : _sim.Cx <= _target;
+        var reached = Reached();
         if (gone || (r.Events & SimEvents.HitWall) != 0)
         {
             _eatPending = false;
@@ -899,6 +903,7 @@ public sealed class PetAgent
         _homePending = !eat;
         if (plan.DistanceArt * _sim.Scale < 1) { ArriveAtProp(eat); return; }
         StartApproachGait();
+        if (FreeRoaming) GoToProp(eat ? _food : _home, eat ? EatStandOffArt : HomeStandOffArt, _rushing ? BehaviorSelector.RunSpeedArt : BehaviorSelector.WalkSpeedArt);
     }
 
     private void StartApproachGait()
@@ -911,7 +916,7 @@ public sealed class PetAgent
     /// <summary>Icon play approach: a cleared target or wall ends it silently; arrival raises PlayArrived once.</summary>
     private void TickApproachPlay(StepResult r)
     {
-        var reached = _walkDir > 0 ? _sim.Cx >= _target : _sim.Cx <= _target;
+        var reached = Reached();
         if (_play is null || (r.Events & SimEvents.HitWall) != 0)
         {
             _playPending = false;
@@ -939,6 +944,7 @@ public sealed class PetAgent
         _playPending = true;
         if (plan.DistanceArt * _sim.Scale < 1) { ArriveAtPlay(); return; }
         _sim.SetWalkIntent(_walkDir * BehaviorSelector.WalkSpeedArt);
+        if (FreeRoaming) GoToProp(_play, PlayStandOffArt, BehaviorSelector.WalkSpeedArt);
         Phase = AgentPhase.Walking;
         SetAnim("walk");
     }
@@ -946,6 +952,7 @@ public sealed class PetAgent
     /// <summary>D-06: re-reads the cursor every tick; ends on stop-short, 8 s, wall, lost or non-chaseable target.</summary>
     private void TickChase(StepResult r)
     {
+        if (FreeRoaming) { TickFreeChase(r); return; }
         var stop = _now >= _chaseEnd || (r.Events & SimEvents.HitWall) != 0
             || _cursor is not { ChaseAllowed: true } c || !double.IsFinite(c.X) || c.Above;
         var arrived = false;
@@ -1146,6 +1153,7 @@ public sealed class PetAgent
         }
         _previous = plan.Kind;
         var scale = _sim.Scale;
+        if (FreeRoaming && StartFreePlan(plan)) return;
         switch (plan.Kind)
         {
             case Behavior.Sit:

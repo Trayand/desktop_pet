@@ -23,7 +23,7 @@ public readonly record struct StepResult(SimEvents Events, int Substeps, WallSid
 /// Deterministic fixed-step physics for one pet (D-09, D-10). World state is in double physical px;
 /// tunables are authored in art px and multiplied by the current scale. No Win32, no clock.
 /// </summary>
-public sealed class PetSimulation
+public sealed partial class PetSimulation
 {
     private readonly PhysicsTuning _t;
     private double _acc;
@@ -58,14 +58,14 @@ public sealed class PetSimulation
         (int)Math.Round(Cx - SizePx / 2.0, MidpointRounding.AwayFromZero),
         (int)Math.Round(FeetY - SizePx, MidpointRounding.AwayFromZero));
 
-    public bool IsSupported => SupportFloor() is not null;
+    public bool IsSupported => Mode == MovementMode.FreeRoam || SupportFloor() is not null;
 
     /// <summary>Id of the window top the pet stands on; null off windows or when a work-area floor supports it.</summary>
     public long? SupportSurfaceId
     {
         get
         {
-            if (State != MotionState.Grounded) return null;
+            if (State != MotionState.Grounded || Mode == MovementMode.FreeRoam) return null;
             var tol = FloorTol;
             if (World.FloorBelow(Cx, FeetY, tol) is double wf && wf - FeetY <= tol) return null;
             if (World.SurfaceFloorBelow(Cx, FeetY, tol) is { } sf && sf.Y - FeetY <= tol) return sf.Id;
@@ -76,7 +76,7 @@ public sealed class PetSimulation
     /// <summary>MOVE-04: carry a grounded pet with its window; refused if the destination body leaves the union.</summary>
     public bool Translate(int dx, int dy)
     {
-        if (State != MotionState.Grounded) return false;
+        if (State != MotionState.Grounded || Mode == MovementMode.FreeRoam) return false;
         var nx = Cx + dx;
         var ny = FeetY + dy;
         if (!BodyCovered(nx, ny)) return false;
@@ -101,6 +101,8 @@ public sealed class PetSimulation
     public void Place(double cx, double feetY)
     {
         if (!double.IsFinite(cx) || !double.IsFinite(feetY)) return;
+        if (Mode == MovementMode.FreeRoam) (cx, feetY) = ClampFree(cx, feetY);
+        ClearFreeGoal();
         Cx = cx;
         FeetY = feetY;
         Vx = 0;
@@ -145,7 +147,7 @@ public sealed class PetSimulation
 
     public bool Jump(int dir)
     {
-        if (State != MotionState.Grounded) return false;
+        if (State != MotionState.Grounded || Mode == MovementMode.FreeRoam) return false;
         State = MotionState.Airborne;
         Vy = -_t.JumpImpulseArt * Scale;
         Vx = Math.Sign(dir) * _t.JumpVxArt * Scale;
@@ -170,7 +172,11 @@ public sealed class PetSimulation
         return _t.JumpVxArt * Scale * t;
     }
 
-    public void SetWalkIntent(double vxArt) => _walkArt = double.IsFinite(vxArt) ? vxArt : 0;
+    public void SetWalkIntent(double vxArt)
+    {
+        _walkArt = double.IsFinite(vxArt) ? vxArt : 0;
+        ClearFreeGoal();
+    }
 
     public void Freeze(bool frozen)
     {
@@ -191,6 +197,7 @@ public sealed class PetSimulation
 
     public void BeginClimb(ClimbableWall wall)
     {
+        if (Mode == MovementMode.FreeRoam) return; // no walls to climb on the whole desktop
         State = MotionState.Climbing;
         Wall = wall;
         Cx = wall.Side == WallSide.Left ? wall.X + BodyWidthPx / 2.0 : wall.X - BodyWidthPx / 2.0;
@@ -239,6 +246,9 @@ public sealed class PetSimulation
             steps++;
             switch (State)
             {
+                case MotionState.Grounded when Mode == MovementMode.FreeRoam: FreeGroundStep(h, ref ev, ref wall); break;
+                case MotionState.Airborne when Mode == MovementMode.FreeRoam: FreeSlideStep(h, ref ev, ref wall); break;
+                case MotionState.Climbing when Mode == MovementMode.FreeRoam: State = MotionState.Grounded; Wall = null; break;
                 case MotionState.Grounded: GroundStep(h, ref ev, ref wall, ref impact); break;
                 case MotionState.Airborne: AirStep(h, ref ev, ref wall, ref impact); break;
                 case MotionState.Climbing: ClimbStep(h, ref ev); break;

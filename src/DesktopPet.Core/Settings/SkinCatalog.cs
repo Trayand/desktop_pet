@@ -36,7 +36,7 @@ public static class SkinCatalog
     }
 
     /// <summary>
-    /// The shipped extra pet types (hamster, dog) whose pack folder is present and valid, in <see cref="BuiltInSkins.All"/>
+    /// The shipped extra pet types (hamster, dog, gecko) whose pack folder is present and valid, in <see cref="BuiltInSkins.All"/>
     /// order. A missing or broken built-in is left out of the list (the cat is always offered separately).
     /// </summary>
     public static IReadOnlyList<SkinEntry> BuiltIns(string assetsRoot)

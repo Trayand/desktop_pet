@@ -23,6 +23,12 @@
         <ComboBoxItem Content="Normal" />
         <ComboBoxItem Content="Chaotic" />
       </ComboBox>
+      <TextBlock Text="Where your pet walks" />
+      <ComboBox x:Name="MovementBox" AutomationProperties.Name="Where your pet walks">
+        <ComboBoxItem Content="Taskbar and windows" />
+        <ComboBoxItem Content="Whole desktop" />
+      </ComboBox>
+      <TextBlock Text="Taskbar and windows: I walk on the taskbar and on top of windows, climb and jump. Whole desktop: I wander anywhere on the screen and walk over windows." TextWrapping="Wrap" Opacity="0.7" />
       <CheckBox x:Name="ExpressiveCheck" Content="Expressive animations" AutomationProperties.Name="Expressive animations" />
 
       <TextBlock Text="Playful" FontWeight="SemiBold" Margin="0,8,0,0" />

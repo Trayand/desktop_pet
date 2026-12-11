@@ -11,7 +11,7 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
-        // New species. --pet-packs <repoRoot> writes <repoRoot>/assets/builtin-pack-hamster and builtin-pack-dog (strips +
+        // New species. --pet-packs <repoRoot> writes <repoRoot>/assets/builtin-pack-hamster, -dog and -gecko (strips +
         // pack.json). --pet-preview <dir> writes <species>-full.png (4x, one labelled row per strip), <species>-full-2x-a/b.png
         // (2x halves for a quick look) and <species>-actual.png (1x, next to the cat). Writes nothing else.
         var packsIdx = Array.IndexOf(args, "--pet-packs");
@@ -22,6 +22,7 @@ internal static class Program
             {
                 ("hamster", HamsterArt.PackDir, HamsterArt.Generate, HamsterArt.All),
                 ("dog", DogArt.PackDir, DogArt.Generate, DogArt.All),
+                ("gecko", GeckoArt.PackDir, GeckoArt.Generate, GeckoArt.All),
             };
             if (packsIdx >= 0)
                 foreach (var s in species)

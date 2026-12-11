@@ -1,4 +1,4 @@
-// Shared bits for the new code-drawn species (hamster, dog): an extended palette, small drawing helpers on top of the
+// Shared bits for the new code-drawn species (hamster, dog, gecko): an extended palette, small drawing helpers on top of the
 // v3 cat's Canvas/Mask, and preview rendering (labelled upscaled sheet and a 1x actual-size strip).
 // The cat's palette and output are untouched: GridArt.Palette stays at 7 colours, this palette is a superset.
 using SkiaSharp;
@@ -7,7 +7,7 @@ namespace ArtGen.Core;
 
 public static class PetPalette
 {
-    /// <summary>GridArt.Palette plus the species colours: G/g golden hamster fur, R/r dog collar.</summary>
+    /// <summary>GridArt.Palette plus the species colours: G/g golden hamster fur, R/r dog collar, Y/y/B/p gecko.</summary>
     public static readonly IReadOnlyDictionary<char, uint> Colors = Build();
 
     private static Dictionary<char, uint> Build()
@@ -18,6 +18,10 @@ public static class PetPalette
             ['g'] = 0xFFC98A42, // golden shade
             ['R'] = 0xFFD8504D, // collar
             ['r'] = 0xFFA83A3E, // collar shade
+            ['Y'] = 0xFFF5C451, // gecko yellow
+            ['y'] = 0xFFD99A3A, // gecko shade (far legs, tail tip)
+            ['B'] = 0xFF8B5A2B, // gecko spots and tail bands
+            ['p'] = 0xFFB8505E, // open mouth (yawn)
         };
         return d;
     }

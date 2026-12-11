@@ -37,8 +37,9 @@ public static class ChasePairPlanner
 
     private static bool Ok(PetSnapshot p) => p.Eligible && !p.Chasing;
 
-    /// <summary>Ground-only chase target for the pair partner (no climbing).</summary>
-    public static CursorTarget TargetFor(double targetX) => new(targetX, true);
+    /// <summary>Ground-only chase target for the pair partner (no climbing). The partner's body-centre Y is passed only in
+    /// the whole-desktop mode, where the chase is 2D; the platformer ignores Y on a level target.</summary>
+    public static CursorTarget TargetFor(double targetX, double? targetY = null) => new(targetX, true, targetY);
 
     /// <summary>True within the same stop-short distance PetAgent uses for the cursor chase.</summary>
     public static bool Arrived(double chaserX, double targetX, double scale)
@@ -46,5 +47,14 @@ public static class ChasePairPlanner
         if (!double.IsFinite(chaserX) || !double.IsFinite(targetX)) return false;
         double s = double.IsFinite(scale) && scale > 0 ? scale : 1.0;
         return Math.Abs(targetX - chaserX) <= CursorFollow.StopShortArt * s;
+    }
+
+    /// <summary>Whole-desktop mode: the same stop-short distance, measured in 2D between the two body centres.</summary>
+    public static bool ArrivedFree(double chaserX, double chaserY, double targetX, double targetY, double scale)
+    {
+        if (!double.IsFinite(chaserX) || !double.IsFinite(chaserY) || !double.IsFinite(targetX) || !double.IsFinite(targetY)) return false;
+        double s = double.IsFinite(scale) && scale > 0 ? scale : 1.0;
+        double dx = targetX - chaserX, dy = targetY - chaserY;
+        return Math.Sqrt(dx * dx + dy * dy) <= CursorFollow.StopShortArt * s;
     }
 }

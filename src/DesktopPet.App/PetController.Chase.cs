@@ -70,7 +70,12 @@ public sealed partial class PetController
             EndPair(chaser);
             return;
         }
-        if (ChasePairPlanner.Arrived(chaser._sim.Cx, partner._sim.Cx, chaser._scale))
+        // Whole desktop: the chase and the arrival are 2D between body centres; the platformer keeps the level, x-only pair.
+        var free = chaser.Agent.FreeRoaming;
+        var partnerY = partner._sim.FeetY - partner._size / 2.0;
+        if (free
+                ? ChasePairPlanner.ArrivedFree(chaser._sim.Cx, chaser._sim.FeetY - chaser._size / 2.0, partner._sim.Cx, partnerY, chaser._scale)
+                : ChasePairPlanner.Arrived(chaser._sim.Cx, partner._sim.Cx, chaser._scale))
         {
             // Drop the target first so the chase ends, then rest. SitFor refuses (returns false, changes nothing) unless the
             // chaser is calm, grounded and resting; a refusal is retried on the next tick until the window ends.
@@ -78,7 +83,7 @@ public sealed partial class PetController
             if (chaser.Agent.SitFor(TimeSpan.FromSeconds(ChasePairPlanner.PlayRestSeconds))) EndPair(null);
             return;
         }
-        chaser.Agent.SetCursor(0, ChasePairPlanner.TargetFor(partner._sim.Cx));
+        chaser.Agent.SetCursor(0, ChasePairPlanner.TargetFor(partner._sim.Cx, free ? partnerY : null));
     }
 
     /// <summary>Ends the pair. The chaser's pair target is dropped unless the user is active (its own poll owns the target then).</summary>

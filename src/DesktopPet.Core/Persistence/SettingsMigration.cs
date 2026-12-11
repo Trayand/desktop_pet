@@ -34,6 +34,7 @@ public static class SettingsMigration
             SchemaVersion = AppSettingsFile.CurrentSchema,
             PetScale = ScalePolicy.NormalizeUserPercent(raw.PetScale),
             Activity = activity,
+            Movement = MovementModes.ToSetting(MovementModes.Parse(raw.Movement)),
             Sound = new SoundSettings(raw.Sound?.Enabled ?? false, volume),
             Skin = SkinNames.IsValid(raw.Skin) ? raw.Skin : null,
             PanicHotkey = hotkey,

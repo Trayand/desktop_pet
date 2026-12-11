@@ -6,7 +6,9 @@ param(
     [switch]$ExpressiveOff,
     [switch]$Playful,
     [switch]$PlayfulOff,
-    [int]$Pets = 1
+    [int]$Pets = 1,
+    [ValidateSet("", "taskbar", "desktop")]
+    [string]$Movement = ""
 )
 
 # OVL-05 / Phase 9 gate: idle CPU of the running pet, as a percentage of total machine CPU.
@@ -24,6 +26,8 @@ param(
 #       before the process starts and requires exactly N visible DesktopPet.PetWindow windows owned by the started PID
 #       at the start and at the end (otherwise INCONCLUSIVE, exit 3). With -Pets 1 nothing is written and the output is unchanged.
 #       The gate command for Success Criterion 4 is `-RestOnly -Pets <PetLimits.MaxPets>`.
+# Whole-desktop mode: -Movement taskbar|desktop pre-seeds "movement" in the same merged settings.json (where the pet walks).
+#       Without -Movement nothing is added and the output is unchanged.
 # Never touches the real %APPDATA%\DesktopPet (temp data dir), refuses to run when a DesktopPet process already
 # exists, kills only the PID it started, prints no coordinates and no window titles.
 $ErrorActionPreference = 'Stop'
@@ -86,7 +90,8 @@ if ($RestOnly) { $env:DESKTOPPET_REST_ONLY = "1" }
 
 $exprMode = "default"
 $playMode = "playful default"
-if ($Expressive -or $ExpressiveOff -or $Playful -or $PlayfulOff) {
+$moveMode = ""
+if ($Expressive -or $ExpressiveOff -or $Playful -or $PlayfulOff -or $Movement) {
     $settings = [ordered]@{ schemaVersion = 2; firstRunDone = $true }
     if ($Expressive -or $ExpressiveOff) {
         $exprOn = [bool]$Expressive
@@ -101,6 +106,10 @@ if ($Expressive -or $ExpressiveOff -or $Playful -or $PlayfulOff) {
         $settings['reactBattery'] = $playOn
         $settings['reactWindows'] = $playOn
     }
+    if ($Movement) {
+        $settings['movement'] = $Movement
+        $moveMode = "; movement " + $Movement
+    }
     ($settings | ConvertTo-Json -Compress) | Set-Content -Path (Join-Path $dataDir 'settings.json') -Encoding UTF8
 }
 if ($Pets -gt 1) {
@@ -110,7 +119,7 @@ if ($Pets -gt 1) {
     ([ordered]@{ schemaVersion = 1; pets = $extras } | ConvertTo-Json -Compress -Depth 4) |
         Set-Content -Path (Join-Path $dataDir 'pets.json') -Encoding UTF8
 }
-Write-Output ("Mode: " + $(if ($RestOnly) { "RestOnly (DESKTOPPET_REST_ONLY=1)" } else { "Roaming (informational, no gate)" }) + "; " + $exprMode + "; " + $playMode)
+Write-Output ("Mode: " + $(if ($RestOnly) { "RestOnly (DESKTOPPET_REST_ONLY=1)" } else { "Roaming (informational, no gate)" }) + "; " + $exprMode + "; " + $playMode + $moveMode)
 
 $p = $null
 $code = 1

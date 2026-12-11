@@ -22,5 +22,10 @@ public sealed record PhysicsTuning
     public int MaxBounces { get; init; } = 4;
     public int MaxSubsteps { get; init; } = 6;
 
+    /// <summary>Whole-desktop mode only: exponential slide friction (per second) of a thrown pet, and the share of speed kept
+    /// when it bounces off a work-area edge. Unused by the platformer.</summary>
+    public double FreeSlideFrictionK { get; init; } = 3;
+    public double FreeBounceRestitution { get; init; } = 0.5;
+
     public static PhysicsTuning Default => new();
 }
