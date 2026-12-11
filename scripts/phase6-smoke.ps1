@@ -121,7 +121,7 @@ try {
     $s = Wait-Settings $sp { param($x) $x.firstRunDone -eq $true } $SaveWaitSeconds
     if ($null -eq $s) { Fail "A2: first-run save did not happen within $SaveWaitSeconds s" }
     if (Test-Path ($sp + '.bad')) { Fail "A2: settings.json.bad exists" }
-    if ($s.petScale -ne 200) { Fail "A2: petScale not normalised to 200" }
+    if ($s.petScale -ne 150) { Fail "A2: petScale not normalised to 150 (the largest pet size)" }
     if ($s.activity -ne 'normal') { Fail "A2: activity not normalised to normal" }
     if ($s.sound.volume -ne 0) { Fail "A2: sound.volume not normalised to 0" }
     if ($s.pranks.icons -or $s.pranks.cursor -or $s.pranks.windows) { Fail "A2: a prank flag is true although it was never acknowledged" }
