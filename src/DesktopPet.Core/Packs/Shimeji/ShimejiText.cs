@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using DesktopPet.Core.Settings;
 
@@ -64,7 +64,7 @@ public static class ShimejiText
     }
 
     /// <summary>A valid skin folder name that is not a Windows device name.</summary>
-    public static bool IsAllowedSlug(string? slug) => SkinNames.IsValid(slug) && !DeviceNames.Contains(slug!);
+    public static bool IsAllowedSlug(string? slug) => SkinNames.IsFolderName(slug) && !DeviceNames.Contains(slug!);
 
     private static string Trim(string slug) => slug.Trim('-', '_');
 }

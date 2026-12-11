@@ -24,5 +24,8 @@
     <Content Include="..\..\assets\placeholder\**\*" Link="assets\placeholder\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The shipped pet is the v3 art under the output name builtin-pack. The repo folder assets\builtin-pack is the v1 pack the tests pin. -->
     <Content Include="..\..\assets\builtin-pack-v3\**\*" Link="assets\builtin-pack\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Extra built-in pet types, read in place by BuiltInSkins (skin names builtin:hamster and builtin:dog). -->
+    <Content Include="..\..\assets\builtin-pack-hamster\**\*" Link="assets\builtin-pack-hamster\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-dog\**\*" Link="assets\builtin-pack-dog\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

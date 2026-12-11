@@ -23,6 +23,18 @@ The first public version (planned). Release pipeline files are written but have 
 
 ## [Unreleased]
 
+### New pets: hamster and dog (2026-12-11)
+
+Checked on rendered preview sheets and by automated tests; not yet seen on screen.
+
+#### Added
+- Two new built-in pets next to the calico cat: a golden Syrian **hamster** and a small shiba-like **dog**. Pick them in Settings, **Skin** (now **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, then your own skins), or per pet in the **Pets** section, so a cat, a hamster and a dog can be out together.
+- Both are full packs with the same 32 animations as the cat (`assets/builtin-pack-hamster`, `assets/builtin-pack-dog`), drawn by the in-repo ArtGen tool in the cat's style. The hamster's happy move is stuffing its cheek pouches; it hops low instead of leaping, washes its face and sleeps flat. The dog's happy move is a tail wag with a hop; it play-bows, scratches its ear and sleeps curled up.
+- They are installed with the app and read in place; nothing is copied to your skins folder. Settings store them as `builtin:hamster` and `builtin:dog`, names a skin folder can never have. If one is missing from an install the cat is used, with a notice.
+
+#### Changed
+- The default pet's entry in the Skin list is now called **Cat (built-in)** (was "Built-in pet"); the added-pet hint now reads "Added pets cannot switch back to the built-in cat."
+
 ### Still pose while holding on a wall (2026-12-11)
 
 #### Fixed

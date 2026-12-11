@@ -1,0 +1,93 @@
+using DesktopPet.Core.Expression;
+using DesktopPet.Core.Packs;
+using DesktopPet.Core.Settings;
+using Shouldly;
+using Xunit;
+
+namespace DesktopPet.Core.Tests;
+
+/// <summary>The extra built-in pet types (assets/builtin-pack-hamster, assets/builtin-pack-dog), shipped next to the cat.</summary>
+public class BuiltInPetPackTests
+{
+    private static string RepoRoot()
+    {
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
+            if (File.Exists(Path.Combine(d.FullName, "DesktopPet.sln"))) return d.FullName;
+        throw new DirectoryNotFoundException("repo root");
+    }
+
+    private static string Dir(string folder) => Path.Combine(RepoRoot(), "assets", folder);
+
+    private static LoadedPack Load(string folder)
+    {
+        var r = PackLoader.Load(Dir("builtin-pack-v3"), Dir(folder));
+        r.RejectedPackName.ShouldBeNull(string.Join("; ", r.Problems));
+        return r.Pack!;
+    }
+
+    public static TheoryData<string> Folders() => new(BuiltInSkins.All.Select(b => b.Folder));
+
+    [Fact]
+    public void App_ships_each_built_in_pet_type_under_its_own_folder_name()
+    {
+        var csproj = File.ReadAllText(Path.Combine(RepoRoot(), "src", "DesktopPet.App", "DesktopPet.App.csproj"));
+        foreach (var b in BuiltInSkins.All)
+            csproj.ShouldContain($@"Include=""..\..\assets\{b.Folder}\**\*"" Link=""assets\{b.Folder}\");
+        BuiltInSkins.All.Select(b => b.Name).ShouldBe(["builtin:hamster", "builtin:dog"]);
+    }
+
+    [Theory]
+    [MemberData(nameof(Folders))]
+    public void Pack_is_valid_with_the_cats_32_animations_and_required_strips(string folder)
+    {
+        PackValidator.Validate(Dir(folder)).Problems.ShouldBeEmpty();
+        var pack = Load(folder);
+        pack.IsBuiltIn.ShouldBeFalse(); // loaded like a skin over the cat, so a broken one falls back to the cat
+        var cat = Load("builtin-pack-v3");
+        pack.Manifest.Animations.Count.ShouldBe(32);
+        pack.Manifest.Animations.Count.ShouldBeLessThanOrEqualTo(PackLimits.MaxAnimations);
+        pack.Manifest.Animations.Keys.OrderBy(k => k, StringComparer.Ordinal)
+            .ShouldBe(cat.Manifest.Animations.Keys.OrderBy(k => k, StringComparer.Ordinal));
+        pack.Manifest.FrameWidth.ShouldBe(64);
+        pack.Manifest.FacesLeft.ShouldBeFalse();
+        foreach (var name in PackLimits.RequiredAnimations) pack.FrameCounts[name].ShouldBeGreaterThan(0);
+        foreach (var (name, count) in pack.FrameCounts) count.ShouldBeInRange(1, PackLimits.MaxFramesPerAnimation, name);
+        pack.FrameCounts["eat"].ShouldBeGreaterThan(1);
+    }
+
+    [Theory]
+    [MemberData(nameof(Folders))]
+    public void Climb_has_its_own_strip_and_every_action_resolves(string folder)
+    {
+        var pack = Load(folder);
+        pack.FrameCounts["climb"].ShouldBeGreaterThan(1);
+        AnimationChains.For(pack, "climb").ShouldBe(new AnimationChoice("climb", 1.0, HoldKind.None));
+        var picker = new VariantPicker(new Random(1));
+        foreach (var action in ActionNames.All)
+            foreach (var emotion in Enum.GetValues<Emotion>())
+            {
+                var choice = AnimationChains.ForAction(pack, action, emotion, picker);
+                if (choice is { } c) pack.Manifest.Animations.ShouldContainKey(c.Animation, $"{action}/{emotion}");
+            }
+        foreach (var action in new[] { "idle", "walk", "run", "jump", "sit", "sleep", "struggle", "held", "eat", "climb", "happy" })
+            AnimationChains.ForAction(pack, action, Emotion.Neutral, picker).ShouldNotBeNull(action);
+    }
+
+    [Fact]
+    public void Signature_moves_play_through_variants()
+    {
+        var picker = new VariantPicker(new Random(1));
+        AnimationChains.ForAction(Load("builtin-pack-hamster"), "happy", Emotion.Neutral, picker)!.Value.Animation.ShouldBe("idle_excited");
+        AnimationChains.ForAction(Load("builtin-pack-hamster"), "idle", Emotion.Excited, picker)!.Value.Animation.ShouldBe("idle_excited");
+        AnimationChains.ForAction(Load("builtin-pack-dog"), "happy", Emotion.Neutral, picker)!.Value.Animation.ShouldBe("idle_happy");
+        AnimationChains.ForAction(Load("builtin-pack-dog"), "idle", Emotion.Happy, picker)!.Value.Animation.ShouldBe("idle_happy");
+    }
+
+    [Fact]
+    public void Skin_list_offers_the_built_ins_from_the_assets_folder_and_hides_missing_ones()
+    {
+        var list = SkinCatalog.BuiltIns(Path.Combine(RepoRoot(), "assets"));
+        list.Select(e => (e.FolderName, e.DisplayName, e.IsValid)).ShouldBe([("builtin:hamster", "Hamster (built-in)", true), ("builtin:dog", "Dog (built-in)", true)]);
+        SkinCatalog.BuiltIns(Path.Combine(Path.GetTempPath(), "no-such-install-" + Guid.NewGuid().ToString("N"))).ShouldBeEmpty();
+    }
+}

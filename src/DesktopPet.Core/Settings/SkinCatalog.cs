@@ -1,4 +1,4 @@
-using DesktopPet.Core.Packs;
+﻿using DesktopPet.Core.Packs;
 
 namespace DesktopPet.Core.Settings;
 
@@ -18,7 +18,7 @@ public static class SkinCatalog
             foreach (var dir in Directory.EnumerateDirectories(skinsRoot))
             {
                 var name = Path.GetFileName(dir);
-                if (!SkinNames.IsValid(name)) continue;
+                if (!SkinNames.IsFolderName(name)) continue;
                 try
                 {
                     if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0) continue;
@@ -34,6 +34,30 @@ public static class SkinCatalog
         list.Sort((a, b) => string.CompareOrdinal(a.FolderName, b.FolderName));
         return list;
     }
+
+    /// <summary>
+    /// The shipped extra pet types (hamster, dog) whose pack folder is present and valid, in <see cref="BuiltInSkins.All"/>
+    /// order. A missing or broken built-in is left out of the list (the cat is always offered separately).
+    /// </summary>
+    public static IReadOnlyList<SkinEntry> BuiltIns(string assetsRoot)
+    {
+        var list = new List<SkinEntry>();
+        foreach (var b in BuiltInSkins.All)
+        {
+            try
+            {
+                if (!BuiltInSkins.TryResolve(b.Name, assetsRoot, out var dir) || !Directory.Exists(dir)) continue;
+                var e = Describe(b.Name, dir);
+                if (e.IsValid) list.Add(e with { DisplayName = b.DisplayName + " (built-in)" });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        return list;
+    }
+
+    /// <summary>The Skin list: built-in pet types first, then the user's skin folders.</summary>
+    public static IReadOnlyList<SkinEntry> EnumerateWithBuiltIns(string skinsRoot) =>
+        [.. BuiltIns(BuiltInSkins.AssetsRoot), .. Enumerate(skinsRoot)];
 
     internal static SkinEntry Describe(string name, string dir)
     {
@@ -64,7 +88,9 @@ public static class SkinStartup
         try
         {
             if (!SkinNames.TryResolve(skinsRoot, savedSkin, out var dir) || !Directory.Exists(dir))
-                return new SkinStartupResult(null, $"Skin '{savedSkin}' was not found. {builtin}");
+                return new SkinStartupResult(null, BuiltInSkins.Find(savedSkin) is { } b
+                    ? $"The {b.DisplayName} pet is missing from this install. {builtin}"
+                    : $"Skin '{savedSkin}' was not found. {builtin}");
             if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0)
                 return new SkinStartupResult(null, $"Skin '{savedSkin}' is not a normal folder. {builtin}");
             var e = SkinCatalog.Describe(savedSkin, dir);

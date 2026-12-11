@@ -11,6 +11,47 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        // New species. --pet-packs <repoRoot> writes <repoRoot>/assets/builtin-pack-hamster and builtin-pack-dog (strips +
+        // pack.json). --pet-preview <dir> writes <species>-full.png (4x, one labelled row per strip), <species>-full-2x-a/b.png
+        // (2x halves for a quick look) and <species>-actual.png (1x, next to the cat). Writes nothing else.
+        var packsIdx = Array.IndexOf(args, "--pet-packs");
+        var petIdx = Array.IndexOf(args, "--pet-preview");
+        if ((packsIdx >= 0 && packsIdx + 1 < args.Length) || (petIdx >= 0 && petIdx + 1 < args.Length))
+        {
+            var species = new (string Name, string PackDir, Func<IReadOnlyDictionary<string, byte[]>> Generate, Func<IReadOnlyList<(string, IReadOnlyList<char[,]>)>> All)[]
+            {
+                ("hamster", HamsterArt.PackDir, HamsterArt.Generate, HamsterArt.All),
+                ("dog", DogArt.PackDir, DogArt.Generate, DogArt.All),
+            };
+            if (packsIdx >= 0)
+                foreach (var s in species)
+                {
+                    var dir = Path.Combine(args[packsIdx + 1], s.PackDir);
+                    Directory.CreateDirectory(dir);
+                    IReadOnlyDictionary<string, byte[]> files;
+                    try { files = s.Generate(); }
+                    catch (InvalidOperationException ex) { Console.Error.WriteLine(s.Name + ": " + ex.Message); return 1; }
+                    foreach (var (name, bytes) in files) File.WriteAllBytes(Path.Combine(dir, name), bytes);
+                    Console.WriteLine(s.Name + " pack written: " + dir + " (" + files.Count + " files)");
+                }
+            if (petIdx >= 0)
+            {
+                var dir = args[petIdx + 1];
+                Directory.CreateDirectory(dir);
+                var cat = CatV3Art.FramesFor("idle")[0];
+                foreach (var s in species)
+                {
+                    var rows = s.All();
+                    File.WriteAllBytes(Path.Combine(dir, s.Name + "-full.png"), PetSheets.Sheet(s.Name + " (4x)", rows, 4));
+                    File.WriteAllBytes(Path.Combine(dir, s.Name + "-full-2x-a.png"), PetSheets.Sheet(s.Name + " (2x, 1/2)", rows.Take(16).ToList(), 2));
+                    File.WriteAllBytes(Path.Combine(dir, s.Name + "-full-2x-b.png"), PetSheets.Sheet(s.Name + " (2x, 2/2)", rows.Skip(16).ToList(), 2));
+                    File.WriteAllBytes(Path.Combine(dir, s.Name + "-actual.png"), PetSheets.ActualSize(rows, cat));
+                    Console.WriteLine(s.Name + " preview written: " + dir);
+                }
+            }
+            return 0;
+        }
+
         // v3 side-view cat: --cat-v3 <packDir> and/or --cat-v3-sheet <png> [--only a,b] [--scale n]. Writes nothing else.
         string? v3Dir = null, v3Sheet = null, only = null;
         var scale = 4;

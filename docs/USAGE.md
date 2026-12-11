@@ -55,7 +55,7 @@ Open **Settings...** from the tray menu. Every change applies immediately and is
 | Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
 | Sound | Play sounds (off by default) and a volume slider. |
 | Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Off by default. Turning one on the first time asks for your confirmation; a status line under each switch says whether it can run right now and, if not, why. See Icon play and desktop pranks. |
-| Skin | The skin picker, Refresh and Open skins folder (see Custom skins). |
+| Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
 | Panic hotkey | Shows the current combination and a Change button. |
 | Startup | Start with Windows (may be greyed out, see below). |
 | Updates | Check for updates automatically, a status line and Check now. |
@@ -197,7 +197,7 @@ By default you have one pet, exactly as before. Nothing adds a second pet for yo
 - **Remove.** Removing an added pet asks for confirmation and takes only that pet away.
 - **Chase is the only pet-to-pet interaction.** When you have been idle for a few seconds one pet may chase another pet and then rest. Pets do not play together in any other way.
 - **One shared bowl and one house.** All pets share the single food bowl (one portion, so only one pet eats it) and the single house (one sleeper at a time). A tired pet that cannot get into the house naps where it is.
-- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick any skin pack but cannot switch back to the built-in pet.
+- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick the hamster, the dog or any skin pack, but cannot switch back to the built-in cat, so a cat, a hamster and a dog can be out together.
 - **Per pet, with some sharing.** The pet feel of [Living pet feel](#living-pet-feel) (return greeting, idle ladder, looking at the cursor, pounce) and the chase climbing run for each pet separately, and only one pet speaks the welcome-back bubble. Each pet reads the idle and cursor state on the same shared check cadence, so extra pets add no extra wake-ups of their own.
 - **Safety gates apply to every pet.** A fullscreen app on one monitor hides only the pets on that monitor, and the panic hotkey and the tray hide switch hide all pets at once. Opt-in pranks are off unless you turn them on, and the same gates stop them.
 - **Where it is stored.** `pets.json` in your data folder holds the added pets' names, skins, positions and needs. It stays on your PC and is never sent anywhere. It is not created while you have one pet.
@@ -226,6 +226,17 @@ Everything is under `%APPDATA%\DesktopPet`:
 | `logs\` | Log file. Check here if something is rejected or misbehaves. |
 
 A corrupt or too-new file is renamed to `.bad` and defaults are used; nothing is overwritten.
+
+## Choosing a pet type
+
+The app comes with three pets: the calico **cat** (the default), a golden **hamster** and a small shiba-like **dog**. Open Settings and pick one in the **Skin** list: **Cat (built-in)**, **Hamster (built-in)** or **Dog (built-in)**. The pet changes at once and your choice is saved. With several pets (see [Multiple pets](#multiple-pets)) each added pet has its own list in the **Pets** section, so every pet can be a different animal.
+
+- All three behave the same way: they walk, run, sit, sleep, climb walls, eat from the bowl and react to being picked up. Each has its own poses for these.
+- The **hamster** is smaller than the cat. Its jump is a low hop: it travels through the air like the cat, but its pose is a small hop. Its happy move is stuffing a seed into its cheek pouches; it also washes its face and sleeps flat on its belly.
+- The **dog** wags its tail and hops on its front paws when it is happy, does a play bow when it stretches or gets excited, and scratches behind its ear.
+- The hamster and the dog are installed with the app. Nothing is copied into your skins folder, and your own skins cannot replace them. If an install is missing one of them, the cat is used instead and you see a short notice; an added pet uses the first pet's choice instead.
+
+The hamster and the dog were checked on rendered preview sheets and by automated tests, not yet on screen.
 
 ## Custom skins
 

@@ -1,4 +1,4 @@
-using Avalonia.Automation;
+﻿using Avalonia.Automation;
 using Avalonia.Controls;
 using DesktopPet.Core;
 using Avalonia.Input;
@@ -369,7 +369,7 @@ public partial class SettingsWindow : Window
         try
         {
             _skins = _host.ListSkins().ToList();
-            var items = new List<ComboBoxItem> { new() { Content = "Built-in pet", Tag = null } };
+            var items = new List<ComboBoxItem> { new() { Content = PetsPanelModel.BuiltInCatLabel, Tag = null } };
             items.AddRange(_skins.Select(s => new ComboBoxItem { Content = s.DisplayName, Tag = s.FolderName }));
             _skin.ItemsSource = items;
             var saved = _host.Session.Current.Skin;
@@ -499,7 +499,7 @@ public partial class SettingsWindow : Window
         var current = pet.SkinName;
         var items = new List<ComboBoxItem>
         {
-            new() { Content = "Built-in pet", Tag = null, IsEnabled = PetsPanelModel.SkinOptionEnabled(id, null, current) },
+            new() { Content = PetsPanelModel.BuiltInCatLabel, Tag = null, IsEnabled = PetsPanelModel.SkinOptionEnabled(id, null, current) },
         };
         items.AddRange(skins.Select(s => new ComboBoxItem { Content = s.DisplayName, Tag = s.FolderName }));
         var combo = new ComboBox { ItemsSource = items, IsEnabled = locked == null };

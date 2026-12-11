@@ -1,0 +1,229 @@
+﻿using ArtGen.Core;
+using Shouldly;
+using SkiaSharp;
+using Xunit;
+
+namespace DesktopPet.ArtGen.Tests;
+
+/// <summary>Preview art for the new species (hamster, dog): frame shape, palette, binary alpha, margins and facing.</summary>
+public class PetArtTests
+{
+    private static IReadOnlyList<char[,]> Frames(string species, string name) =>
+        species == "hamster" ? HamsterArt.FramesFor(name) : DogArt.FramesFor(name);
+
+    public static TheoryData<string, string> Strips()
+    {
+        var d = new TheoryData<string, string>();
+        foreach (var n in HamsterArt.Names) d.Add("hamster", n);
+        foreach (var n in DogArt.Names) d.Add("dog", n);
+        return d;
+    }
+
+    [Fact]
+    public void Both_species_ship_the_cats_32_strip_names_with_the_same_fps_and_loop()
+    {
+        var cat = CatV3Art.Strips();
+        HamsterArt.Names.ShouldBe(cat.Select(s => s.Name));
+        DogArt.Names.ShouldBe(cat.Select(s => s.Name));
+        HamsterArt.Names.Count.ShouldBe(32);
+        foreach (var strips in new[] { HamsterArt.Strips(), DogArt.Strips() })
+            strips.Select(s => (s.Name, s.Fps, s.Loop)).ShouldBe(cat.Select(s => (s.Name, s.Fps, s.Loop)));
+        Should.Throw<ArgumentException>(() => HamsterArt.FramesFor("nope"));
+        Should.Throw<ArgumentException>(() => DogArt.FramesFor("nope"));
+    }
+
+    [Fact]
+    public void Signature_moves_are_reached_through_variants()
+    {
+        HamsterArt.Variants().Single(v => v.Action == "happy").Animation.ShouldBe("idle_excited");
+        HamsterArt.Variants().Single(v => v.Action == "idle" && v.Animation == "idle_excited").Emotion.ShouldBe("excited");
+        DogArt.Variants().Single(v => v.Action == "happy").Animation.ShouldBe("idle_happy");
+        // the excited strip is the cheek-pouch stuffing: the cheek grows, so the last frame has more white than the first
+        var stuff = HamsterArt.FramesFor("idle_excited");
+        Count(stuff[^1], 'W').ShouldBeGreaterThan(Count(stuff[0], 'W'));
+    }
+
+    [Theory]
+    [InlineData("hamster")]
+    [InlineData("dog")]
+    public void Generate_writes_32_strips_and_a_manifest_inside_the_pack_limits(string species)
+    {
+        var files = species == "hamster" ? HamsterArt.Generate() : DogArt.Generate();
+        files.Count.ShouldBe(33);
+        files.Keys.Where(k => k.EndsWith(".png")).Select(k => k[..^4]).OrderBy(k => k, StringComparer.Ordinal)
+            .ShouldBe(CatV3Art.Strips().Select(s => s.Name).OrderBy(k => k, StringComparer.Ordinal));
+        foreach (var (name, bytes) in files) bytes.Length.ShouldBeLessThanOrEqualTo(GridArt.MaxBytes, name);
+        var json = System.Text.Encoding.UTF8.GetString(files["pack.json"]);
+        json.ShouldContain("\"name\": \"" + (species == "hamster" ? HamsterArt.DisplayName : DogArt.DisplayName) + "\"");
+        json.ShouldContain("\"climb\": { \"file\": \"climb.png\"");
+    }
+
+    [Theory]
+    [InlineData("hamster")]
+    [InlineData("dog")]
+    public void Checked_in_pack_matches_the_generator(string species)
+    {
+        var files = species == "hamster" ? HamsterArt.Generate() : DogArt.Generate();
+        var dir = Path.Combine(RepoRoot(), "assets", "builtin-pack-" + species);
+        Directory.GetFiles(dir).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal)
+            .ShouldBe(files.Keys.OrderBy(n => n, StringComparer.Ordinal));
+        foreach (var (name, bytes) in files) File.ReadAllBytes(Path.Combine(dir, name)).ShouldBe(bytes, $"{species}/{name} is stale: run ArtGen --pet-packs");
+    }
+
+    private static string RepoRoot()
+    {
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
+            if (File.Exists(Path.Combine(d.FullName, "DesktopPet.sln"))) return d.FullName;
+        throw new DirectoryNotFoundException("repo root");
+    }
+
+    private static int Count(char[,] f, char c) => f.Cast<char>().Count(x => x == c);
+
+    [Theory]
+    [MemberData(nameof(Strips))]
+    public void Every_frame_is_64x64_palette_only_non_empty_and_clear_of_the_frame_edges(string species, string name)
+    {
+        var frames = Frames(species, name);
+        frames.Count.ShouldBeInRange(1, GridArt.MaxFrames);
+        if (name is "walk" or "walk_a" or "run_a") frames.Count.ShouldBeInRange(4, 8);
+        foreach (var f in frames)
+        {
+            f.GetLength(0).ShouldBe(64); f.GetLength(1).ShouldBe(64);
+            var opaque = 0;
+            for (var y = 0; y < 64; y++)
+                for (var x = 0; x < 64; x++)
+                {
+                    var c = f[y, x];
+                    if (c == '.') continue;
+                    PetPalette.Colors.ContainsKey(c).ShouldBeTrue($"{species}/{name}: '{c}'");
+                    opaque++;
+                }
+            opaque.ShouldBeGreaterThan(300, $"{species}/{name}");
+            for (var i = 0; i < 64; i++)
+            {
+                f[0, i].ShouldBe('.', $"{species}/{name} top row");
+                f[i, 0].ShouldBe('.', $"{species}/{name} left column");
+                f[i, 63].ShouldBe('.', $"{species}/{name} right column");
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Strips))]
+    public void Every_strip_encodes_to_a_PNG_inside_the_pack_limits_with_alpha_0_or_255(string species, string name)
+    {
+        var frames = Frames(species, name);
+        var strip = GridArt.EncodeStrip(frames);
+        strip.GetLength(1).ShouldBe(frames.Count * 64);
+        strip.GetLength(1).ShouldBeLessThanOrEqualTo(GridArt.MaxStripWidth);
+        var png = PetPalette.EncodePng(strip);
+        png.Length.ShouldBeLessThanOrEqualTo(GridArt.MaxBytes);
+        using var bmp = SKBitmap.Decode(png);
+        for (var y = 0; y < bmp.Height; y++)
+            for (var x = 0; x < bmp.Width; x++)
+            {
+                var a = bmp.GetPixel(x, y).Alpha;
+                (a == 0 || a == 255).ShouldBeTrue($"{species}/{name} ({x},{y}) alpha {a}");
+                (a == 0).ShouldBe(strip[y, x] == '.');
+            }
+    }
+
+    [Theory]
+    [MemberData(nameof(Strips))]
+    public void Multi_frame_strips_actually_animate(string species, string name)
+    {
+        var keys = Frames(species, name).Select(Key).ToList();
+        if (keys.Count > 1) keys.Distinct().Count().ShouldBeGreaterThan(1, $"{species}/{name}");
+    }
+
+    [Theory]
+    [InlineData("hamster", "idle")]
+    [InlineData("hamster", "walk")]
+    [InlineData("dog", "idle")]
+    [InlineData("dog", "walk")]
+    [InlineData("dog", "idle_happy")]
+    public void Standing_frames_face_right_and_the_mirror_faces_left(string species, string name)
+    {
+        foreach (var f in Frames(species, name))
+        {
+            FacingScore(f).ShouldBeGreaterThan(2, $"{species}/{name}");
+            FacingScore(GridArt.Flip(f)).ShouldBeLessThan(-2, $"{species}/{name} mirrored");
+        }
+    }
+
+    [Theory]
+    [InlineData("hamster")]
+    [InlineData("dog")]
+    public void Idle_stands_on_one_ground_row(string species)
+    {
+        var rows = Frames(species, "idle").Select(LowestRow).Distinct().ToList();
+        rows.Count.ShouldBe(1, species);
+        rows[0].ShouldBeInRange(60, 63, species);
+    }
+
+    [Fact]
+    public void The_hamster_is_smaller_than_the_cat_but_readable_and_the_dog_sits_between_them()
+    {
+        var cat = Width(CatV3Art.FramesFor("idle")[0]);
+        var hamster = Width(HamsterArt.FramesFor("idle")[0]);
+        var dog = Width(DogArt.FramesFor("idle")[0]);
+        hamster.ShouldBeInRange(38, 46);
+        hamster.ShouldBeLessThan(cat);
+        dog.ShouldBeInRange(hamster + 3, cat, $"dog {dog}, cat {cat}, hamster {hamster}");
+        Height(HamsterArt.FramesFor("idle")[0]).ShouldBeLessThan(Height(CatV3Art.FramesFor("idle")[0]));
+    }
+
+    [Fact]
+    public void Climb_frames_hug_the_right_wall_like_the_cat()
+    {
+        foreach (var species in new[] { "hamster", "dog" })
+            foreach (var f in Frames(species, "climb")) Right(f).ShouldBeGreaterThanOrEqualTo(58, species);
+    }
+
+    [Fact]
+    public void The_cat_palette_is_unchanged_and_the_pet_palette_is_a_superset()
+    {
+        GridArt.Palette.Count.ShouldBe(7);
+        foreach (var (k, v) in GridArt.Palette) PetPalette.Colors[k].ShouldBe(v);
+        PetPalette.Colors.Values.ShouldAllBe(v => (v >> 24) == 0xFF);
+    }
+
+    // ---- helpers -----------------------------------------------------------
+
+    /// <summary>
+    /// Face features (eyes, nose, mouth) are outline-coloured pixels inside the art; their centroid sits ahead of the
+    /// body's centroid on the side the pet faces. Positive = facing right.
+    /// </summary>
+    private static double FacingScore(char[,] f)
+    {
+        double sx = 0, n = 0, kx = 0, kn = 0;
+        for (var y = 1; y < 63; y++)
+            for (var x = 1; x < 63; x++)
+            {
+                if (f[y, x] == '.') continue;
+                sx += x; n++;
+                if (f[y, x] == 'K' && f[y - 1, x] != '.' && f[y + 1, x] != '.' && f[y, x - 1] != '.' && f[y, x + 1] != '.') { kx += x; kn++; }
+            }
+        return kx / kn - sx / n;
+    }
+
+    private static string Key(char[,] f) => string.Concat(f.Cast<char>());
+
+    private static int LowestRow(char[,] f)
+    {
+        for (var y = 63; y >= 0; y--) for (var x = 0; x < 64; x++) if (f[y, x] != '.') return y;
+        return -1;
+    }
+
+    private static IEnumerable<int> Cols(char[,] f) =>
+        Enumerable.Range(0, 64).Where(x => Enumerable.Range(0, 64).Any(y => f[y, x] != '.'));
+
+    private static int Width(char[,] f) => Cols(f).Max() - Cols(f).Min() + 1;
+    private static int Right(char[,] f) => Cols(f).Max();
+
+    private static int Height(char[,] f)
+    {
+        var rows = Enumerable.Range(0, 64).Where(y => Enumerable.Range(0, 64).Any(x => f[y, x] != '.')).ToList();
+        return rows.Max() - rows.Min() + 1;
+    }
+}

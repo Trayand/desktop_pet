@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using DesktopPet.Core;
 using DesktopPet.Core.Logging;
 using DesktopPet.Core.Packs;
@@ -59,7 +59,7 @@ internal sealed class SettingsHost : ISettingsHost
             ? null
             : "A development skin folder is set (DESKTOPPET_PACK_DIR).";
 
-    public IReadOnlyList<SkinEntry> ListSkins() => SkinCatalog.Enumerate(SkinsFolder);
+    public IReadOnlyList<SkinEntry> ListSkins() => SkinCatalog.EnumerateWithBuiltIns(SkinsFolder);
 
     public bool TrySelectSkin(string? folderName, out string? error)
     {
@@ -201,7 +201,7 @@ internal sealed class SettingsHost : ISettingsHost
     {
         error = null;
         if (id == 0) return TrySelectSkin(string.IsNullOrEmpty(folderName) ? null : folderName, out error);
-        if (string.IsNullOrEmpty(folderName)) { error = "Added pets cannot switch back to the built-in pet."; return false; }
+        if (string.IsNullOrEmpty(folderName)) { error = "Added pets cannot switch back to the built-in cat."; return false; }
         if (SkinSelectionLockedReason is { } locked) { error = locked; return false; }
         if (_pet() is not { } pet) { error = "The pet is not running."; return false; }
         if (!pet.TrySetPetSkin(id, folderName)) { error = "That skin pack cannot be used."; return false; }
