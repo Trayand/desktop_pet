@@ -36,6 +36,14 @@ internal static class Program
                 ("dog", DogArt.PackDir, DogArt.Generate, DogArt.All),
                 ("gecko", GeckoArt.PackDir, GeckoArt.Generate, GeckoArt.All),
                 ("goose", GooseArt.PackDir, GooseArt.Generate, GooseArt.All),
+                ("pig", PigArt.PackDir, PigArt.Generate, PigArt.All),
+                ("elephant", ElephantArt.PackDir, ElephantArt.Generate, ElephantArt.All),
+                ("turtle", TurtleArt.PackDir, TurtleArt.Generate, TurtleArt.All),
+                ("duck", DuckArt.PackDir, DuckArt.Generate, DuckArt.All),
+                ("rabbit", RabbitArt.PackDir, RabbitArt.Generate, RabbitArt.All),
+                ("frog", FrogArt.PackDir, FrogArt.Generate, FrogArt.All),
+                ("penguin", PenguinArt.PackDir, PenguinArt.Generate, PenguinArt.All),
+                ("owl", OwlArt.PackDir, OwlArt.Generate, OwlArt.All),
             };
             if (packsIdx >= 0)
                 foreach (var s in species)

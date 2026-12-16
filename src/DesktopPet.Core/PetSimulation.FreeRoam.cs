@@ -43,7 +43,7 @@ public sealed partial class PetSimulation
         var (gx, gy) = ClampFree(cx, feetY);
         _goalX = gx;
         _goalFeetY = gy;
-        _goalSpeedArt = speedArt;
+        _goalSpeedArt = speedArt * SpeedScale;
         FreeGoalReached = false;
     }
 

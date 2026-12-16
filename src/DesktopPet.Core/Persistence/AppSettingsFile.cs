@@ -64,7 +64,8 @@ public sealed record AppSettingsFile(
     [property: JsonConverter(typeof(OnUnlessFalseConverter))]
     bool ShowHouse = true,       // 0.3.1: the house can be hidden
     [property: JsonConverter(typeof(OnUnlessFalseConverter))]
-    bool ShowBowl = true)        // 0.3.1: the food bowl can be hidden (it still appears while it holds food)
+    bool ShowBowl = true,        // 0.3.1: the food bowl can be hidden (it still appears while it holds food)
+    bool BalloonHouse = false)   // 0.4.0: the house floats on balloons while a pet sleeps inside
 {
     public const int CurrentSchema = 2;
 

@@ -5,7 +5,7 @@ namespace DesktopPet.Core.Settings;
 /// noise. Pure and deterministic: the same kind always renders the same samples. ToneSynth normalises, fades and scales
 /// the result, so only the shape matters here (values in roughly [-1, 1]).
 /// </summary>
-internal static class PetSoundShapes
+internal static partial class PetSoundShapes
 {
     private const double TwoPi = 2 * Math.PI;
 
@@ -113,6 +113,30 @@ internal static class PetSoundShapes
             case ToneKind.LaserChirp:
                 // A tiny excited "prrt!": a fast rising chip with a quick trill.
                 r.Note(0, 0.11, u => 1500 + 1100 * u, (p, u) => SoftSquare(p, u) * (0.7 + 0.3 * Math.Sin(TwoPi * 30 * 0.11 * u)), 0.01, 0.03);
+                break;
+            case ToneKind.PigCall or ToneKind.PigGreet:
+                Pig(r, greet: kind == ToneKind.PigGreet);
+                break;
+            case ToneKind.ElephantCall or ToneKind.ElephantGreet:
+                Elephant(r, greet: kind == ToneKind.ElephantGreet);
+                break;
+            case ToneKind.TurtleCall or ToneKind.TurtleGreet:
+                Turtle(r, greet: kind == ToneKind.TurtleGreet);
+                break;
+            case ToneKind.DuckCall or ToneKind.DuckGreet:
+                Duck(r, greet: kind == ToneKind.DuckGreet);
+                break;
+            case ToneKind.RabbitCall or ToneKind.RabbitGreet:
+                Rabbit(r, greet: kind == ToneKind.RabbitGreet);
+                break;
+            case ToneKind.FrogCall or ToneKind.FrogGreet:
+                Frog(r, greet: kind == ToneKind.FrogGreet);
+                break;
+            case ToneKind.PenguinCall or ToneKind.PenguinGreet:
+                Penguin(r, greet: kind == ToneKind.PenguinGreet);
+                break;
+            case ToneKind.OwlCall or ToneKind.OwlGreet:
+                Owl(r, greet: kind == ToneKind.OwlGreet);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind));

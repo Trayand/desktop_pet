@@ -31,6 +31,9 @@ public sealed class BehaviorSelector
 
     public BehaviorSelector(Random rng) => _rng = rng;
 
+    /// <summary>The pet's species habits; set by the host when the pet or its skin changes.</summary>
+    public SpeciesTraits Traits { get; set; } = SpeciesTraits.Neutral;
+
     public BehaviorPlan Next(SelectionContext ctx)
     {
         var cands = new (Behavior Kind, double Weight)[CandidateCapacity];
@@ -44,11 +47,11 @@ public sealed class BehaviorSelector
         }
         Add(Behavior.Idle, WeightIdle);
         Add(Behavior.Walk, WeightWalk * bias.WalkMultiplier);
-        Add(Behavior.Run, WeightRun * bias.RunMultiplier);
-        Add(Behavior.Sit, WeightSit * bias.SitMultiplier);
-        if (ctx.SleepAllowed) Add(Behavior.Sleep, WeightSleep * bias.SleepMultiplier);
-        Add(Behavior.Jump, WeightJump * bias.JumpMultiplier);
-        if (ctx.ClimbWallDirection != 0 && ctx.ClimbWallDistanceArt <= ClimbReachArt) Add(Behavior.Climb, WeightClimb);
+        Add(Behavior.Run, WeightRun * bias.RunMultiplier * Traits.Run);
+        Add(Behavior.Sit, WeightSit * bias.SitMultiplier * Traits.Sit);
+        if (ctx.SleepAllowed) Add(Behavior.Sleep, WeightSleep * bias.SleepMultiplier * Traits.Sleep);
+        Add(Behavior.Jump, WeightJump * bias.JumpMultiplier * Traits.Jump);
+        if (ctx.ClimbWallDirection != 0 && ctx.ClimbWallDistanceArt <= ClimbReachArt) Add(Behavior.Climb, WeightClimb * Traits.Climb);
         if (ctx.ReachDirection != 0) Add(Behavior.Reach, WeightReach);
         if (ctx.Food.Available) Add(Behavior.Eat, bias.EatWeight);
         if (ctx.Home.Available) Add(Behavior.GoHome, bias.GoHomeWeight);

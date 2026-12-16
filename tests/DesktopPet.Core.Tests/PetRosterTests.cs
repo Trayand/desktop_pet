@@ -27,6 +27,7 @@ public sealed class PetRosterTests
         r.TryAdd("cat", out var b).ShouldBeTrue();
         a.Id.ShouldBe(1); a.Name.ShouldBe("Pet 2");
         b.Id.ShouldBe(2); b.Name.ShouldBe("Pet 3");
+        while (r.Count < PetLimits.MaxPets) r.TryAdd("cat", out _).ShouldBeTrue();
         r.Count.ShouldBe(PetLimits.MaxPets);
         r.CanAdd.ShouldBeFalse();
         r.TryAdd("cat", out _).ShouldBeFalse();
@@ -79,7 +80,7 @@ public sealed class PetRosterTests
         r.Extras[0].Hunger.ShouldBe(100);
         r.Extras[0].Energy.ShouldBe(70);
         r.Extras[0].Happiness.ShouldBe(0);
-        r.Extras.Select(e => e.Id).ShouldBe(new[] { 1, 2 });
+        r.Extras.Select(e => e.Id).ShouldBe(Enumerable.Range(1, PetLimits.MaxPets - 1));
         var r2 = PetRoster.FromFile(new PetsFile(1, new() { new PetRecord(1, "A", "gone"), new PetRecord(-3, "B", "dog"), null! }), "Rex", "cat", n => n != "gone");
         r2.Extras.Count.ShouldBe(1);
         r2.Extras[0].Skin.ShouldBe("cat");

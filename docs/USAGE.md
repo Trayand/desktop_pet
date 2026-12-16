@@ -61,7 +61,7 @@ Open **Settings...** from the tray menu. Every change applies immediately and is
 | Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
 | Sound | **Play sounds** (off by default) and a **Volume** slider (0 to 100, default 50). The one switch and the slider control every pet sound, voices included; there are no per-sound switches. Volume 0 is silent. See "Sounds". |
 | Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Off by default. Turning one on the first time asks for your confirmation; a status line under each switch says whether it can run right now and, if not, why. See Icon play and desktop pranks. |
-| Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, **Goose (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
+| Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, **Goose (built-in)**, **Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin** and **Owl (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
 | Panic hotkey | Shows the current combination and a Change button. |
 | Startup | Start with Windows (may be greyed out, see below). |
 | Updates | Check for updates automatically, a status line and Check now. |
@@ -133,7 +133,7 @@ The tray menu item **Play sounds** switches them on and off too. Switching them 
 
 Sounds are **off by default**. Turn them on with **Play sounds** in Settings (Sound); the **Volume** slider sets how loud every sound is. All sounds are short, cute chiptune-style sounds made by the app itself (no recorded audio, nothing downloaded). Covered by automated tests only; nobody has listened to them on real speakers yet.
 
-Each built-in pet has its own voice: the cat meows and purrs, the hamster squeaks, the dog gives a small friendly woof, the gecko chirps and the goose honks. Your own skin packs have no voice: they keep only the plain sounds (petting chime, eating, landing thuds, the prank grab and the chase catch).
+Each built-in pet has its own voice: the cat meows and purrs, the hamster squeaks, the dog gives a small friendly woof, the gecko chirps and the goose honks. The pig, elephant, turtle, duck, rabbit, frog, penguin and owl each have their own call too. Your own skin packs have no voice: they keep only the plain sounds (petting chime, eating, landing thuds, the prank grab and the chase catch).
 
 | When | Sound |
 |------|-------|
@@ -257,7 +257,7 @@ The pet uses only the window positions and the cursor position it already reads.
 
 ## House, bowl and needs
 
-**Show the house** and **Show the food bowl** (Settings, Appearance) hide either one. A hidden bowl still appears while it holds food, so **Feed the pet** in the tray keeps working. With the house hidden, tired pets nap where they are. Clicking the house calls a pet over, also from another monitor.
+**Show the house** and **Show the food bowl** (Settings, Appearance) hide either one. A hidden bowl still appears while it holds food, so **Feed the pet** in the tray keeps working. With the house hidden, tired pets nap where they are. **Balloon house** (off by default) lifts the house on balloons while a pet sleeps inside and lands it when the pet wakes. Clicking the house calls a pet over, also from another monitor.
 
 - A house and a food bowl appear next to the pet the first time you run it. Drag them anywhere on a floor or a window top.
 - Click the bowl (or use **Feed the pet** in the tray) to put food out. The pet runs over within about a second, whatever its hunger, and eats with its head in the bowl. Afterwards it looks happy for about 8 seconds and shows a heart, and says "Yum!" when speech bubbles are on and it is not hidden or paused. If the pet is asleep in the house, the food brings it out.
@@ -287,7 +287,7 @@ Three toys live in the tray menu. There is no Settings switch: a toy only comes 
 
 By default you have one pet, exactly as before. Nothing adds a second pet for you, and an existing install keeps one pet (the file `pets.json` is not created until you add a pet). Extra pets are opt-in.
 
-- **Add pet.** Open Settings and expand **Pets**. You can have up to 3 pets. The section is hidden if the limit is 1. Each added pet has its own name, its own skin, its own hunger, energy and happiness and its own position. **The first pet stays** the original one: it cannot be removed. Its name can be changed only while other pets exist, and it is saved only while they exist (with one pet its name cannot be changed).
+- **Add pet.** Open Settings and expand **Pets**. You can have up to 5 pets. The section is hidden if the limit is 1. Each added pet has its own name, its own skin, its own hunger, energy and happiness and its own position. **The first pet stays** the original one: it cannot be removed. Its name can be changed at any time, also when it is your only pet.
 - **Remove.** Removing an added pet asks for confirmation and takes only that pet away.
 - **Pets play together.** With **Pets play together** on (the default, see [Pets play together](#pets-play-together)) the pets play tag, play-fight, groom each other, nap side by side and share the bowl. With it off (or Expressive animations off) the old one-way chase remains: when you have been idle for a few seconds one pet may chase another pet and then rest.
 - **One shared bowl and one house.** All pets share the single food bowl (one portion) and the single house (one sleeper at a time). Without bowl sharing only one pet eats the portion and a second hungry pet waits beside the bowl. A tired pet that cannot get into the house naps where it is.
@@ -343,14 +343,15 @@ A corrupt or too-new file is renamed to `.bad` and defaults are used; nothing is
 
 ## Choosing a pet type
 
-The app comes with five pets: the calico **cat** (the default), a golden **hamster**, a small shiba-like **dog**, a yellow, spotted leopard **gecko** and a white **goose**. Open Settings and pick one in the **Skin** list: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)** or **Goose (built-in)**. The pet changes at once and your choice is saved. With several pets (see [Multiple pets](#multiple-pets)) each added pet has its own list in the **Pets** section, so every pet can be a different animal.
+The app comes with thirteen pets. The first five are the calico **cat** (the default), a golden **hamster**, a small shiba-like **dog**, a yellow, spotted leopard **gecko** and a white **goose**. Open Settings and pick one in the **Skin** list: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)** or **Goose (built-in)**. The pet changes at once and your choice is saved. With several pets (see [Multiple pets](#multiple-pets)) each added pet has its own list in the **Pets** section, so every pet can be a different animal.
 
 - All five behave the same way: they walk, run, sit, sleep, climb walls, eat from the bowl and react to being picked up. Each has its own poses for these.
 - The **hamster** is smaller than the cat. Its jump is a low hop: it travels through the air like the cat, but its pose is a small hop. Its happy move is stuffing a seed into its cheek pouches; it also washes its face and sleeps flat on its belly.
 - The **dog** wags its tail and hops on its front paws when it is happy, does a play bow when it stretches or gets excited, and scratches behind its ear.
 - The **gecko** is long and low, with a big round head and a wide smile. Its happy move is a grin with a wagging, curling tail. It licks its own eye, does little push-ups when excited, waves its tail when scared, basks propped up on its front legs, sleeps sprawled on its belly or curled up with its tail round its front, catches a mealworm when it eats and climbs walls flat against them. Asleep in the house, its smiling head shows in the doorway.
 - The **goose** is a round white goose with a long neck, an orange beak and orange webbed feet, and a cheeky look. It waddles from side to side when it walks. Its happy move is a honk with its neck stretched forward and its beak open; when excited it honks and flaps both wings. It hisses with its neck low when grumpy, ruffles its feathers, preens its wing, sleeps with its head tucked under a wing or its neck curled on its back, pecks up corn when it eats, spreads its wings when it jumps or is thrown, and flaps its way up walls with its feet paddling. Asleep in the house, its long neck and head poke out of the doorway.
-- The hamster, the dog, the gecko and the goose are installed with the app. Nothing is copied into your skins folder, and your own skins cannot replace them. If an install is missing one of them, the cat is used instead and you see a short notice; an added pet uses the first pet's choice instead.
+- **Eight more (0.4.0):** the **pig** (slow, loves a mud roll), the **elephant** (big ears, sprays water), the **turtle** (very slow, hides in its shell, never runs or jumps), the **duck** (waddles and dabbles), the **rabbit** (quick, jumps a lot), the **frog** (hops, sits, catches flies), the **penguin** (waddles, belly-slides) and the **owl** (sleeps mostly from 8:00 to 18:00). They have been checked on preview sheets and by tests, not on screen.
+- All pets except the cat are installed with the app as packs. Nothing is copied into your skins folder, and your own skins cannot replace them. If an install is missing one of them, the cat is used instead and you see a short notice; an added pet uses the first pet's choice instead.
 
 The hamster, the dog, the gecko and the goose were checked on rendered preview sheets and by automated tests, not yet on screen.
 

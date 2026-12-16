@@ -216,6 +216,7 @@ public sealed partial class PetController
 
     private void AfterRosterChange()
     {
+        _traitsStale = true;
         Guarded("Roster save failed", SaveNeedsOnly);
         try { PetsChanged?.Invoke(); }
         catch (Exception ex) { ReportFailure("PetsChanged handler failed", ex); }

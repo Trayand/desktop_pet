@@ -497,6 +497,13 @@ public sealed partial class PetAgent
 
     public void SetBias(NeedsBias? bias) => _bias = bias;
 
+    /// <summary>0.4.0: the species' habits (pace, and how often it runs, sits, sleeps, jumps and climbs).</summary>
+    public void SetSpecies(SpeciesTraits traits)
+    {
+        _selector.Traits = traits;
+        _sim.SpeedScale = traits.Speed;
+    }
+
     /// <summary>D-10: scales Idle/Sit durations. Non-finite or non-positive input is ignored; clamped 0.25..4 (T-06-12).</summary>
     public void SetDurationScale(double scale)
     {

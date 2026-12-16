@@ -11,7 +11,7 @@
 ## What it does
 
 - **Roams your desktop.** The pet wanders, falls, lands on the taskbar and on the tops of your windows, climbs, follows your cursor, and can be picked up and thrown. Or switch to **Whole desktop** and it roams the whole screen, seen from above.
-- **Five pets.** A calico **cat** (the default), a golden **hamster**, a shiba-like **dog**, a smiling leopard **gecko** and a cheeky white **goose**. Add more than one pet if you like.
+- **Thirteen pets.** A calico **cat** (the default), a golden **hamster**, a shiba-like **dog**, a smiling leopard **gecko**, a cheeky white **goose**, and a **pig, elephant, turtle, duck, rabbit, frog, penguin and owl**, each with its own habits. Add more than one pet if you like.
 - **Feeding and a house.** Click the bowl to feed your pet; click the house to send it to bed and see its sleeping head in the doorway.
 - **Reacts to how you work.** It peeks at the window you are using, gets excited when you are busy, dozes while you read and yawns when you have gone an hour without a break. It never reads titles, program names or what you type.
 - **Sounds.** Each pet has its own little synthesised voice (off by default).
@@ -50,7 +50,7 @@ Only one copy runs at a time. Starting a second copy does nothing.
 See [docs/USAGE.md](docs/USAGE.md) for the tray menu, Settings, the panic hotkey and how the pets behave. Custom skins are explained in [docs/SKIN-PACKS.md](docs/SKIN-PACKS.md).
 
 - **Where your pet walks** (Settings): **Taskbar and windows** (the default platformer: gravity, window tops, climbing, jumping) or **Whole desktop** (it wanders anywhere on the screen, walks over windows, and walks straight to the cursor, the bowl and the house). It applies live to every pet.
-- **Pet types:** pick one in Settings, **Skin** (**Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, **Goose (built-in)**), or per pet under Pets; see "Choosing a pet type" in the usage guide.
+- **Pet types:** pick one in Settings, **Skin** (**Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, **Goose (built-in)** and the eight newer ones), or per pet under Pets; see "Choosing a pet type" in the usage guide.
 - **Multiple pets:** you start with one pet. In Settings, under Pets, you can add more (the cap is shown there); they share one bowl and one house and may chase each other. See the Multiple pets section of the usage guide.
 - **Reactions:** the pet can sometimes dodge a click and can react to the time of day, a low battery and (opt-in) newly opened windows; each is a switch in Settings.
 - **React to how you work** and **Pets play together** are on by default, under Expressive animations in Settings. React to how you work only notices whether input happened and how long the same window has been in front. With Pets play together on Calm, only the gentle games run.

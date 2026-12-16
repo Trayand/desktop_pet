@@ -29,5 +29,13 @@
     <Content Include="..\..\assets\builtin-pack-dog\**\*" Link="assets\builtin-pack-dog\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\builtin-pack-gecko\**\*" Link="assets\builtin-pack-gecko\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\builtin-pack-goose\**\*" Link="assets\builtin-pack-goose\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-pig\**\*" Link="assets\builtin-pack-pig\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-elephant\**\*" Link="assets\builtin-pack-elephant\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-turtle\**\*" Link="assets\builtin-pack-turtle\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-duck\**\*" Link="assets\builtin-pack-duck\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-rabbit\**\*" Link="assets\builtin-pack-rabbit\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-frog\**\*" Link="assets\builtin-pack-frog\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-penguin\**\*" Link="assets\builtin-pack-penguin\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\builtin-pack-owl\**\*" Link="assets\builtin-pack-owl\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

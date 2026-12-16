@@ -322,6 +322,7 @@ public sealed partial class PetController : IDisposable
             LoadRosterAtStartup(); // D-15, D-23: extras from pets.json (none when the file is absent), before ApplySettings reaches them
             _props = new PropsHost();
             _props.SetWanted(ctorSettings.ShowHouse, ctorSettings.ShowBowl); // before Initialize: a hidden prop never flashes
+            _props.SetBalloons(ctorSettings.BalloonHouse);
             _props.Initialize(_loadedState, _world, _monitors, Primary._sim.Cx, Primary._sim.FeetY);
             if (_bowl.HasFood) _props.SetBowlFull(true); // W7: restored food shows a full bowl
             _props.Changed += GuardedSave;
@@ -759,6 +760,7 @@ public sealed partial class PetController : IDisposable
 
             UpdateClaims(); // D-02, D-03: who may walk to the bowl and who may go home, decided once for all pets
             TickPropCalls(now);
+            TickSpecies();
             try { UpdateChasePair(now); } // D-10, D-34: one pet-to-pet chase pair at a time (PetController.Chase.cs); nothing runs below two pets
             catch (Exception ex) { ReportFailure("Pair chase failed", ex); }
             try { UpdatePetPlay(now); } // "Pets play together" (PetController.PetPlay.cs); nothing runs below two pets or with it off
@@ -1579,6 +1581,7 @@ public sealed partial class PetController : IDisposable
     {
         if (_disposed) return;
         _settings = s;
+        _traitsStale = true; // the settings hold pet 0's skin
         ConfirmQuit = s.ConfirmQuit; // D-18
         _bubblesOn = s.Bubbles;      // D-11
         if (!_bubblesOn) foreach (var p in _pets) p._welcomeBackPending = false;
@@ -1589,6 +1592,7 @@ public sealed partial class PetController : IDisposable
         try { _sound.Configure(s.Sound?.Enabled ?? false, s.Sound?.Volume ?? 50); } catch (Exception ex) { ReportFailure("Sound configure failed", ex); }
         PreviewSoundIfTurnedOn(soundWasOn);
         _props?.SetWanted(s.ShowHouse, s.ShowBowl);
+        _props?.SetBalloons(s.BalloonHouse);
         if (!s.ShowHouse) foreach (var p in _pets) WakePet(p, surprised: false); // nobody stays inside a hidden house
         if (!_chaseOn)
             foreach (var p in _pets)
@@ -1903,6 +1907,7 @@ public sealed partial class PetController : IDisposable
     private bool SwapPackFor(PetInstance p, LoadedPack pack, out string? error)
     {
         error = null;
+        _traitsStale = true;
         if (_disposed) { error = "The pet is shutting down."; return false; }
         if (pack is null) { error = "No skin selected."; return false; }
         if (p._dragging || p._drag.IsPressed) { error = "Try again after releasing the pet."; return false; }

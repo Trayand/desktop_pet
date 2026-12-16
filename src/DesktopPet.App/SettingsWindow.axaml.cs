@@ -35,6 +35,7 @@ public partial class SettingsWindow : Window
     private readonly CheckBox _workWatch; // "React to how you work": greyed out while Expressive animations is off
     private readonly CheckBox _petPlay; // "Pets play together": greyed out while Expressive animations is off
     private readonly CheckBox _showHouse, _showBowl;
+    private readonly CheckBox _balloonHouse;
     private readonly ToggleSwitch _playfulDodge, _reactTimeOfDay, _reactBattery, _reactWindows;
     private readonly Button _checkNow;
     private readonly TextBlock _updateStatus;
@@ -84,6 +85,7 @@ public partial class SettingsWindow : Window
         _petPlay = this.FindControl<CheckBox>("PetPlayCheck")!;
         _showHouse = this.FindControl<CheckBox>("ShowHouseCheck")!;
         _showBowl = this.FindControl<CheckBox>("ShowBowlCheck")!;
+        _balloonHouse = this.FindControl<CheckBox>("BalloonHouseCheck")!;
         _playfulDodge = this.FindControl<ToggleSwitch>("PlayfulDodgeSwitch")!;
         _reactTimeOfDay = this.FindControl<ToggleSwitch>("ReactTimeOfDaySwitch")!;
         _reactBattery = this.FindControl<ToggleSwitch>("ReactBatterySwitch")!;
@@ -112,6 +114,7 @@ public partial class SettingsWindow : Window
         _petPlay.IsCheckedChanged += (_, _) => Apply(s => s with { PetsPlayTogether = _petPlay.IsChecked == true });
         _showHouse.IsCheckedChanged += (_, _) => Apply(s => s with { ShowHouse = _showHouse.IsChecked == true });
         _showBowl.IsCheckedChanged += (_, _) => Apply(s => s with { ShowBowl = _showBowl.IsChecked == true });
+        _balloonHouse.IsCheckedChanged += (_, _) => Apply(s => s with { BalloonHouse = _balloonHouse.IsChecked == true });
         _playfulDodge.IsCheckedChanged += (_, _) => Apply(s => s with { PlayfulDodge = _playfulDodge.IsChecked == true });
         _reactTimeOfDay.IsCheckedChanged += (_, _) => Apply(s => s with { ReactTimeOfDay = _reactTimeOfDay.IsChecked == true });
         _reactBattery.IsCheckedChanged += (_, _) => Apply(s => s with { ReactBattery = _reactBattery.IsChecked == true });
@@ -252,6 +255,7 @@ public partial class SettingsWindow : Window
             _petPlay.IsChecked = c.PetsPlayTogether;
             _showHouse.IsChecked = c.ShowHouse;
             _showBowl.IsChecked = c.ShowBowl;
+            _balloonHouse.IsChecked = c.BalloonHouse;
             _petPlay.IsEnabled = c.ExpressiveAnimations;
             _playfulDodge.IsChecked = c.PlayfulDodge;
             _reactTimeOfDay.IsChecked = c.ReactTimeOfDay;
