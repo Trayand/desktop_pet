@@ -53,14 +53,14 @@ public sealed class RosterStore
         return new RosterLoad(extras, RosterLoadStatus.Ok, file.PrimaryName);
     }
 
-    /// <summary>Writes pets.json for a non-empty list; for an empty list deletes it only when it is absent or schema 1 (D-40).</summary>
+    /// <summary>Writes pets.json for extras or a renamed pet 0; with neither, deletes it only when it is absent or schema 1 (D-40).</summary>
     public void Save(IReadOnlyList<PetRecord> extras, string? primaryName = null) =>
-        Save(extras.Count == 0 ? null : new PetsFile(PetsFile.CurrentSchema, new List<PetRecord>(extras), primaryName));
+        Save(extras.Count == 0 && primaryName is null ? null : new PetsFile(PetsFile.CurrentSchema, new List<PetRecord>(extras), primaryName));
 
     /// <summary>Saves the roster file from PetRoster.ToFile(); null means delete (subject to D-40).</summary>
     public void Save(PetsFile? file)
     {
-        if (file is null || file.Pets.Count == 0)
+        if (file is null || (file.Pets.Count == 0 && file.PrimaryName is null))
         {
             DeleteIfOwnSchema();
             return;

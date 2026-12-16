@@ -18,6 +18,8 @@ public sealed class WindowsTrayHost : ITrayHost
     public event Action? FeedRequested;
     public event Action? SettingsRequested;
     public event Action? RestoreIconsRequested;
+    public event Action? SoundToggleRequested;
+    public event Action? RestartToUpdateRequested;
     public event Action? IconLost;
     public event Action<TrayCommand>? ToyRequested;
 
@@ -35,6 +37,8 @@ public sealed class WindowsTrayHost : ITrayHost
         _icon.FeedRequested += () => FeedRequested?.Invoke();
         _icon.SettingsRequested += () => SettingsRequested?.Invoke();
         _icon.RestoreIconsRequested += () => RestoreIconsRequested?.Invoke();
+        _icon.SoundToggleRequested += () => SoundToggleRequested?.Invoke();
+        _icon.RestartToUpdateRequested += () => RestartToUpdateRequested?.Invoke();
         _icon.IconLost +=() => IconLost?.Invoke();
         _icon.ToyRequested += c => ToyRequested?.Invoke(c);
     }

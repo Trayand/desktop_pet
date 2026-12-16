@@ -29,6 +29,9 @@
         <ComboBoxItem Content="Whole desktop" />
       </ComboBox>
       <TextBlock Text="Taskbar and windows: I walk on the taskbar and on top of windows, climb and jump. Whole desktop: I wander anywhere on the screen and walk over windows." TextWrapping="Wrap" Opacity="0.7" />
+      <CheckBox x:Name="ShowHouseCheck" Content="Show the house" AutomationProperties.Name="Show the house" />
+      <CheckBox x:Name="ShowBowlCheck" Content="Show the food bowl" AutomationProperties.Name="Show the food bowl" />
+      <TextBlock Text="A hidden bowl still appears while there is food in it." TextWrapping="Wrap" Opacity="0.7" />
       <CheckBox x:Name="ExpressiveCheck" Content="Expressive animations" AutomationProperties.Name="Expressive animations" />
       <StackPanel Margin="24,0,0,0" Spacing="4">
         <CheckBox x:Name="WorkWatchCheck" Content="React to how you work" AutomationProperties.Name="React to how you work" />

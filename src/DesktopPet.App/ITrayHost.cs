@@ -25,6 +25,10 @@ public interface ITrayHost : IDisposable
     event Action? SettingsRequested;
     event Action? RestoreIconsRequested;
 
+    /// <summary>0.3.1: the "Play sounds" item and "Restart to update".</summary>
+    event Action? SoundToggleRequested;
+    event Action? RestartToUpdateRequested;
+
     /// <summary>Toys (0.3.0): ThrowBall, LaserPointer, GiveTreat or PutToysAway was picked.</summary>
     event Action<TrayCommand>? ToyRequested;
 

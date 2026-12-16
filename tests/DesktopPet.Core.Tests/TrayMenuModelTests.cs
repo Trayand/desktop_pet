@@ -16,7 +16,7 @@ public sealed class TrayMenuModelTests
         {
             "&Pause", "&Hide pet", "&Feed the pet", "-",
             "Throw a &ball", "&Laser pointer", "Give a &treat", "Put toys &away", "-",
-            "&Settings...", "Restore my &icons", "-", "&Quit",
+            "Play sou&nds", "&Settings...", "Restore my &icons", "-", "&Quit",
         });
     }
 
@@ -159,5 +159,16 @@ public sealed class TrayMenuModelTests
     {
         TrayMenuModel.Mnemonic("&Settings...").ShouldBe('S');
         TrayMenuModel.Mnemonic("No mnemonic").ShouldBeNull();
+    }
+
+    [Fact]
+    public void Play_sounds_is_checked_when_on_and_restart_to_update_shows_only_when_ready()
+    {
+        var off = TrayMenuModel.Build(default);
+        off.Single(i => i.Command == TrayCommand.ToggleSound).Checked.ShouldBeFalse();
+        off.ShouldNotContain(i => i.Command == TrayCommand.RestartToUpdate);
+        var on = TrayMenuModel.Build(new TrayMenuState(false, false, false, false, false, SoundOn: true, UpdateReady: true));
+        on.Single(i => i.Command == TrayCommand.ToggleSound).Checked.ShouldBeTrue();
+        on.ShouldContain(i => i.Command == TrayCommand.RestartToUpdate);
     }
 }

@@ -158,7 +158,7 @@ public sealed class UpdateCoordinator
         }
     }
 
-    public void ApplyOnQuit()
+    public void ApplyOnQuit(bool restart = false)
     {
         UpdateOffer? offer;
         lock (_gate)
@@ -169,7 +169,7 @@ public sealed class UpdateCoordinator
         }
         try
         {
-            _source.ApplyOnExit(offer);
+            _source.ApplyOnExit(offer, restart);
             _log("INFO", $"Update {offer.Version} will install on exit");
         }
         catch (Exception ex)

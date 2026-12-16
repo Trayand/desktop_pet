@@ -4,6 +4,18 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+- Settings, Appearance: **Show the house** and **Show the food bowl** (both on by default). A hidden bowl still appears while it holds food; a pet cannot sleep in a hidden house.
+- Tray: **Play sounds** can be switched on and off; switching it on plays the pet's voice once, so you know sound works.
+- Tray: **Restart to update** appears when a new version has been downloaded.
+
+### Changed
+- A single pet can be renamed.
+- Added pets can be the built-in cat.
+
+### Fixed
+- With two monitors, clicking the house (or putting food out) now brings a pet over from the other monitor.
+
 ## [0.3.0] - 2026-12-12
 
 ### Project page

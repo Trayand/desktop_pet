@@ -15,6 +15,9 @@ public enum TrayCommand
     LaserPointer = 9,
     GiveTreat = 10,
     PutToysAway = 11,
+    // 0.3.1.
+    ToggleSound = 12,
+    RestartToUpdate = 13,
 }
 
 /// <summary>
@@ -22,7 +25,7 @@ public enum TrayCommand
 /// <paramref name="TreatsFull"/> disables and relabels "Give a treat" once the hourly allowance is used up.
 /// </summary>
 public readonly record struct TrayMenuState(bool Paused, bool Concealed, bool BowlHasFood, bool DebugChecked, bool IncludeDebug,
-    bool LaserOn = false, bool TreatsFull = false);
+    bool LaserOn = false, bool TreatsFull = false, bool SoundOn = false, bool UpdateReady = false);
 
 public sealed record TrayMenuItem(TrayCommand? Command, string Label, bool Enabled, bool Checked, bool IsSeparator);
 
@@ -45,6 +48,7 @@ public static class TrayMenuModel
             Item(TrayCommand.GiveTreat, state.TreatsFull ? GiveTreatFullLabel : GiveTreatLabel, enabled: !state.TreatsFull),
             Item(TrayCommand.PutToysAway, "Put toys &away"),
             Separator(),
+            Item(TrayCommand.ToggleSound, "Play sou&nds", isChecked: state.SoundOn),
             Item(TrayCommand.Settings, "&Settings..."),
             Item(TrayCommand.RestoreIcons, "Restore my &icons"),
             Separator(),
@@ -53,6 +57,7 @@ public static class TrayMenuModel
         {
             items.Add(Item(TrayCommand.DebugOverlay, "&Debug overlay", isChecked: state.DebugChecked));
         }
+        if (state.UpdateReady) items.Add(Item(TrayCommand.RestartToUpdate, "Restart to &update"));
         items.Add(Item(TrayCommand.Quit, "&Quit"));
         return items;
     }

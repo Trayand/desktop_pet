@@ -63,18 +63,16 @@ public class PetsSettingsUiGuardTests
     public void Copy_comes_from_the_model_and_names_are_capped_at_24()
     {
         PetsPanelModel.FirstPetStays.ShouldBe("The first pet stays");
-        PetsPanelModel.RenameFirstHint.ShouldBe("Add a second pet to rename the first");
         PetsPanelModel.ConfirmPrompt.ShouldBe("Remove?");
         PetsPanelModel.ConfirmYes.ShouldBe("Yes, remove");
         PetsPanelModel.ConfirmCancel.ShouldBe("Cancel");
         PetLimits.MaxNameLength.ShouldBe(24);
         var w = App("SettingsWindow.axaml.cs");
         w.ShouldContain("MaxLength = PetLimits.MaxNameLength");
-        foreach (var token in new[] { "PetsPanelModel.RemoveHint(", "PetsPanelModel.RenameHint(", "PetsPanelModel.ConfirmYes", "PetsPanelModel.SectionVisible(", "PetsPanelModel.RemoveEnabled(", "PetsPanelModel.RenameEnabled(" })
+        foreach (var token in new[] { "PetsPanelModel.RemoveHint(", "PetsPanelModel.ConfirmYes", "PetsPanelModel.SectionVisible(", "PetsPanelModel.RemoveEnabled(" })
             w.ShouldContain(token);
         // The window holds no rule literals of its own.
         w.ShouldNotContain("The first pet stays");
-        w.ShouldNotContain("Add a second pet to rename the first");
     }
 
     [Fact]

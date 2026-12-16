@@ -36,10 +36,12 @@ internal sealed class VelopackUpdateSource : IUpdateSource
         await GetManager().DownloadUpdatesAsync(AsInfo(offer), null, ct).ConfigureAwait(false);
     }
 
-    public void ApplyOnExit(UpdateOffer offer)
+    public void ApplyOnExit(UpdateOffer offer) => ApplyOnExit(offer, restart: false);
+
+    public void ApplyOnExit(UpdateOffer offer, bool restart)
     {
-        // D-04: apply silently when the app exits and never relaunch it.
-        GetManager().WaitExitThenApplyUpdates(AsInfo(offer).TargetFullRelease, silent: true, restart: false);
+        // D-04: apply silently when the app exits; relaunch only when the user picked "Restart to update".
+        GetManager().WaitExitThenApplyUpdates(AsInfo(offer).TargetFullRelease, silent: true, restart: restart);
     }
 
     private static UpdateInfo AsInfo(UpdateOffer offer) =>
