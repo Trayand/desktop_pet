@@ -175,12 +175,13 @@ public class MultiPetWiringGuardTests
     // ---- behaviour of the pure roster rules the controller relies on
 
     [Fact]
-    public void Pet_zero_rename_needs_extras_and_the_name_goes_only_to_PrimaryName()
+    public void Pet_zero_rename_works_alone_and_the_name_goes_only_to_PrimaryName()
     {
         var r = new PetRoster(PetNames.Default(1), "");
-        r.Rename(0, "Boss").ShouldBeFalse();
-        r.PrimaryName.ShouldBe("Pet 1");
         r.ToFile().ShouldBeNull();
+        r.Rename(0, "Boss").ShouldBeTrue();
+        r.ToFile()!.PrimaryName.ShouldBe("Boss");
+        r.ToFile()!.Pets.ShouldBeEmpty();
         r.TryAdd("", out var added).ShouldBeTrue();
         r.Rename(0, "Boss").ShouldBeTrue();
         var file = r.ToFile()!;

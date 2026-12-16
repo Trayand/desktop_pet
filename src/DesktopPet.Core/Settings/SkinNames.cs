@@ -13,6 +13,9 @@ public static class SkinNames
     /// <summary>A skin name that may be stored in settings or pets.json: a user folder name or a built-in skin name.</summary>
     public static bool IsValid(string? name) => IsFolderName(name) || BuiltInSkins.IsBuiltIn(name);
 
+    /// <summary>What one pet may be given: <see cref="IsValid"/>, or the built-in cat of an added pet (pets.json only).</summary>
+    public static bool IsPetSkin(string? name) => IsValid(name) || name == BuiltInSkins.Cat;
+
     /// <summary>
     /// The pack folder for a skin name: a built-in skin resolves to the app's shipped pack, anything else to a direct
     /// child of <paramref name="skinsRoot"/> (never outside it).

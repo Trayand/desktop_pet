@@ -15,6 +15,8 @@ public interface IUpdateSource
     Task<UpdateOffer?> CheckAsync(CancellationToken ct);
     Task DownloadAsync(UpdateOffer offer, CancellationToken ct);
     void ApplyOnExit(UpdateOffer offer);
+    /// <summary>0.3.1: as above, and start the new version again once it is installed.</summary>
+    void ApplyOnExit(UpdateOffer offer, bool restart) => ApplyOnExit(offer);
 }
 
 public interface IUpdateControl

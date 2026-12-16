@@ -78,7 +78,7 @@ internal sealed class UpdateService : IUpdateControl, IDisposable
     public string? TakeNotification(bool busyOrFullscreen) => _coordinator.TakeNotification(busyOrFullscreen);
 
     /// <summary>Works after <see cref="Dispose"/>: it delegates to the coordinator, not the loop.</summary>
-    public void ApplyOnQuit() => _coordinator.ApplyOnQuit();
+    public void ApplyOnQuit(bool restart = false) => _coordinator.ApplyOnQuit(restart);
 
     public void Dispose()
     {

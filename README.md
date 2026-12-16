@@ -62,7 +62,7 @@ Optional and off by default. When the switch is available, turning it on in Sett
 
 ## Updates
 
-Automatic updates are on by default. The app checks the release page on GitHub every few hours, downloads a new version quietly in the background, and installs it when you quit the app. It never restarts the app by itself. In Settings you can switch **Check for updates automatically** off, press **Check now**, and read the status line (for example "Last check failed (offline)"). Failures never show a pop-up. See [PRIVACY.md](PRIVACY.md) for exactly what the update check sends.
+Automatic updates are on by default. The app checks the release page on GitHub every few hours, downloads a new version quietly in the background, and installs it when you quit the app. It never restarts the app by itself; the tray menu offers **Restart to update** once a download is ready. In Settings you can switch **Check for updates automatically** off, press **Check now**, and read the status line (for example "Last check failed (offline)"). Failures never show a pop-up. See [PRIVACY.md](PRIVACY.md) for exactly what the update check sends.
 
 ## Uninstall
 

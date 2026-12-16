@@ -13,6 +13,9 @@ public static class BuiltInSkins
 {
     public const string Prefix = "builtin:";
 
+    /// <summary>0.3.1: an added pet that is the default cat (an empty skin would mean "same as pet 0" in pets.json).</summary>
+    public const string Cat = "builtin:cat";
+
     public static readonly IReadOnlyList<BuiltInSkin> All =
     [
         new("builtin:hamster", "builtin-pack-hamster", "Hamster"),

@@ -321,6 +321,7 @@ public sealed partial class PetController : IDisposable
             foreach (var p in _pets) p.BindLoop(_merge.CreateSlot());
             LoadRosterAtStartup(); // D-15, D-23: extras from pets.json (none when the file is absent), before ApplySettings reaches them
             _props = new PropsHost();
+            _props.SetWanted(ctorSettings.ShowHouse, ctorSettings.ShowBowl); // before Initialize: a hidden prop never flashes
             _props.Initialize(_loadedState, _world, _monitors, Primary._sim.Cx, Primary._sim.FeetY);
             if (_bowl.HasFood) _props.SetBowlFull(true); // W7: restored food shows a full bowl
             _props.Changed += GuardedSave;
@@ -468,6 +469,7 @@ public sealed partial class PetController : IDisposable
         _props?.SetBowlFull(true);
         Primary._needsDirty = true;
         WakeForFood();
+        _bowlCallUntil = _proc.Elapsed + s_callTimeout; // 0.3.1: the pet that gets the bowl may be on another monitor
         ScheduleAll();
     }
 
@@ -537,7 +539,7 @@ public sealed partial class PetController : IDisposable
     {
         if (id == 0) return PrimarySkinName();
         foreach (var rec in _roster.Entries)
-            if (rec.Id == id) return rec.Skin ?? "";
+            if (rec.Id == id) return rec.Skin == BuiltInSkins.Cat ? "" : rec.Skin ?? "";
         return "";
     }
 
@@ -590,11 +592,14 @@ public sealed partial class PetController : IDisposable
             return;
         }
         if (_pause.IsPaused) return;
+        var home = _props?.HomeTarget;
         var called = _pets.FirstOrDefault(q => _claims.HoldsHouse(q.Id))
-            ?? _pets.FirstOrDefault(q => !q._paused && !q._vis.IsHidden && !q._dragging && !q._iconHold);
+            ?? (home is { } near ? _pets.FirstOrDefault(q => CanAnswerCall(q) && CanGetTo(q, near)) : null)
+            ?? _pets.FirstOrDefault(CanAnswerCall);
         if (called is null || called._paused || called._vis.IsHidden) return;
         if (_claims.HouseOccupant is null) _claims.ClaimHouse(new List<PetSnapshot> { ClaimSnapshotOf(called) with { Tired = true } });
         if (!_claims.HoldsHouse(called.Id)) return;
+        if (home is not null) _houseCall = (called.Id, _proc.Elapsed + s_callTimeout); // 0.3.1: it may be on another monitor
         called._agent.RequestHome(s_calledNap, run: true);
         ScheduleAll();
     }
@@ -753,6 +758,7 @@ public sealed partial class PetController : IDisposable
             }
 
             UpdateClaims(); // D-02, D-03: who may walk to the bowl and who may go home, decided once for all pets
+            TickPropCalls(now);
             try { UpdateChasePair(now); } // D-10, D-34: one pet-to-pet chase pair at a time (PetController.Chase.cs); nothing runs below two pets
             catch (Exception ex) { ReportFailure("Pair chase failed", ex); }
             try { UpdatePetPlay(now); } // "Pets play together" (PetController.PetPlay.cs); nothing runs below two pets or with it off
@@ -1079,7 +1085,8 @@ public sealed partial class PetController : IDisposable
 
     private void PlayTone(ToneKind kind)
     {
-        if (_disposed || AllPetsHidden || !SoundGateOpen()) return; // PetController.Sounds.cs: off, fullscreen, paused, locked, remote
+        // _previewAsked: the preview the user just switched on; a full-screen window elsewhere must not swallow it.
+        if (_disposed || (!_previewAsked && (AllPetsHidden || !SoundGateOpen()))) return; // PetController.Sounds.cs: off, fullscreen, paused, locked, remote
         try { _sound.Play(kind); } catch (Exception ex) { ReportFailure("Sound failed", ex); }
     }
 
@@ -1578,7 +1585,11 @@ public sealed partial class PetController : IDisposable
         _chaseOn = s.Chase;
         foreach (var p in _pets) p._dodgeOn = s.PlayfulDodge; // REACT-02 D-01: live opt-out
         _reactSettings = new ReactionSettings(s.ReactTimeOfDay, s.ReactBattery, s.ReactWindows); // REACT-01: live
+        var soundWasOn = _sound.Enabled;
         try { _sound.Configure(s.Sound?.Enabled ?? false, s.Sound?.Volume ?? 50); } catch (Exception ex) { ReportFailure("Sound configure failed", ex); }
+        PreviewSoundIfTurnedOn(soundWasOn);
+        _props?.SetWanted(s.ShowHouse, s.ShowBowl);
+        if (!s.ShowHouse) foreach (var p in _pets) WakePet(p, surprised: false); // nobody stays inside a hidden house
         if (!_chaseOn)
             foreach (var p in _pets)
             {
@@ -1651,6 +1662,7 @@ public sealed partial class PetController : IDisposable
         _props?.SetBowlFull(true);
         Primary._needsDirty = true;
         WakeForFood();
+        _bowlCallUntil = _proc.Elapsed + s_callTimeout;
         ScheduleAll();
         return true;
     }

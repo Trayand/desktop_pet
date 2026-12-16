@@ -17,6 +17,19 @@ public sealed partial class PetController
 
     private bool SoundsOn => !_disposed && _sound.Enabled && _sound.Volume > 0;
 
+    private bool _soundSettingSeen, _previewAsked;
+
+    /// <summary>0.3.1: switching "Play sounds" on answers at once, so it is clear that sound works. Silent at startup.</summary>
+    private void PreviewSoundIfTurnedOn(bool wasOn)
+    {
+        var first = !_soundSettingSeen;
+        _soundSettingSeen = true;
+        if (first || wasOn || !SoundsOn) return;
+        _previewAsked = true;
+        try { PlayTone(PetVoices.Sound(VoiceOf(Primary), SoundCue.Welcome) ?? ToneKind.Petting); }
+        finally { _previewAsked = false; }
+    }
+
     /// <summary>
     /// The shared silence gates for every sound (the original tones included): off or volume 0, a fullscreen app in
     /// front on any monitor, the user pause, a system pause (suspend, lock, display off, session disconnect) and a

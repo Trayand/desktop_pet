@@ -140,6 +140,31 @@ public sealed class PropsHost : IDisposable
 
     private bool IsShown(PropState p) => p.Window.IsVisible;
 
+    private bool _showHouse = true, _showBowl = true;
+
+    /// <summary>0.3.1: a hidden bowl still appears while it holds food, so "Feed the pet" keeps working.</summary>
+    private bool Wanted(PropState p) => p.Kind == PropKind.House ? _showHouse : _showBowl || p.Flag;
+
+    /// <summary>The "Show the house" and "Show the food bowl" settings. A hidden prop gives the pets no target.</summary>
+    public void SetWanted(bool house, bool bowl)
+    {
+        if (_disposed) return;
+        _showHouse = house;
+        _showBowl = bowl;
+        SyncWanted(_house);
+        SyncWanted(_bowl);
+    }
+
+    private void SyncWanted(PropState p)
+    {
+        if (!p.Placed) return;
+        var show = Wanted(p) && !_concealed && !p.Gate.IsHidden;
+        if (show == IsShown(p)) return;
+        if (!show) CancelMotion(p);
+        p.Window.SetVisible(show);
+        if (show) Draw(p);
+    }
+
     public void Initialize(PetStateFile state, WorldGeometry world, IReadOnlyList<MonitorInfo> monitors,
         double petCx, double petFeetY)
     {
@@ -150,11 +175,8 @@ public sealed class PropsHost : IDisposable
 
         PlaceInitial(_house, state.HouseX, state.HouseY, petCx, petFeetY);
         PlaceInitial(_bowl, state.BowlX, state.BowlY, petCx, petFeetY);
-        if (_concealed)
-        {
-            _house.Window.SetVisible(false);
-            _bowl.Window.SetVisible(false);
-        }
+        if (_concealed || !Wanted(_house)) _house.Window.SetVisible(false);
+        if (_concealed || !Wanted(_bowl)) _bowl.Window.SetVisible(false);
         Draw(_house);
         Draw(_bowl);
     }
@@ -229,7 +251,7 @@ public sealed class PropsHost : IDisposable
                 CancelMotion(p);
                 p.Window.SetVisible(false);
             }
-            else if (!p.Gate.IsHidden)
+            else if (!p.Gate.IsHidden && Wanted(p))
             {
                 p.Window.SetVisible(true);
                 Draw(p);
@@ -258,6 +280,7 @@ public sealed class PropsHost : IDisposable
     {
         if (_disposed || _bowl.Flag == full) return;
         _bowl.Flag = full;
+        SyncWanted(_bowl);
         if (_initialized && !_concealed && IsShown(_bowl)) Draw(_bowl);
     }
 
@@ -306,12 +329,12 @@ public sealed class PropsHost : IDisposable
                 LocalLog.Default.Write("INFO", $"Prop hide: {name} monitor {MonitorOf(p)?.Index ?? -1}");
                 break;
             case GateTransition.Show:
-                if (!_concealed) p.Window.SetVisible(true);
+                if (!_concealed && Wanted(p)) p.Window.SetVisible(true);
                 Draw(p);
                 LocalLog.Default.Write("INFO", $"Prop show: {name}");
                 break;
         }
-        if (p.Gate.IsHidden || _concealed) return;
+        if (p.Gate.IsHidden || _concealed || !Wanted(p)) return;
 
         var mon = MonitorOf(p);
         if (mon is not null)

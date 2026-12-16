@@ -1,4 +1,5 @@
 using DesktopPet.Core.Persistence;
+using DesktopPet.Core.Settings;
 using Shouldly;
 using Xunit;
 
@@ -96,7 +97,7 @@ public sealed class PetRosterTests
     [Fact]
     public void ToFile_null_for_single_pet_and_extras_only_otherwise()
     {
-        var r = new PetRoster("Rex", "cat");
+        var r = new PetRoster("Pet 1", "cat"); // the default name: nothing worth saving
         r.ToFile().ShouldBeNull();
         r.TryAdd("cat", out _);
         var f = r.ToFile()!;
@@ -106,21 +107,28 @@ public sealed class PetRosterTests
     }
 
     [Fact]
-    public void Primary_rename_only_with_extras_and_PrimaryName_follows()
+    public void Primary_can_be_renamed_alone_and_the_name_survives_save_and_load()
     {
-        var r = new PetRoster("Rex", "cat");
-        r.CanRenamePrimary.ShouldBeFalse();
-        r.Rename(0, "Max").ShouldBeFalse();
-        r.PrimaryName.ShouldBe("Rex");
-        r.TryAdd("cat", out var e);
-        r.CanRenamePrimary.ShouldBeTrue();
-        r.Rename(0, "Max").ShouldBeTrue();
-        r.ToFile()!.PrimaryName.ShouldBe("Max");
-        var back = PetRoster.FromFile(r.ToFile(), "Rex", "cat", All);
-        back.PrimaryName.ShouldBe("Max");
-        r.Remove(e.Id);
+        var r = new PetRoster("Pet 1", "");
         r.ToFile().ShouldBeNull();
-        PetRoster.FromFile(new PetsFile(1, new(), "Max"), "Rex", "cat", All).PrimaryName.ShouldBe("Rex");
+        r.Rename(0, "Max").ShouldBeTrue();
+        r.CustomPrimaryName.ShouldBe("Max");
+        PetRoster.FromFile(r.ToFile(), "Pet 1", "", All).PrimaryName.ShouldBe("Max");
+        r.TryAdd("", out var e);
+        r.Remove(e.Id);
+        r.ToFile()!.PrimaryName.ShouldBe("Max");
+        r.Rename(0, "");
+        r.ToFile().ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_cat_added_beside_a_cat_stays_a_cat()
+    {
+        var r = new PetRoster("Pet 1", "");
+        r.TryAdd("", out var cat).ShouldBeTrue();
+        cat.Skin.ShouldBe(BuiltInSkins.Cat);
+        var back = PetRoster.FromFile(r.ToFile(), "Pet 1", "builtin:dog", _ => true);
+        back.Extras[0].Skin.ShouldBe(BuiltInSkins.Cat);
     }
 
     [Fact]

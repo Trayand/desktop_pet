@@ -212,7 +212,15 @@ public sealed class App : Application
             IncludeDebug: false,
 #endif
             LaserOn: _pet?.LaserOn ?? false,
-            TreatsFull: _pet?.TreatsFull ?? false);
+            TreatsFull: _pet?.TreatsFull ?? false,
+            SoundOn: _session.Current.Sound?.Enabled ?? false,
+            UpdateReady: _updates?.Status == UpdateStatus.Staged);
+        _tray.SoundToggleRequested += () => Dispatcher.UIThread.Post(() => AppGuard("Tray sounds", ToggleSound));
+        _tray.RestartToUpdateRequested += () => Dispatcher.UIThread.Post(() =>
+        {
+            _restartAfterQuit = true;
+            Quit("update");
+        });
         _tray.ToyRequested += c => Dispatcher.UIThread.Post(() => AppGuard("Tray toys", () => _pet?.OnToyCommand(c)));
         _tray.HideShowRequested += () => Dispatcher.UIThread.Post(() => AppGuard("Tray hide/show", () =>
         {
@@ -496,6 +504,14 @@ public sealed class App : Application
         dlg.Show();
     }
 
+    private bool _restartAfterQuit;
+
+    private void ToggleSound() => _session.TryUpdate(s =>
+    {
+        var sound = s.Sound ?? new SoundSettings();
+        return s with { Sound = sound with { Enabled = !sound.Enabled } };
+    }, out _);
+
     private void Quit(string reason)
     {
         LocalLog.Default.Write("INFO", $"Quit reason={reason}");
@@ -533,7 +549,7 @@ public sealed class App : Application
         finally
         {
             _tray = null;
-            try { _updates?.ApplyOnQuit(); } // D-04: every quit path, after pet and tray are gone, before Shutdown
+            try { if (_restartAfterQuit) _updates?.ApplyOnQuit(restart: true); else _updates?.ApplyOnQuit(); } // D-04: every quit path, after pet and tray are gone, before Shutdown
             catch (Exception ex) { LocalLog.Default.Write("ERROR", "Quit: apply update failed", ex); }
             _lifetime?.Shutdown();
         }

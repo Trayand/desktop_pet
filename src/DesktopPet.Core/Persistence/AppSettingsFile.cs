@@ -60,7 +60,11 @@ public sealed record AppSettingsFile(
     [property: JsonConverter(typeof(OnUnlessFalseConverter))]
     bool ReactToWork = true,     // "React to how you work": on by default; only a literal false turns it off
     [property: JsonConverter(typeof(OnUnlessFalseConverter))]
-    bool PetsPlayTogether = true) // the play-together switch (pets play with each other): on by default; only a literal false turns it off
+    bool PetsPlayTogether = true, // the play-together switch (pets play with each other): on by default; only a literal false turns it off
+    [property: JsonConverter(typeof(OnUnlessFalseConverter))]
+    bool ShowHouse = true,       // 0.3.1: the house can be hidden
+    [property: JsonConverter(typeof(OnUnlessFalseConverter))]
+    bool ShowBowl = true)        // 0.3.1: the food bowl can be hidden (it still appears while it holds food)
 {
     public const int CurrentSchema = 2;
 

@@ -55,32 +55,11 @@ public class PetsPanelModelTests
     }
 
     [Fact]
-    public void First_pet_rename_needs_a_second_pet()
-    {
-        PetsPanelModel.RenameEnabled(0, 1).ShouldBeFalse();
-        PetsPanelModel.RenameHint(0, 1).ShouldBe("Add a second pet to rename the first");
-        PetsPanelModel.RenameEnabled(0, 2).ShouldBeTrue();
-        PetsPanelModel.RenameHint(0, 2).ShouldBe("");
-        PetsPanelModel.RenameEnabled(1, 2).ShouldBeTrue();
-    }
-
-    [Fact]
     public void Names_are_sanitised_and_empty_gives_the_default()
     {
         PetsPanelModel.NormalizeName("", 1).ShouldBe("Pet 2");
         PetsPanelModel.NormalizeName(null, 0).ShouldBe("Pet 1");
         PetsPanelModel.NormalizeName("  Bo\tb\n ", 1).ShouldBe("Bob");
         PetsPanelModel.NormalizeName(new string('x', 40), 1).Length.ShouldBe(24);
-    }
-
-    [Fact]
-    public void Extras_cannot_pick_the_built_in_pet_unless_it_is_their_current_skin()
-    {
-        PetsPanelModel.SkinOptionEnabled(0, null, "fox").ShouldBeTrue();
-        PetsPanelModel.SkinOptionEnabled(1, null, "fox").ShouldBeFalse();
-        PetsPanelModel.SkinOptionEnabled(1, null, "").ShouldBeTrue();
-        PetsPanelModel.SkinOptionEnabled(1, "cat", "fox").ShouldBeTrue();
-        PetsPanelModel.ShowExtraSkinHint(1).ShouldBeTrue();
-        PetsPanelModel.ShowExtraSkinHint(0).ShouldBeFalse();
     }
 }

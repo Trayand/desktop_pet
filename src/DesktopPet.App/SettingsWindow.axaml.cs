@@ -34,6 +34,7 @@ public partial class SettingsWindow : Window
     private readonly CheckBox _expressive;
     private readonly CheckBox _workWatch; // "React to how you work": greyed out while Expressive animations is off
     private readonly CheckBox _petPlay; // "Pets play together": greyed out while Expressive animations is off
+    private readonly CheckBox _showHouse, _showBowl;
     private readonly ToggleSwitch _playfulDodge, _reactTimeOfDay, _reactBattery, _reactWindows;
     private readonly Button _checkNow;
     private readonly TextBlock _updateStatus;
@@ -81,6 +82,8 @@ public partial class SettingsWindow : Window
         _expressive = this.FindControl<CheckBox>("ExpressiveCheck")!;
         _workWatch = this.FindControl<CheckBox>("WorkWatchCheck")!;
         _petPlay = this.FindControl<CheckBox>("PetPlayCheck")!;
+        _showHouse = this.FindControl<CheckBox>("ShowHouseCheck")!;
+        _showBowl = this.FindControl<CheckBox>("ShowBowlCheck")!;
         _playfulDodge = this.FindControl<ToggleSwitch>("PlayfulDodgeSwitch")!;
         _reactTimeOfDay = this.FindControl<ToggleSwitch>("ReactTimeOfDaySwitch")!;
         _reactBattery = this.FindControl<ToggleSwitch>("ReactBatterySwitch")!;
@@ -107,6 +110,8 @@ public partial class SettingsWindow : Window
         _workWatch.IsCheckedChanged += (_, _) => Apply(s => s with { ReactToWork = _workWatch.IsChecked == true });
         _expressive.IsCheckedChanged += (_, _) => _petPlay.IsEnabled = _expressive.IsChecked == true;
         _petPlay.IsCheckedChanged += (_, _) => Apply(s => s with { PetsPlayTogether = _petPlay.IsChecked == true });
+        _showHouse.IsCheckedChanged += (_, _) => Apply(s => s with { ShowHouse = _showHouse.IsChecked == true });
+        _showBowl.IsCheckedChanged += (_, _) => Apply(s => s with { ShowBowl = _showBowl.IsChecked == true });
         _playfulDodge.IsCheckedChanged += (_, _) => Apply(s => s with { PlayfulDodge = _playfulDodge.IsChecked == true });
         _reactTimeOfDay.IsCheckedChanged += (_, _) => Apply(s => s with { ReactTimeOfDay = _reactTimeOfDay.IsChecked == true });
         _reactBattery.IsCheckedChanged += (_, _) => Apply(s => s with { ReactBattery = _reactBattery.IsChecked == true });
@@ -245,6 +250,8 @@ public partial class SettingsWindow : Window
             _workWatch.IsChecked = c.ReactToWork;
             _workWatch.IsEnabled = c.ExpressiveAnimations;
             _petPlay.IsChecked = c.PetsPlayTogether;
+            _showHouse.IsChecked = c.ShowHouse;
+            _showBowl.IsChecked = c.ShowBowl;
             _petPlay.IsEnabled = c.ExpressiveAnimations;
             _playfulDodge.IsChecked = c.PlayfulDodge;
             _reactTimeOfDay.IsChecked = c.ReactTimeOfDay;
@@ -476,7 +483,6 @@ public partial class SettingsWindow : Window
         {
             Text = pet.Name,
             MaxLength = PetLimits.MaxNameLength,
-            IsEnabled = PetsPanelModel.RenameEnabled(id, count),
             Width = 200,
         };
         AutomationProperties.SetName(name, "Pet name");
@@ -519,7 +525,7 @@ public partial class SettingsWindow : Window
         var current = pet.SkinName;
         var items = new List<ComboBoxItem>
         {
-            new() { Content = PetsPanelModel.BuiltInCatLabel, Tag = null, IsEnabled = PetsPanelModel.SkinOptionEnabled(id, null, current) },
+            new() { Content = PetsPanelModel.BuiltInCatLabel, Tag = id == 0 ? null : BuiltInSkins.Cat },
         };
         items.AddRange(skins.Select(s => new ComboBoxItem { Content = s.DisplayName, Tag = s.FolderName }));
         var combo = new ComboBox { ItemsSource = items, IsEnabled = locked == null };
@@ -537,9 +543,6 @@ public partial class SettingsWindow : Window
 
         var hints = new List<string>();
         if (!PetsPanelModel.RemoveEnabled(id)) hints.Add(PetsPanelModel.RemoveHint(id));
-        var renameHint = PetsPanelModel.RenameHint(id, count);
-        if (renameHint.Length > 0) hints.Add(renameHint);
-        if (PetsPanelModel.ShowExtraSkinHint(id)) hints.Add(PetsPanelModel.ExtraKeepsSkinHint);
         if (hints.Count > 0)
             row.Children.Add(new TextBlock { Text = string.Join(". ", hints), TextWrapping = Avalonia.Media.TextWrapping.Wrap, Opacity = 0.7 });
         return new Border { Padding = new Avalonia.Thickness(0, 4), Child = row };

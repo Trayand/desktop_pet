@@ -50,6 +50,9 @@ public sealed unsafe class NativeTrayIcon : IDisposable
     public event Action? FeedRequested;
     public event Action? SettingsRequested;
     public event Action? RestoreIconsRequested;
+    /// <summary>0.3.1: "Play sounds" or "Restart to update" was picked.</summary>
+    public event Action? SoundToggleRequested;
+    public event Action? RestartToUpdateRequested;
 
     /// <summary>Toys (0.3.0): Throw a ball, Laser pointer, Give a treat or Put toys away was picked.</summary>
     public event Action<TrayCommand>? ToyRequested;
@@ -319,6 +322,8 @@ public sealed unsafe class NativeTrayIcon : IDisposable
             case TrayCommand.RestoreIcons: RestoreIconsRequested?.Invoke(); break;
             case TrayCommand.DebugOverlay: DebugOverlayToggleRequested?.Invoke(); break;
             case TrayCommand.Quit: QuitRequested?.Invoke(); break;
+            case TrayCommand.ToggleSound: SoundToggleRequested?.Invoke(); break;
+            case TrayCommand.RestartToUpdate: RestartToUpdateRequested?.Invoke(); break;
             case TrayCommand.ThrowBall or TrayCommand.LaserPointer or TrayCommand.GiveTreat or TrayCommand.PutToysAway:
                 ToyRequested?.Invoke((TrayCommand)cmd);
                 break;

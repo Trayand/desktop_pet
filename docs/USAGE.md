@@ -86,6 +86,8 @@ The switch is only available in an installed copy; it stays **disabled** when yo
 
 ## Updates and uninstall
 
+When a new version has been downloaded, the tray menu shows **Restart to update**: it quits, installs and starts Desktop Pet again. If you do not pick it, the update installs the next time you quit.
+
 **Check for updates automatically** (Settings > Updates) is on by default. About two minutes after the pet first appears, and then every few hours, the app looks at the release page on GitHub. A new version is downloaded quietly and installed when you quit the app; it does not restart the app by itself. GitHub sees the requesting IP address and nothing else is sent (see `PRIVACY.md`). Switch the box off and no checks are made.
 
 The line under the switch tells you what happened, for example "You are up to date", "Version 0.2.0 is ready and installs when you quit", "Last check failed (offline)" or "Update failed verification; still on v0.1.0". Failures never open a pop-up. In a copy that was not installed (for example run from source) it says "Updates work in the installed version", and a build with no release page set says "Updates are not configured in this build".
@@ -126,6 +128,8 @@ These are covered by automated tests only; nothing here has been seen on screen 
 See `PRIVACY.md` for exactly what is read (draft wording, not yet approved).
 
 ## Sounds
+
+The tray menu item **Play sounds** switches them on and off too. Switching them on plays the pet's voice once; if you hear nothing then, check the Windows volume mixer and the output device. Sounds stay silent while any monitor has a full-screen app, while paused or locked, and in a remote session.
 
 Sounds are **off by default**. Turn them on with **Play sounds** in Settings (Sound); the **Volume** slider sets how loud every sound is. All sounds are short, cute chiptune-style sounds made by the app itself (no recorded audio, nothing downloaded). Covered by automated tests only; nobody has listened to them on real speakers yet.
 
@@ -192,7 +196,7 @@ The peek uses the skin's `sit` and `fidget_look` clips, the cheer `happy`, the b
 Settings, Appearance, **Where your pet walks** has two choices. It applies to every pet at once, without a restart, and is saved in `settings.json` as `"movement": "taskbar"` or `"movement": "desktop"` (a missing or unknown value means Taskbar and windows).
 
 - **Taskbar and windows** (the default): the pet walks on the taskbar and on the tops of your windows. It falls when there is nothing under it, climbs the screen edges, jumps onto windows and rides a window you move. This is the behaviour described everywhere else in this guide.
-- **Whole desktop**: the pet walks anywhere on the screen, seen from above. There is no gravity. It picks a spot, walks there in a straight line (sometimes it runs), then rests, sits, sleeps or fidgets right where it is. It stays inside the usable area of the monitor it is on (never over the taskbar) and does not walk to another monitor by itself; drag it there to move it. It walks over your windows instead of on them, so it never climbs, jumps, rides a window or falls when a window moves or closes. It is still on top and clicks next to it still go to the window underneath.
+- **Whole desktop**: the pet walks anywhere on the screen, seen from above. There is no gravity. It picks a spot, walks there in a straight line (sometimes it runs), then rests, sits, sleeps or fidgets right where it is. It stays inside the usable area of the monitor it is on (never over the taskbar) and does not walk to another monitor by itself; drag it there to move it, or click the house on that monitor to call a pet over. It walks over your windows instead of on them, so it never climbs, jumps, rides a window or falls when a window moves or closes. It is still on top and clicks next to it still go to the window underneath.
 
 In Whole desktop mode:
 
@@ -253,6 +257,8 @@ The pet uses only the window positions and the cursor position it already reads.
 
 ## House, bowl and needs
 
+**Show the house** and **Show the food bowl** (Settings, Appearance) hide either one. A hidden bowl still appears while it holds food, so **Feed the pet** in the tray keeps working. With the house hidden, tired pets nap where they are. Clicking the house calls a pet over, also from another monitor.
+
 - A house and a food bowl appear next to the pet the first time you run it. Drag them anywhere on a floor or a window top.
 - Click the bowl (or use **Feed the pet** in the tray) to put food out. The pet runs over within about a second, whatever its hunger, and eats with its head in the bowl. Afterwards it looks happy for about 8 seconds and shows a heart, and says "Yum!" when speech bubbles are on and it is not hidden or paused. If the pet is asleep in the house, the food brings it out.
 - A cat that has just eaten gets hungry again after about an hour awake. It says "I'm hungry" once, then walks to the empty bowl and sits by it from time to time until you feed it.
@@ -285,7 +291,7 @@ By default you have one pet, exactly as before. Nothing adds a second pet for yo
 - **Remove.** Removing an added pet asks for confirmation and takes only that pet away.
 - **Pets play together.** With **Pets play together** on (the default, see [Pets play together](#pets-play-together)) the pets play tag, play-fight, groom each other, nap side by side and share the bowl. With it off (or Expressive animations off) the old one-way chase remains: when you have been idle for a few seconds one pet may chase another pet and then rest.
 - **One shared bowl and one house.** All pets share the single food bowl (one portion) and the single house (one sleeper at a time). Without bowl sharing only one pet eats the portion and a second hungry pet waits beside the bowl. A tired pet that cannot get into the house naps where it is.
-- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick the hamster, the dog, the gecko, the goose or any skin pack, but cannot switch back to the built-in cat, so for example a cat, a hamster and a gecko can be out together.
+- **Extras are simpler.** Only the first pet can ride a moving window or play with desktop icons. An added pet can pick the built-in cat, the hamster, the dog, the gecko, the goose or any skin pack, so two cats or a cat, a hamster and a gecko can be out together.
 - **Per pet, with some sharing.** The pet feel of [Living pet feel](#living-pet-feel) (return greeting, idle ladder, looking at the cursor, pounce) and the chase climbing run for each pet separately, and only one pet speaks the welcome-back bubble. Each pet reads the idle and cursor state on the same shared check cadence, so extra pets add no extra wake-ups of their own.
 - **Safety gates apply to every pet.** A fullscreen app on one monitor hides only the pets on that monitor, and the panic hotkey and the tray hide switch hide all pets at once. Opt-in pranks are off unless you turn them on, and the same gates stop them.
 - **Where it is stored.** `pets.json` in your data folder holds the added pets' names, skins, positions and needs. It stays on your PC and is never sent anywhere. It is not created while you have one pet.

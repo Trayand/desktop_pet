@@ -67,7 +67,7 @@ public sealed partial class PetController
         try
         {
             string? dir = null;
-            if (!string.IsNullOrEmpty(skin) && !SkinNames.TryResolve(SkinsRoot, skin, out dir)) return null;
+            if (!string.IsNullOrEmpty(skin) && skin != BuiltInSkins.Cat && !SkinNames.TryResolve(SkinsRoot, skin, out dir)) return null;
             var r = PackLoader.Load(BuiltinPackDir, dir);
             return r.RejectedPackName is null ? r.Pack : null;
         }
@@ -78,7 +78,7 @@ public sealed partial class PetController
     }
 
     private static bool SkinResolves(string skin) =>
-        SkinNames.TryResolve(SkinsRoot, skin, out var dir) && Directory.Exists(dir);
+        skin == BuiltInSkins.Cat || (SkinNames.TryResolve(SkinsRoot, skin, out var dir) && Directory.Exists(dir));
 
     // ---------------------------------------------------------------- startup
 
@@ -200,7 +200,6 @@ public sealed partial class PetController
         try { pet._frames.SetByteBudget(0); } catch { } // the cache has no Dispose; drop its strips now
         try { pet._fx.Dispose(); } catch { }
         try { pet._window.Dispose(); } catch { }
-        if (_roster.Extras.Count == 0) _roster = new PetRoster(PetNames.Default(1), PrimarySkinName()); // pet 0's name is the default again
         ApplyFrameBudget();
         _rosterDirty = true;
         LocalLog.Default.Write("INFO", "pet removed; pets " + _pets.Count.ToString(CultureInfo.InvariantCulture));
@@ -226,7 +225,7 @@ public sealed partial class PetController
     // ---------------------------------------------------------------- rename and skin
 
     /// <summary>
-    /// D-06, D-16: names are sanitised, duplicates allowed. Pet 0 can be renamed only while extras exist; its name lives only in
+    /// D-06: names are sanitised, duplicates allowed. Pet 0's name lives only in
     /// PetsFile.PrimaryName (nothing goes to state.json or settings.json).
     /// </summary>
     public bool RenamePet(int id, string name)
@@ -243,7 +242,7 @@ public sealed partial class PetController
     /// </summary>
     public bool TrySetPetSkin(int id, string skinName)
     {
-        if (_disposed || !SkinNames.IsValid(skinName)) return false;
+        if (_disposed || !SkinNames.IsPetSkin(skinName)) return false;
         var pet = FindPet(id);
         if (pet is null) return false;
         var pack = LoadPackFor(skinName);
@@ -270,7 +269,7 @@ public sealed partial class PetController
         {
             if (_rosterDirty || _pets.Count > 1)
             {
-                _rosterStore.Save(BuildExtraRecords(), _roster.Count > 1 ? _roster.PrimaryName : null);
+                _rosterStore.Save(BuildExtraRecords(), _roster.CustomPrimaryName);
                 _rosterDirty = false;
             }
         }

@@ -33,8 +33,6 @@ public sealed class PetRoster
 
     public bool CanAdd => Count < PetLimits.MaxPets;
 
-    /// <summary>D-16: pet 0 can be renamed only while extras exist.</summary>
-    public bool CanRenamePrimary => _extras.Count > 0;
 
     public IReadOnlyList<PetRecord> Extras => _extras;
 
@@ -54,7 +52,8 @@ public sealed class PetRoster
         if (!CanAdd) return false;
         int id = 1;
         while (_extras.Exists(x => x.Id == id)) id++;
-        added = new PetRecord(id, PetNames.Default(id + 1), defaultSkin);
+        // 0.3.1: a cat added beside a cat stays a cat when pet 0 later changes skin.
+        added = new PetRecord(id, PetNames.Default(id + 1), string.IsNullOrEmpty(defaultSkin) ? Settings.BuiltInSkins.Cat : defaultSkin);
         _extras.Add(added);
         return true;
     }
@@ -70,7 +69,6 @@ public sealed class PetRoster
     {
         if (id == 0)
         {
-            if (!CanRenamePrimary) return false;
             _primaryName = PetNames.Sanitize(name, 1);
             return true;
         }
@@ -82,7 +80,7 @@ public sealed class PetRoster
 
     public bool SetSkin(int id, string skin)
     {
-        if (!Settings.SkinNames.IsValid(skin)) return false;
+        if (!Settings.SkinNames.IsPetSkin(skin)) return false;
         if (id == 0) { _primarySkin = skin; return true; }
         int i = _extras.FindIndex(x => x.Id == id);
         if (i < 0) return false;
@@ -90,9 +88,12 @@ public sealed class PetRoster
         return true;
     }
 
-    /// <summary>Null when only the primary exists (D-15), so no pets.json is written for single-pet users.</summary>
+    /// <summary>Pet 0's name when it is not the default, else null.</summary>
+    public string? CustomPrimaryName => _primaryName == PetNames.Default(1) ? null : _primaryName;
+
+    /// <summary>Null when only the primary exists under its default name (D-15), so no pets.json is written for those users.</summary>
     public PetsFile? ToFile() =>
-        _extras.Count == 0 ? null : new PetsFile(PetsFile.CurrentSchema, new List<PetRecord>(_extras), _primaryName);
+        _extras.Count == 0 && CustomPrimaryName is null ? null : new PetsFile(PetsFile.CurrentSchema, new List<PetRecord>(_extras), _primaryName);
 
     public static PetRoster FromFile(PetsFile? file, string primaryName, string primarySkin, Func<string, bool> skinResolves)
     {
@@ -109,13 +110,13 @@ public sealed class PetRoster
             }
         }
         var name = primaryName;
-        if (clean.Count > 0 && !string.IsNullOrWhiteSpace(file?.PrimaryName)) name = file!.PrimaryName!;
+        if (!string.IsNullOrWhiteSpace(file?.PrimaryName)) name = file!.PrimaryName!;
         return new PetRoster(name, primarySkin, clean);
     }
 
     private static PetRecord Clean(PetRecord r, string primarySkin, Func<string, bool> skinResolves)
     {
-        string skin = r.Skin is not null && Settings.SkinNames.IsValid(r.Skin) && Resolves(skinResolves, r.Skin)
+        string skin = r.Skin is not null && Settings.SkinNames.IsPetSkin(r.Skin) && Resolves(skinResolves, r.Skin)
             ? r.Skin : primarySkin;
         string? saved = null;
         if (r.NeedsSavedUtc is { Length: <= 64 } t
