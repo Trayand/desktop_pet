@@ -31,6 +31,17 @@ public class BubbleTextTests
     }
 
     [Fact]
+    public void RenderName_DrawsASanitisedNameAndIsNotCached()
+    {
+        var a = BubbleText.RenderName("Mochi", 1);
+        a.OpaqueBounds.Width.ShouldBeGreaterThan(0);
+        BubbleText.RenderName("Mochi", 1).ShouldNotBeSameAs(a);
+        // Control characters and blank names fall back instead of throwing.
+        BubbleText.RenderName("\u0001\n", 1).Width.ShouldBeGreaterThan(0);
+        BubbleText.RenderName(new string('x', 500), 1).Width.ShouldBeLessThan(BubbleText.RenderName(new string('W', 24), 1).Width + 40);
+    }
+
+    [Fact]
     public void RenderText_CachesPerKeyAndScale()
     {
         BubbleText.RenderText(BubbleKey.Yum, 1).ShouldBeSameAs(BubbleText.RenderText(BubbleKey.Yum, 1));

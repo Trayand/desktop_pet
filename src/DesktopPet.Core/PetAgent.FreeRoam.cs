@@ -158,6 +158,8 @@ public sealed partial class PetAgent
     {
         // Sometimes a walk ends on a nearby desktop icon instead (see PetAgent.IconRest.cs).
         if (!run && TryBeginIconRestWalk()) return;
+        // ... or on the top edge of an open window (see PetAgent.WindowRest.cs).
+        if (!run && TryBeginWindowRestWalk()) return;
         var scale = _sim.Scale;
         var dest = FreeBoundsHere() is { } b
             ? FreeRoam.PickDestination(b, _sim.Cx, _sim.FeetY, dir, distanceArt * scale, FreeRoam.MinWanderArt * scale, _rng)

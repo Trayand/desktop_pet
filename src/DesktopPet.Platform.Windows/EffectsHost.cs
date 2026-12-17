@@ -82,6 +82,33 @@ public sealed class EffectsHost : IDisposable
         }
     }
 
+    /// <summary>
+    /// ADR 0010: shows the pet's name for the normal bubble time. A direct user action, so it replaces a routine
+    /// bubble and ignores the routine limit; it never replaces the quit prompt. The name is not logged.
+    /// </summary>
+    public bool TryNameBubble(string name, TimeSpan now, PxRect petRect, PxRect workArea)
+    {
+        if (_disposed || _quit is not null) return false;
+        _limiter.TryShow(BubbleKey.Hi, now, critical: true, blocked: false);
+        CloseBubble(release: false);
+        try
+        {
+            var frame = BubbleText.RenderName(name, Scale);
+            var place = BubbleLayout.Place(petRect, workArea, frame.Width, frame.Height);
+            var w = BubbleWindow.Create(false);
+            _bubble = w;
+            w.Present(frame, place.TopLeft);
+            _bubbleFrame = frame;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            DesktopPet.Core.Logging.LocalLog.Default.Write("ERROR", "Name bubble failed", ex);
+            CloseBubble();
+            return false;
+        }
+    }
+
     private FrameBuffer? _bubbleFrame;
 
     public void Reposition(PxRect petRect, PxRect workArea)

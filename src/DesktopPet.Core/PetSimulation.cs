@@ -172,6 +172,12 @@ public sealed partial class PetSimulation
         return _t.JumpVxArt * Scale * t;
     }
 
+    /// <summary>
+    /// ADR-0012: while set, the airborne speed on each axis is held to this many physical px per second (a pet that grabbed the
+    /// cursor in a jump floats down with it instead of dropping faster than the cursor may follow). Null: normal physics.
+    /// </summary>
+    public double? AirSpeedCapPx { get; set; }
+
     /// <summary>0.4.0: the species' pace (SpeciesTraits.Speed), applied to every walk, run and free-roam goal.</summary>
     public double SpeedScale { get; set; } = 1;
 
@@ -351,6 +357,11 @@ public sealed partial class PetSimulation
         Vy += _t.GravityArt * Scale * h;
         var terminal = _t.TerminalVyArt * Scale;
         if (Vy > terminal) Vy = terminal;
+        if (AirSpeedCapPx is double cap && cap > 0)
+        {
+            Vy = Math.Clamp(Vy, -cap, cap);
+            Vx = Math.Clamp(Vx, -cap, cap);
+        }
 
         if (Vx != 0)
         {

@@ -41,6 +41,9 @@ public sealed unsafe class PetWindow : IDisposable
     public event Action<PxPoint>? MouseMoved;
     public event Action<PxPoint>? LeftButtonUp;
 
+    /// <summary>Raised on WM_RBUTTONUP. Takes no capture and changes no press state (ADR 0010).</summary>
+    public event Action? RightButtonUp;
+
     /// <summary>Raised on the first WM_MOUSEMOVE of a hover (D-08); re-armed after MouseLeft.</summary>
     public event Action? MouseEntered;
 
@@ -282,6 +285,9 @@ public sealed unsafe class PetWindow : IDisposable
                     try { u.RaiseUpOnce(); }
                     finally { PInvoke.ReleaseCapture(); }
                 }
+                return new LRESULT(0);
+            case PInvoke.WM_RBUTTONUP:
+                if (s_windows.TryGetValue((nint)hwnd.Value, out var r)) Safe(r.RightButtonUp);
                 return new LRESULT(0);
             case PInvoke.WM_CAPTURECHANGED:
                 // Capture lost (alt-tab, another window grabbed it): same as a button release, if still pressed.

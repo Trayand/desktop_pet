@@ -380,6 +380,7 @@ public sealed partial class PetController : IDisposable
     internal int HostSizeFor(int dpi) => SizeFor(dpi);
     internal bool HostTryShowBubble(PetInstance p, BubbleKey key, TimeSpan now, bool critical) => TryShowBubble(p, key, now, critical);
     internal bool HostRoutineBubbleBlocked(PetInstance p) => RoutineBubbleBlocked(p);
+    internal bool HostShowNameBubble(PetInstance p, TimeSpan now) => ShowNameBubble(p, now);
     internal ReactionCoordinator React => _react;
     internal ReactionSettings ReactSettings => _reactSettings;
     internal DisconnectLockFallback HostDisconnectFallback => _disconnectFallback;
@@ -965,6 +966,20 @@ public sealed partial class PetController : IDisposable
         var shown = p._fx.TryBubble(key, now, critical, critical ? false : RoutineBubbleBlocked(p), petRect, mon.WorkArea);
         if (shown) PlayTone(ToneKind.Bubble);
         return shown;
+    }
+
+    /// <summary>ADR 0010: right-click shows the pet's name. A direct user action, so the bubbles setting is ignored; hidden, paused, full-screen and dragging still block it.</summary>
+    private bool ShowNameBubble(PetInstance p, TimeSpan now)
+    {
+        if (p._dragging || p._drag.IsPressed || p._vis.IsHidden || p._paused || _pause.IsPaused) return false;
+        if (_fsMonitors.Count > 0) return false;
+        var rec = _roster.Entries.FirstOrDefault(r => r.Id == p.Id);
+        if (rec is null) return false;
+        var petRect = PxRect.FromTopLeft(p.TopLeft, p._size, p._size);
+        var mon = MonitorLayoutMath.FindMonitorForAnchor(_monitors, petRect.Center)
+                  ?? (_monitors.Count > 0 ? _monitors[0] : null);
+        if (mon is null) return false;
+        return p._fx.TryNameBubble(rec.Name ?? "", now, petRect, mon.WorkArea);
     }
 
     // ---------------------------------------------------------------- coarse reactions (REACT-01, plan 10-10)
@@ -1620,6 +1635,7 @@ public sealed partial class PetController : IDisposable
             ScheduleAll(); // a resting pet may now have to fall, or stop climbing
         }
         foreach (var p in _pets) WireIconRest(p); // whole desktop: icons to rest on, read lazily (a new pet included)
+        foreach (var p in _pets) WireWindowRest(p); // whole desktop: window tops to rest on, from the cached window list (ADR 0011)
 
         foreach (var p in _pets)
         {

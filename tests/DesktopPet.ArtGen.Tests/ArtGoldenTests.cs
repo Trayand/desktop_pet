@@ -213,7 +213,7 @@ public class ArtGoldenTests
     }
 
     [Fact]
-    public void Exe_update_goldens_writes_only_the_given_path_and_tests_never_touch_the_committed_file()
+    public async Task Exe_update_goldens_writes_only_the_given_path_and_tests_never_touch_the_committed_file()
     {
         var root = FindRepoRoot();
         var committedBefore = File.ReadAllBytes(GoldenPath());
@@ -230,10 +230,13 @@ public class ArtGoldenTests
             foreach (var a in new[] { "run", "--project", Path.Combine("tools", "DesktopPet.ArtGen"), "--", "--update-goldens", tmp })
                 psi.ArgumentList.Add(a);
             using var p = Process.Start(psi)!;
-            var stdout = p.StandardOutput.ReadToEndAsync();
-            var stderr = p.StandardError.ReadToEndAsync();
-            p.WaitForExit(180_000).ShouldBeTrue("exe did not finish");
-            p.ExitCode.ShouldBe(0, stdout.Result + stderr.Result);
+            var ct = TestContext.Current.CancellationToken;
+            var stdout = p.StandardOutput.ReadToEndAsync(ct);
+            var stderr = p.StandardError.ReadToEndAsync(ct);
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(180_000);
+            await p.WaitForExitAsync(limit.Token);
+            p.ExitCode.ShouldBe(0, await stdout + await stderr);
 
             File.Exists(tmp).ShouldBeTrue();
             GoldenHashes.Parse(File.ReadAllText(tmp)).ToDictionary(kv => kv.Key, kv => kv.Value)

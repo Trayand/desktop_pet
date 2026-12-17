@@ -202,6 +202,7 @@ internal sealed partial class PetInstance
 
     internal PetAgent Agent => _agent;
     private int _iconRests; // last logged PetAgent.IconRestCount
+    private int _windowRests; // last logged PetAgent.WindowRestCount
 
     // D-22 / D-38: this pet's request slot into the one merged loop request (bound by the coordinator after the loop exists).
     private LoopSlot _loop = null!;
@@ -317,6 +318,7 @@ internal sealed partial class PetInstance
                 }
                 HandleAgentEvents(now);
                 if (_agent.IconRestCount != _iconRests) { _iconRests = _agent.IconRestCount; DesktopPet.Core.Logging.LocalLog.Default.Write("INFO", "icon rest"); } // whole desktop; no icon name or position
+                if (_agent.WindowRestCount != _windowRests) { _windowRests = _agent.WindowRestCount; DesktopPet.Core.Logging.LocalLog.Default.Write("INFO", "window rest"); } // whole desktop; no window id, title or position
                 if (_agent.TakeHouseNapWish() is { } houseNap) _host.HostOfferHouseNap(this, houseNap, now);
                 var chasing = _agent.IsChasing; // D-06: start the chase cooldown once per chase
                 if (chasing && !_wasChasing) _follow.NoteChaseStarted(now);

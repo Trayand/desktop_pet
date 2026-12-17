@@ -4,12 +4,19 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 ### Added
+- **Right-click a pet to see its name** in a speech bubble (shown even when bubbles are off; not during full-screen apps or pause).
 - Eight new pets: **pig, elephant, turtle, duck, rabbit, frog, penguin and owl**, each with its own voice and habits (the turtle is slow and never jumps, the rabbit and frog jump a lot, the owl sleeps by day).
 - **Balloon house** (Settings, Appearance; off by default): the house floats while a pet sleeps inside.
+- Whole desktop mode: now and then a pet walks to the top edge of an open window and rests there, standing on it, then wanders on.
 
 ### Changed
 - You can have up to five pets (was three). CPU and memory use with five have not been measured.
+
+### Fixed
+- Cursor prank: the cursor now stays in the pet's mouth for every pet, at every size. The mouth is found on the pet's own body (no longer on whiskers, sparkles, ears, wings or flippers), the pet pauses briefly as it grabs, never carries the cursor faster than it may move, and a cursor caught mid-jump floats down with the pet instead of being dragged behind it.
 
 ## [0.3.1] - 2026-12-16
 
