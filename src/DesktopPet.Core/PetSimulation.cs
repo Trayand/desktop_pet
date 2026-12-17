@@ -172,9 +172,12 @@ public sealed partial class PetSimulation
         return _t.JumpVxArt * Scale * t;
     }
 
+    /// <summary>0.4.0: the species' pace (SpeciesTraits.Speed), applied to every walk, run and free-roam goal.</summary>
+    public double SpeedScale { get; set; } = 1;
+
     public void SetWalkIntent(double vxArt)
     {
-        _walkArt = double.IsFinite(vxArt) ? vxArt : 0;
+        _walkArt = double.IsFinite(vxArt) ? vxArt * SpeedScale : 0;
         ClearFreeGoal();
     }
 

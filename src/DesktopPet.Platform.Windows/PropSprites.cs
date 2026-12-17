@@ -8,7 +8,7 @@ namespace DesktopPet.Platform.Windows;
 /// Code-drawn house and bowl frames (D-21): original art, no asset files. Drawn in a 64-unit space scaled to the
 /// requested pixel size and bottom-anchored (the bottom edge is the feet line, D-11). Cached per (kind, state, size).
 /// </summary>
-public static class PropSprites
+public static partial class PropSprites
 {
     private const int MinSize = 16;
     private static readonly ConcurrentDictionary<(PropKind Kind, bool State, HouseGuest Guest, int Size), FrameBuffer> s_cache = new();
@@ -19,25 +19,61 @@ public static class PropSprites
         return s_cache.GetOrAdd((PropKind.House, occupied, occupied ? guest : HouseGuest.Cat, s), k => Render(k.Size, c => DrawHouse(c, occupied, k.Guest)));
     }
 
+    private static readonly ConcurrentDictionary<(bool Occupied, HouseGuest Guest, int Size), FrameBuffer> s_balloons = new();
+
+    /// <summary>0.4.0: the house with a bunch of balloons above it; twice as tall as the house, house at the bottom.</summary>
+    public static FrameBuffer BalloonHouse(int sizePx, bool occupied, HouseGuest guest = HouseGuest.Cat)
+    {
+        var s = Math.Max(1, sizePx);
+        return s_balloons.GetOrAdd((occupied, occupied ? guest : HouseGuest.Cat, s), k => Render(k.Size, c =>
+        {
+            DrawBalloons(c);
+            c.Translate(0, 64);
+            DrawHouse(c, k.Occupied, k.Guest);
+        }, k.Size * 2));
+    }
+
+    // Drawn in the 64 x 128 space: the strings meet at the roof peak (32, 74).
+    private static void DrawBalloons(SKCanvas c)
+    {
+        using var thread = Stroke(0xFF4A3322, 0.8f);
+        using var outline = Stroke(0xFF4A3322, 1.2f);
+        using var shine = Fill(0x99FFFFFF);
+        (float X, float Y, uint Argb)[] balloons =
+        [
+            (15, 30, 0xFF5B9BD5), (49, 30, 0xFF7CC576), (23, 16, 0xFFF4C542), (41, 15, 0xFFB57EDC), (32, 34, 0xFFE2574C),
+        ];
+        foreach (var (x, y, argb) in balloons)
+        {
+            c.DrawLine(x, y + 12, 32, 74, thread);
+            using var fill = Fill(argb);
+            var oval = new SKRect(x - 10, y - 12, x + 10, y + 12);
+            c.DrawOval(oval, fill);
+            c.DrawOval(oval, outline);
+            c.DrawCircle(x - 4, y - 5, 2.4f, shine);
+        }
+    }
+
     public static FrameBuffer Bowl(int sizePx, bool full)
     {
         var s = Math.Max(MinSize, sizePx);
         return s_cache.GetOrAdd((PropKind.Bowl, full, HouseGuest.Cat, s), k => Render(k.Size, c => DrawBowl(c, full)));
     }
 
-    private static FrameBuffer Render(int size, Action<SKCanvas> draw)
+    private static FrameBuffer Render(int size, Action<SKCanvas> draw, int? tall = null)
     {
-        var info = new SKImageInfo(size, size, SKColorType.Bgra8888, SKAlphaType.Premul);
+        var height = tall ?? size;
+        var info = new SKImageInfo(size, height, SKColorType.Bgra8888, SKAlphaType.Premul);
         using var surface = SKSurface.Create(info);
         var canvas = surface.Canvas;
         canvas.Clear(SKColors.Transparent);
         canvas.Scale(size / 64f);
         draw(canvas);
         canvas.Flush();
-        var bytes = new byte[size * size * 4];
+        var bytes = new byte[size * height * 4];
         using var pixmap = surface.PeekPixels();
         System.Runtime.InteropServices.Marshal.Copy(pixmap.GetPixels(), bytes, 0, bytes.Length);
-        return new FrameBuffer { Width = size, Height = size, Bgra = bytes, OpaqueBounds = ComputeBounds(bytes, size, size) };
+        return new FrameBuffer { Width = size, Height = height, Bgra = bytes, OpaqueBounds = ComputeBounds(bytes, size, height) };
     }
 
     internal static PxRect ComputeBounds(byte[] bgra, int w, int h)
@@ -99,6 +135,14 @@ public static class PropSprites
                 case HouseGuest.Dog: DrawSleepingDog(c); break;
                 case HouseGuest.Gecko: DrawSleepingGecko(c); break;
                 case HouseGuest.Goose: DrawSleepingGoose(c); break;
+                case HouseGuest.Pig: DrawSleepingPig(c); break;
+                case HouseGuest.Elephant: DrawSleepingElephant(c); break;
+                case HouseGuest.Turtle: DrawSleepingTurtle(c); break;
+                case HouseGuest.Duck: DrawSleepingDuck(c); break;
+                case HouseGuest.Rabbit: DrawSleepingRabbit(c); break;
+                case HouseGuest.Frog: DrawSleepingFrog(c); break;
+                case HouseGuest.Penguin: DrawSleepingPenguin(c); break;
+                case HouseGuest.Owl: DrawSleepingOwl(c); break;
             }
             using var z = Stroke(0xFFDDEBFF, 1.8f);
             using var zo = Stroke(0xFF3A4A66, 3.4f);

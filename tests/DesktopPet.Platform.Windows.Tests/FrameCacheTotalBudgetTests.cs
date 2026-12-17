@@ -50,10 +50,10 @@ public class FrameCacheTotalBudgetTests
     [Fact]
     public void Policy_OnePetKeeps40MiB_AndSumNeverExceedsTotal()
     {
-        FrameBudgetPolicy.TotalBytes.ShouldBe(96 * MiB);
+        FrameBudgetPolicy.TotalBytes.ShouldBe(160 * MiB);
         FrameBudgetPolicy.PerCacheBytes(1).ShouldBe(40 * MiB);
         FrameBudgetPolicy.PerCacheBytes(0).ShouldBe(FrameBudgetPolicy.PerCacheBytes(1));
-        FrameBudgetPolicy.PerCacheBytes(3).ShouldBe(32 * MiB);
+        FrameBudgetPolicy.PerCacheBytes(5).ShouldBe(32 * MiB);
         for (var n = 1; n <= 5; n++)
             (FrameBudgetPolicy.PerCacheBytes(n) * n).ShouldBeLessThanOrEqualTo(FrameBudgetPolicy.TotalBytes);
     }

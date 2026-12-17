@@ -26,6 +26,9 @@ public static class PetPalette
             ['s'] = 0xFF98A1B0, // goose darker grey (feather lines, far wing)
             ['N'] = 0xFFF79A2C, // goose beak and feet orange
             ['n'] = 0xFFCC6A1C, // goose orange shade (lower beak, far foot)
+            ['V'] = 0xFF7CC34A, // frog and turtle green
+            ['v'] = 0xFF4F8F3A, // green shade
+            ['M'] = 0xFFB5E07A, // light green
         };
         return d;
     }

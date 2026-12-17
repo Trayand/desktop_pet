@@ -1,0 +1,25 @@
+namespace DesktopPet.Core;
+
+/// <summary>
+/// 0.4.0: how a species moves. Speed scales every walk and run; the other values scale how often the pet picks that
+/// behaviour on its own (0 = never). The five older species keep the neutral values.
+/// </summary>
+public readonly record struct SpeciesTraits(double Speed = 1, double Run = 1, double Sit = 1, double Sleep = 1,
+    double Jump = 1, double Climb = 1)
+{
+    public static SpeciesTraits Neutral { get; } = new(Speed: 1);
+
+    /// <summary><paramref name="hour"/> is the local hour: the owl sleeps by day and wakes at night.</summary>
+    public static SpeciesTraits For(HouseGuest species, int hour) => species switch
+    {
+        HouseGuest.Pig => new(Speed: 0.85, Run: 0.6, Sleep: 1.6, Jump: 0.4, Climb: 0),
+        HouseGuest.Elephant => new(Speed: 0.7, Run: 0.4, Jump: 0, Climb: 0),
+        HouseGuest.Turtle => new(Speed: 0.6, Run: 0, Sit: 2.5, Sleep: 1.5, Jump: 0, Climb: 0),
+        HouseGuest.Duck => new(Speed: 0.8, Run: 0.8, Jump: 0.6, Climb: 0),
+        HouseGuest.Rabbit => new(Speed: 1.25, Run: 1.6, Sleep: 0.8, Jump: 3, Climb: 0),
+        HouseGuest.Frog => new(Speed: 0.75, Run: 0.5, Sit: 2.5, Jump: 4, Climb: 0.5),
+        HouseGuest.Penguin => new(Speed: 0.7, Run: 1.4, Jump: 0.4, Climb: 0),
+        HouseGuest.Owl => new(Speed: 0.9, Run: 0.5, Sit: 2, Sleep: hour is >= 8 and < 18 ? 3 : 0.2, Jump: 1.5, Climb: 1.5),
+        _ => Neutral,
+    };
+}

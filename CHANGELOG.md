@@ -5,6 +5,15 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Eight new pets: **pig, elephant, turtle, duck, rabbit, frog, penguin and owl**, each with its own voice and habits (the turtle is slow and never jumps, the rabbit and frog jump a lot, the owl sleeps by day).
+- **Balloon house** (Settings, Appearance; off by default): the house floats while a pet sleeps inside.
+
+### Changed
+- You can have up to five pets (was three). CPU and memory use with five have not been measured.
+
+## [0.3.1] - 2026-12-16
+
+### Added
 - Settings, Appearance: **Show the house** and **Show the food bowl** (both on by default). A hidden bowl still appears while it holds food; a pet cannot sleep in a hidden house.
 - Tray: **Play sounds** can be switched on and off; switching it on plays the pet's voice once, so you know sound works.
 - Tray: **Restart to update** appears when a new version has been downloaded.

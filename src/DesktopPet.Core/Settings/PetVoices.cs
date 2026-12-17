@@ -1,7 +1,7 @@
 namespace DesktopPet.Core.Settings;
 
 /// <summary>One voice per built-in species. Silent = a skin pack: no vocal sounds, only the plain effect sounds.</summary>
-public enum PetVoice { Silent, Cat, Hamster, Dog, Gecko, Goose }
+public enum PetVoice { Silent, Cat, Hamster, Dog, Gecko, Goose, Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin, Owl }
 
 /// <summary>Something happened that may make a sound. Eat and the bubble blip keep their original tones.</summary>
 public enum SoundCue
@@ -34,6 +34,14 @@ public static class PetVoices
         "builtin:dog" => PetVoice.Dog,
         "builtin:gecko" => PetVoice.Gecko,
         "builtin:goose" => PetVoice.Goose,
+        "builtin:pig" => PetVoice.Pig,
+        "builtin:elephant" => PetVoice.Elephant,
+        "builtin:turtle" => PetVoice.Turtle,
+        "builtin:duck" => PetVoice.Duck,
+        "builtin:rabbit" => PetVoice.Rabbit,
+        "builtin:frog" => PetVoice.Frog,
+        "builtin:penguin" => PetVoice.Penguin,
+        "builtin:owl" => PetVoice.Owl,
         _ => PetVoice.Silent,
     };
 
@@ -73,6 +81,15 @@ public static class PetVoices
                 PetVoice.Hamster => ToneKind.SqueakGreet,
                 PetVoice.Dog => ToneKind.WoofGreet,
                 PetVoice.Gecko => ToneKind.ChirpGreet,
+                PetVoice.Goose => ToneKind.HonkGreet,
+                PetVoice.Pig => ToneKind.PigGreet,
+                PetVoice.Elephant => ToneKind.ElephantGreet,
+                PetVoice.Turtle => ToneKind.TurtleGreet,
+                PetVoice.Duck => ToneKind.DuckGreet,
+                PetVoice.Rabbit => ToneKind.RabbitGreet,
+                PetVoice.Frog => ToneKind.FrogGreet,
+                PetVoice.Penguin => ToneKind.PenguinGreet,
+                PetVoice.Owl => ToneKind.OwlGreet,
                 _ => ToneKind.HonkGreet,
             },
             SoundCue.IdleCall => Call(voice),
@@ -87,6 +104,15 @@ public static class PetVoices
         PetVoice.Hamster => ToneKind.Squeak,
         PetVoice.Dog => ToneKind.Woof,
         PetVoice.Gecko => ToneKind.Chirp,
+        PetVoice.Goose => ToneKind.Honk,
+        PetVoice.Pig => ToneKind.PigCall,
+        PetVoice.Elephant => ToneKind.ElephantCall,
+        PetVoice.Turtle => ToneKind.TurtleCall,
+        PetVoice.Duck => ToneKind.DuckCall,
+        PetVoice.Rabbit => ToneKind.RabbitCall,
+        PetVoice.Frog => ToneKind.FrogCall,
+        PetVoice.Penguin => ToneKind.PenguinCall,
+        PetVoice.Owl => ToneKind.OwlCall,
         _ => ToneKind.Honk,
     };
 }

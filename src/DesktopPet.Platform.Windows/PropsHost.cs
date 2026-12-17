@@ -108,7 +108,7 @@ public sealed class PropsHost : IDisposable
         }
 
         var cx = r.TopLeft.X + p.Size / 2.0;
-        var feet = r.TopLeft.Y + (double)p.Size;
+        var feet = r.TopLeft.Y + (double)FrameFor(p).Height;
         var mon = MonitorLayoutMath.FindMonitorForAnchor(_monitors,
             new PxPoint((int)Math.Round(cx, MidpointRounding.AwayFromZero), (int)Math.Round(feet - p.Size / 2.0, MidpointRounding.AwayFromZero)));
         if (mon is not null)
@@ -141,6 +141,29 @@ public sealed class PropsHost : IDisposable
     private bool IsShown(PropState p) => p.Window.IsVisible;
 
     private bool _showHouse = true, _showBowl = true;
+
+    // 0.4.0 balloon house: while a pet sleeps inside, the house hangs above its spot. The spot itself (Cx, FeetY,
+    // and so the pets' target) stays on the ground.
+    private readonly BalloonLift _lift = new();
+    private readonly Stopwatch _liftClock = Stopwatch.StartNew();
+    private bool _balloons, _liftPending;
+
+    private bool Flying(PropState p) =>
+        p.Kind == PropKind.House && (_lift.At(_liftClock.Elapsed) > 0 || _lift.IsMoving(_liftClock.Elapsed));
+
+    /// <summary>The "Balloon house" setting.</summary>
+    public void SetBalloons(bool on)
+    {
+        if (_disposed || _balloons == on) return;
+        _balloons = on;
+        UpdateLift();
+    }
+
+    private void UpdateLift()
+    {
+        _lift.SetUp(_balloons && _house.Flag, _liftClock.Elapsed);
+        if (_lift.IsMoving(_liftClock.Elapsed)) _liftPending = true;
+    }
 
     /// <summary>0.3.1: a hidden bowl still appears while it holds food, so "Feed the pet" keeps working.</summary>
     private bool Wanted(PropState p) => p.Kind == PropKind.House ? _showHouse : _showBowl || p.Flag;
@@ -212,18 +235,29 @@ public sealed class PropsHost : IDisposable
         p.Placed = true;
     }
 
-    private static FrameBuffer FrameFor(PropState p) =>
+    private FrameBuffer FrameFor(PropState p) =>
+        Flying(p) ? PropSprites.BalloonHouse(p.Size, p.Flag, p.Guest) : GroundFrame(p);
+
+    private static FrameBuffer GroundFrame(PropState p) =>
         p.Kind == PropKind.House ? PropSprites.House(p.Size, p.Flag, p.Guest) : PropSprites.Bowl(p.Size, p.Flag);
 
     private static int BodyWidthFor(PropState p)
     {
-        var w = FrameFor(p).OpaqueBounds.Width;
+        var w = GroundFrame(p).OpaqueBounds.Width;
         return w <= 0 ? p.Size : Math.Clamp(w, Math.Min(8, p.Size), p.Size);
     }
 
-    private static PxPoint TopLeftOf(PropState p) =>
-        new((int)Math.Round(p.Cx - p.Size / 2.0, MidpointRounding.AwayFromZero),
-            (int)Math.Round(p.FeetY - p.Size, MidpointRounding.AwayFromZero));
+    private PxPoint TopLeftOf(PropState p)
+    {
+        var y = p.FeetY - p.Size;
+        if (Flying(p))
+        {
+            var top = MonitorOf(p)?.Bounds.Top ?? 0;
+            y = p.FeetY - 2 * p.Size - BalloonLift.Altitude(_lift.At(_liftClock.Elapsed), p.Size, p.FeetY, top);
+        }
+        return new((int)Math.Round(p.Cx - p.Size / 2.0, MidpointRounding.AwayFromZero),
+            (int)Math.Round(y, MidpointRounding.AwayFromZero));
+    }
 
     private void Draw(PropState p)
     {
@@ -290,6 +324,7 @@ public sealed class PropsHost : IDisposable
         if (_disposed || (_house.Flag == occupied && _house.Guest == guest)) return;
         _house.Flag = occupied;
         _house.Guest = guest;
+        UpdateLift();
         if (_initialized && IsShown(_house)) Draw(_house);
     }
 
@@ -393,15 +428,24 @@ public sealed class PropsHost : IDisposable
 
     /// <summary>True only while a glide runs or a drag is in progress on a visible prop.</summary>
     public bool IsAnimating => !_disposed &&
-        (((_house.Gliding || _house.Dragging) && !_house.Gate.IsHidden) ||
+        (((_house.Gliding || _house.Dragging || _liftPending) && !_house.Gate.IsHidden) ||
          ((_bowl.Gliding || _bowl.Dragging) && !_bowl.Gate.IsHidden));
 
     /// <summary>Advances any running glide; driven by the controller tick (no timer here).</summary>
     public void Step()
     {
         if (_disposed) return;
+        StepLift();
         StepProp(_house);
         StepProp(_bowl);
+    }
+
+    // Draws each step of a rise or a landing, including the last one.
+    private void StepLift()
+    {
+        if (!_liftPending || _house.Gate.IsHidden) return;
+        _liftPending = _lift.IsMoving(_liftClock.Elapsed);
+        if (_initialized && !_house.Dragging && !_house.Gliding && IsShown(_house)) Draw(_house);
     }
 
     private void StepProp(PropState p)
