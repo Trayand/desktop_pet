@@ -272,4 +272,83 @@ public class PetAgentCursorPrankTests
         a.BeginCursorPrank(960, 2, Radius).ShouldBeFalse(); // above the work area top: the head never gets there
         a.BeginCursorPrank(4000, 500, Radius).ShouldBeFalse(); // another monitor (outside every work area)
     }
+
+    // ---- ADR-0012: the cursor keeps matching the picture ----
+
+    private static (PetAgent A, PetSimulation S) PlatformAt(double scale, HouseGuest species)
+    {
+        var (a, s) = PetAgentTests.Make(PetAgentTests.Single(), 3, 600, 1032, scale);
+        for (var i = 0; i < 4000 && s.State != MotionState.Grounded; i++) a.Tick(Dt);
+        a.PlanOverride = _ => new BehaviorPlan(Behavior.Idle, 0, 0, TimeSpan.FromSeconds(300));
+        a.SetSpecies(SpeciesTraits.For(species, 21));
+        a.Reset();
+        a.SetPrankMouth(Fwd * scale, Up * scale);
+        return (a, s);
+    }
+
+    [Theory]
+    [InlineData(1.0, HouseGuest.Cat)]
+    [InlineData(2.25, HouseGuest.Rabbit)] // 150 % display scale, 150 % pet, the fastest species: 366 px/s before ADR-0012
+    [InlineData(3.0, HouseGuest.Cat)]     // 200 % display scale, 150 % pet: 390 px/s before ADR-0012
+    [InlineData(4.5, HouseGuest.Rabbit)]
+    public void The_carry_walk_never_outpaces_the_cursor_step(double scale, HouseGuest species)
+    {
+        var (a, s) = PlatformAt(scale, species);
+        a.BeginCursorPrank(s.Cx + Fwd * scale, 1032 - Up * scale, Radius * scale).ShouldBeTrue();
+        a.CursorPrank.ShouldBe(CursorPrankStage.Wait);
+        a.BeginPrankCarry();
+        var x = s.Cx;
+        var maxStep = 0.0;
+        for (var i = 0; i < 60 && a.CursorPrank == CursorPrankStage.Carry; i++)
+        {
+            a.Tick(0.033);
+            maxStep = Math.Max(maxStep, Math.Abs(s.Cx - x));
+            x = s.Cx;
+        }
+        maxStep.ShouldBeGreaterThan(0);
+        maxStep.ShouldBeLessThanOrEqualTo(PetAgent.PrankCarryMaxPxPerSecond * 0.033 + 0.5);
+        (PetAgent.PrankCarryMaxPxPerSecond * 0.033).ShouldBeLessThan(CursorGrabMachine.PullStepPx);
+    }
+
+    [Fact]
+    public void After_the_grab_the_pet_holds_still_in_its_run_pose_before_it_walks_off()
+    {
+        var (a, s) = Platform();
+        a.BeginCursorPrank(800, 1032 - Up, Radius).ShouldBeTrue();
+        RunUntil(a, () => a.CursorPrank == CursorPrankStage.Wait);
+        RunUntil(a, () => false, 0.4); // the arrival's leftover speed settles
+        a.CursorPrank.ShouldBe(CursorPrankStage.Wait);
+        var x0 = s.Cx;
+        a.BeginPrankCarry();
+        a.View.Anim.ShouldBe("run");
+        RunUntil(a, () => false, PetAgent.PrankGripSeconds - 0.02);
+        s.Cx.ShouldBe(x0, 0.5); // the grip: the cursor settles into the run pose's mouth first
+        RunUntil(a, () => false, 0.2);
+        s.Cx.ShouldBeGreaterThan(x0 + 2);
+    }
+
+    [Fact]
+    public void A_grab_in_the_air_stops_the_rise_and_floats_down_no_faster_than_the_cursor_step()
+    {
+        var (a, s) = PlatformAt(3.0, HouseGuest.Cat);
+        var rise = 0.4 * s.JumpHeightPx;
+        double cx = 760, cy = 1032 - Up * 3 - rise;
+        a.BeginCursorPrank(cx, cy, Radius * 3).ShouldBeTrue();
+        RunUntil(a, () => a.CursorPrank == CursorPrankStage.Jump && s.Vy < -100);
+        a.CursorPrank.ShouldBe(CursorPrankStage.Jump);
+        a.BeginPrankCarry();
+        a.CursorPrank.ShouldBe(CursorPrankStage.CarryAir);
+        s.Vy.ShouldBe(0); // caught: no longer rising at jump speed
+        var y = s.FeetY;
+        for (var i = 0; i < 200 && a.CursorPrank == CursorPrankStage.CarryAir; i++)
+        {
+            a.Tick(0.033);
+            Math.Abs(s.FeetY - y).ShouldBeLessThanOrEqualTo(PetAgent.PrankCarryMaxPxPerSecond * 0.033 + 0.5);
+            y = s.FeetY;
+        }
+        a.CursorPrank.ShouldBe(CursorPrankStage.Carry);
+        s.AirSpeedCapPx.ShouldNotBeNull();
+        a.Tick(0.033);
+        s.AirSpeedCapPx.ShouldBeNull(); // normal physics again once the pet is down
+    }
 }

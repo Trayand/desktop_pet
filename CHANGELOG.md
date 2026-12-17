@@ -15,6 +15,9 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 ### Changed
 - You can have up to five pets (was three). CPU and memory use with five have not been measured.
 
+### Fixed
+- Cursor prank: the cursor now stays in the pet's mouth for every pet, at every size. The mouth is found on the pet's own body (no longer on whiskers, sparkles, ears, wings or flippers), the pet pauses briefly as it grabs, never carries the cursor faster than it may move, and a cursor caught mid-jump floats down with the pet instead of being dragged behind it.
+
 ## [0.3.1] - 2026-12-16
 
 ### Added

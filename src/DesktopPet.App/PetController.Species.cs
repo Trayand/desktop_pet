@@ -15,6 +15,11 @@ public sealed partial class PetController
         if (!_traitsStale && hour == _traitsHour) return;
         _traitsStale = false;
         _traitsHour = hour;
-        foreach (var p in _pets) p.Agent.SetSpecies(SpeciesTraits.For(SpeciesOf(p.Id), hour));
+        foreach (var p in _pets)
+        {
+            var species = SpeciesOf(p.Id);
+            p.Agent.SetSpecies(SpeciesTraits.For(species, hour));
+            p.SetMouthSpecies(species); // ADR-0012: the cursor prank's mouth band
+        }
     }
 }

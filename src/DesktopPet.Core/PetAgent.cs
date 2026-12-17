@@ -434,6 +434,8 @@ public sealed partial class PetAgent
         _now += dtSeconds;
         if (Phase is AgentPhase.Frozen or AgentPhase.Held) { LastEvents = SimEvents.None; LastImpactSpeedArt = 0; return; }
 
+        // ADR-0012: carrying the cursor through the air, the pet comes down no faster than the cursor may follow.
+        _sim.AirSpeedCapPx = _prankStage == CursorPrankStage.CarryAir ? PrankCarryMaxPxPerSecond : null;
         var r = _sim.Step(dtSeconds);
         LastEvents = r.Events;
         LastImpactSpeedArt = r.ImpactSpeedArt;

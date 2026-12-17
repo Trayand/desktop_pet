@@ -1,4 +1,4 @@
-namespace DesktopPet.Core;
+﻿namespace DesktopPet.Core;
 
 /// <summary>Where the pet is in the cursor prank (see <see cref="PetAgent.BeginCursorPrank"/>).</summary>
 public enum CursorPrankStage
@@ -35,12 +35,28 @@ public sealed partial class PetAgent
     /// <summary>The carry walk: speed, length in body widths, and the longest it may take (inside the 2 s carry cap).</summary>
     public const double PrankCarrySpeedArt = BehaviorSelector.RunSpeedArt, PrankCarryBodies = 3, PrankCarryMaxSeconds = 1.6;
 
+    /// <summary>
+    /// ADR-0012: the carry walk never goes faster than this on screen (physical px per second): 9 px per 33 ms prank tick, so the
+    /// cursor (at most <see cref="Prank.CursorGrabMachine.PullStepPx"/> per tick) always keeps up with the mouth, with room left for
+    /// the head's bob. Before 0.4.1 a large pet (200 % display scale with the 150 % pet size) or a fast species (the rabbit)
+    /// walked away from the cursor it was carrying.
+    /// </summary>
+    public const double PrankCarryMaxPxPerSecond = 9 / 0.033;
+
+    /// <summary>ADR-0012: after the grab the pet takes the run pose on the spot this long before it walks off with the cursor.</summary>
+    public const double PrankGripSeconds = 0.15;
+
+    /// <summary>The carry walk speed in art px per second for this pet's size and species pace (see <see cref="PrankCarryMaxPxPerSecond"/>).</summary>
+    public double PrankCarrySpeedFor() =>
+        Math.Min(PrankCarrySpeedArt, PrankCarryMaxPxPerSecond / Math.Max(1e-6, _sim.Scale * Math.Max(1e-6, _sim.SpeedScale)));
+
     /// <summary>Waits: for the grab after arriving, for the end after the carry walk, and the hold when there is no room to walk.</summary>
     public const double PrankWaitSeconds = 1.0, PrankDoneSeconds = 2.0, PrankHoldSeconds = 0.8, PrankCheerSeconds = 1.2;
 
     private CursorPrankStage _prankStage;
     private double _prankEnd;
     private bool _prankJump, _prankWalked, _prankHolding;
+    private double _prankGoAt, _prankGoSpeed; // the carry walk waiting for the grip (speed 0: none pending)
     private double _mouthFwd = double.NaN, _mouthUp = double.NaN;
 
     /// <summary>The pet's current cursor-prank stage (None when no prank).</summary>
@@ -135,7 +151,10 @@ public sealed partial class PetAgent
         _sim.SetWalkIntent(0);
         if (_sim.State != MotionState.Grounded)
         {
-            _prankStage = CursorPrankStage.CarryAir; // a grab from a jump: down it comes with the cursor, then the walk
+            // A grab from a jump: the pet catches the cursor and stops in the air (ADR-0012: a mouth still rising at full jump
+            // speed would leave the cursor behind), then floats down with it, no faster than the cursor may follow, then walks.
+            if (_sim.State == MotionState.Airborne) _sim.Release(0, 0, false);
+            _prankStage = CursorPrankStage.CarryAir;
             return;
         }
         StartCarryWalk();
@@ -196,7 +215,15 @@ public sealed partial class PetAgent
                     SetAnim("fall");
                     return true;
                 }
-                if (_now >= _prankEnd || (!_prankHolding && (Reached() || (r.Events & SimEvents.HitWall) != 0))) FinishCarry();
+                if (_prankGoSpeed > 0 && _now >= _prankGoAt)
+                {
+                    // The grip is done: off it goes with the cursor.
+                    if (FreeRoaming) _sim.SetFreeGoal(_target, _sim.FeetY, _prankGoSpeed);
+                    else _sim.SetWalkIntent(_walkDir * _prankGoSpeed);
+                    _prankGoSpeed = 0;
+                    return true;
+                }
+                if (_now >= _prankEnd || (!_prankHolding && _prankGoSpeed <= 0 && (Reached() || (r.Events & SimEvents.HitWall) != 0))) FinishCarry();
                 return true;
             case CursorPrankStage.Done:
                 if (_now >= _prankEnd) return GiveUpPrank(); // the end never came: resume normally
@@ -230,10 +257,12 @@ public sealed partial class PetAgent
     {
         _prankWalked = true;
         _prankHolding = false;
+        _prankGoSpeed = 0;
         _prankStage = CursorPrankStage.Carry;
         _prankEnd = _now + PrankCarryMaxSeconds;
         var face = _facingLeft ? -1 : 1;
-        var want = Math.Min(PrankCarryBodies * _sim.BodyWidthPx, PrankCarrySpeedArt * _sim.Scale * PrankCarryMaxSeconds * 0.9);
+        var speedArt = PrankCarrySpeedFor();
+        var want = Math.Min(PrankCarryBodies * _sim.BodyWidthPx, speedArt * _sim.Scale * _sim.SpeedScale * PrankCarryMaxSeconds * 0.9);
         var dir = face;
         var room = CarryRoom(dir, want);
         if (room < _sim.BodyWidthPx)
@@ -251,8 +280,11 @@ public sealed partial class PetAgent
         }
         _walkDir = dir;
         _target = _sim.Cx + dir * room;
-        if (FreeRoaming) _sim.SetFreeGoal(_target, _sim.FeetY, PrankCarrySpeedArt);
-        else _sim.SetWalkIntent(dir * PrankCarrySpeedArt);
+        // ADR-0012: the grip. The pet takes the run pose on the spot first, so the cursor settles into the new pose's mouth
+        // (in bounded steps) before the walk adds its own motion; the walk starts PrankGripSeconds later in TickCursorPrank.
+        _sim.SetWalkIntent(0);
+        _prankGoAt = _now + PrankGripSeconds;
+        _prankGoSpeed = speedArt;
         Phase = AgentPhase.Running;
         SetAnim("run");
     }

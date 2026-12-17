@@ -979,7 +979,7 @@ public sealed partial class PetController : IDisposable
         var mon = MonitorLayoutMath.FindMonitorForAnchor(_monitors, petRect.Center)
                   ?? (_monitors.Count > 0 ? _monitors[0] : null);
         if (mon is null) return false;
-        return p._fx.TryNameBubble(rec.Name, now, petRect, mon.WorkArea);
+        return p._fx.TryNameBubble(rec.Name ?? "", now, petRect, mon.WorkArea);
     }
 
     // ---------------------------------------------------------------- coarse reactions (REACT-01, plan 10-10)
