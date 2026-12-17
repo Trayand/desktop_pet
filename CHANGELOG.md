@@ -4,6 +4,11 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-18
+
+### Changed
+- **Balloon house** (Settings, Look; off by default) now floats around the desktop on five balloons; a pet that comes close or goes in pops them and the house drops, and the balloons slowly grow back before it floats again (ADR 0015).
+
 ## [0.4.2] - 2026-12-18
 
 ### Changed

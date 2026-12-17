@@ -329,6 +329,7 @@ public sealed partial class PetController : IDisposable
             ApplySettings(ctorSettings); // D-12: single apply entry point
             _props.BowlClicked += () => Guarded("Bowl click failed", OnBowlClicked);
             _props.HouseClicked += () => Guarded("House click failed", OnHouseClicked);
+            _props.BalloonsPopped += () => Guarded("Balloon pop failed", OnBalloonsPopped);
             _tracker = new WindowTracker(() => _proc.Elapsed, LocalLog.Default);
             _tracker.PendingChanged += () => ScheduleAll(); // wake a resting pet for the debounce (D-10)
             _tracker.RiddenWindowMoved += OnRiddenMoved;
@@ -775,6 +776,7 @@ public sealed partial class PetController : IDisposable
             TickSounds(now); // PetController.Sounds.cs: snores and rare idle calls ride this tick; nothing when sounds are off
 
             PumpPranks();
+            TickBalloonPets(); // PetController.Balloons.cs: nothing while the balloon house is off
             _props?.Step();
             if (_diagOn) RaiseDiagnostics();
         }

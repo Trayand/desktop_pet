@@ -1,6 +1,6 @@
 # ADR 0008: Balloon house
 
-Status: accepted (0.4.0)
+Status: accepted (0.4.0); the lift part is superseded by ADR 0015 (the house floats, pops and regrows).
 
 ## Context
 A user asked for a house that flies with balloons.
