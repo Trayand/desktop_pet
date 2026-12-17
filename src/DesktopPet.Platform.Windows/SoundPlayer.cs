@@ -61,6 +61,24 @@ public sealed unsafe class SoundPlayer : IDisposable
         catch (Exception ex) { Warn(ex); }
     }
 
+    /// <summary>
+    /// 0.4.1: the "Test sound" button. Plays one short tone now, whatever the on/off switch or the silence gates say, and
+    /// reports whether Windows accepted it. Uses the real PlaySound (never the test seam) so the answer is about this PC.
+    /// </summary>
+    public bool PlayTest()
+    {
+        try
+        {
+            if (_disposed) return false;
+            var wav = Pin(ToneSynth.Build(ToneKind.Petting, Volume > 0 ? Volume : 50));
+            _lastTest = wav; // stays alive while it plays
+            return RealPlay(wav);
+        }
+        catch (Exception ex) { Warn(ex); return false; }
+    }
+
+    private byte[]? _lastTest;
+
     public void Stop()
     {
         try { _backend(null); }
@@ -95,6 +113,8 @@ public sealed unsafe class SoundPlayer : IDisposable
         catch { /* never fatal */ }
     }
 
+    private static bool _warnedRefused;
+
     private static void RealBackend(byte[]? wav)
     {
         if (wav is null)
@@ -102,10 +122,21 @@ public sealed unsafe class SoundPlayer : IDisposable
             PInvoke.PlaySound(default(PCWSTR), default(HMODULE), 0);
             return;
         }
+        // 0.4.1: a refused sound used to vanish without a trace. Log it once (no content, no names).
+        if (!RealPlay(wav) && !_warnedRefused)
+        {
+            _warnedRefused = true;
+            try { LocalLog.Default.Write("WARN", "Windows refused to play a sound (PlaySound returned false)"); }
+            catch { /* never fatal */ }
+        }
+    }
+
+    private static bool RealPlay(byte[] wav)
+    {
         fixed (byte* p = wav)
         {
-            PInvoke.PlaySound(new PCWSTR((char*)p), default(HMODULE),
-                SND_FLAGS.SND_MEMORY | SND_FLAGS.SND_ASYNC | SND_FLAGS.SND_NODEFAULT);
+            return PInvoke.PlaySound(new PCWSTR((char*)p), default(HMODULE),
+                SND_FLAGS.SND_MEMORY | SND_FLAGS.SND_ASYNC | SND_FLAGS.SND_NODEFAULT).Value != 0;
         }
     }
 }

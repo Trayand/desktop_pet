@@ -129,7 +129,7 @@ See `PRIVACY.md` for exactly what is read (draft wording, not yet approved).
 
 ## Sounds
 
-The tray menu item **Play sounds** switches them on and off too. Switching them on plays the pet's voice once; if you hear nothing then, check the Windows volume mixer and the output device. Sounds stay silent while any monitor has a full-screen app, while paused or locked, and in a remote session.
+The tray menu item **Play sounds** switches them on and off too. Switching them on plays the pet's voice once; if you hear nothing then, check the Windows volume mixer and the output device. Sounds stay silent while any monitor has a full-screen app, while paused or locked, and in a remote session. In Settings, **Test sound** plays one short tone now whatever the switch says, and the line under it tells you whether sounds are on or why they are silent (off, volume 0, full-screen app, pause or lock, remote session).
 
 Sounds are **off by default**. Turn them on with **Play sounds** in Settings (Sound); the **Volume** slider sets how loud every sound is. All sounds are short, cute chiptune-style sounds made by the app itself (no recorded audio, nothing downloaded). Covered by automated tests only; nobody has listened to them on real speakers yet.
 

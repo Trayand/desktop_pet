@@ -4,6 +4,9 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+- Settings, Sound: a **Test sound** button and a line that says whether sounds are on or why they are silent right now (off, volume 0, full-screen app, pause or lock, remote session). A refused sound is logged once.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added

@@ -180,6 +180,10 @@ internal sealed class SettingsHost : ISettingsHost
 
     // ---- Pets section (plan 11-12). The coordinator API of PetController.Roster.cs is used as is.
 
+    public string SoundStatusText => _pet()?.SoundStatusText() ?? "";
+
+    public string TestSound() => _pet()?.TestSound() ?? "";
+
     public IReadOnlyList<PetListItem> Pets => _pet()?.Pets ?? Array.Empty<PetListItem>();
 
     public int MaxPets => _pet()?.MaxPets ?? PetLimits.MaxPets;
