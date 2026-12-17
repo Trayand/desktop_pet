@@ -50,7 +50,7 @@ Left-click, right-click or double-click the tray icon (it may be in the overflow
 
 ## Settings
 
-Open **Settings...** from the tray menu. Every change applies immediately and is saved; there is no OK button.
+Open **Settings...** from the tray menu. Every change applies immediately and is saved; there is no OK button. The window has seven tabs so nothing needs scrolling: **Pets** (skin and your pets), **Look** (size, where the pet walks, house and bowl), **Behavior** (activity, speech bubbles, chase the cursor, expressive animations), **Reactions** (playful dodge, time of day, battery, open windows), **Sound**, **Pranks** (with the panic hotkey) and **General** (ask before quitting, start with Windows, updates, logs, reset). The table below lists the controls by topic.
 
 | Section | Controls |
 |---------|----------|
