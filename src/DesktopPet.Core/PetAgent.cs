@@ -872,6 +872,12 @@ public sealed partial class PetAgent
             BeginIconRest(); // whole desktop: arrived on the icon, rest there
             return;
         }
+        if (_windowRestPending && reached && (r.Events & SimEvents.HitWall) == 0 && _windowRest is { } top && Near(top.Cx, top.FeetY)
+            && WindowRest.StillHolds(_sim.World.Surfaces, top, _sim.BodyWidthPx))
+        {
+            BeginWindowRest(); // whole desktop: arrived on the window top, rest there
+            return;
+        }
         if (reached || (r.Events & SimEvents.HitWall) != 0)
         {
             _reachPending = false;
@@ -1150,6 +1156,7 @@ public sealed partial class PetAgent
     private void StartNext()
     {
         ClearIconRest();
+        ClearWindowRest();
         EndWorkStates(keepRequest: true);
         EndPlayStates();
         _nextClip = null;

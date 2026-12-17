@@ -49,7 +49,7 @@ Only one copy runs at a time. Starting a second copy does nothing.
 
 See [docs/USAGE.md](docs/USAGE.md) for the tray menu, Settings, the panic hotkey and how the pets behave. Custom skins are explained in [docs/SKIN-PACKS.md](docs/SKIN-PACKS.md).
 
-- **Where your pet walks** (Settings): **Taskbar and windows** (the default platformer: gravity, window tops, climbing, jumping) or **Whole desktop** (it wanders anywhere on the screen, walks over windows, and walks straight to the cursor, the bowl and the house). It applies live to every pet.
+- **Where your pet walks** (Settings): **Taskbar and windows** (the default platformer: gravity, window tops, climbing, jumping) or **Whole desktop** (it wanders anywhere on the screen, walks over windows, sometimes rests on top of one, and walks straight to the cursor, the bowl and the house). It applies live to every pet.
 - **Pet types:** pick one in Settings, **Skin** (**Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, **Goose (built-in)** and the eight newer ones), or per pet under Pets; see "Choosing a pet type" in the usage guide.
 - **Multiple pets:** you start with one pet. In Settings, under Pets, you can add more (the cap is shown there); they share one bowl and one house and may chase each other. See the Multiple pets section of the usage guide.
 - **Reactions:** the pet can sometimes dodge a click and can react to the time of day, a low battery and (opt-in) newly opened windows; each is a switch in Settings.

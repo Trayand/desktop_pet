@@ -6,7 +6,7 @@ namespace DesktopPet.Platform.Windows;
 
 /// <summary>
 /// Skia rendering of speech-bubble bitmaps (premultiplied BGRA). Text comes only from the fixed
-/// <see cref="BubbleTextTable"/>; no public method accepts free text (R4, T-05-28).
+/// <see cref="BubbleTextTable"/>; the one exception is RenderName, which takes a sanitised pet name (R4, T-05-28, ADR 0010).
 /// </summary>
 public static class BubbleText
 {
@@ -31,6 +31,13 @@ public static class BubbleText
         return frame;
     }
 
+    /// <summary>
+    /// A pet's own name as a bubble (ADR 0010). The only free-text entry: the name is cleaned again here and the
+    /// result is never cached or logged.
+    /// </summary>
+    internal static FrameBuffer RenderName(string name, double scale) =>
+        DrawText(DesktopPet.Core.Persistence.PetNames.Sanitize(name, 1), scale);
+
     public static (FrameBuffer Frame, QuitRegions Regions) RenderQuit(double scale)
     {
         if (TypefaceOverride is null && s_quit.TryGetValue(scale, out var hit)) return hit;
@@ -42,9 +49,10 @@ public static class BubbleText
     private static SKTypeface ResolveTypeface() =>
         SKTypeface.FromFamilyName(TypefaceOverride ?? "Segoe UI") ?? SKTypeface.Default;
 
-    private static FrameBuffer DrawText(BubbleKey key, double scale)
+    private static FrameBuffer DrawText(BubbleKey key, double scale) => DrawText(BubbleTextTable.Text(key), scale);
+
+    private static FrameBuffer DrawText(string text, double scale)
     {
-        var text = BubbleTextTable.Text(key);
         using var typeface = ResolveTypeface();
         using var font = new SKFont(typeface, (float)(12 * scale));
         var pad = (float)(6 * scale);

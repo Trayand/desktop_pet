@@ -57,8 +57,16 @@ internal sealed partial class PetInstance
         _window.LeftButtonDown += OnDown;
         _window.MouseMoved += OnMove;
         _window.LeftButtonUp += OnUp;
+        _window.RightButtonUp += OnRightUp;
         _window.MouseEntered += OnHoverEnter;
         _window.MouseLeft += OnHoverLeave;
+    }
+
+    /// <summary>ADR 0010: a right-click shows this pet's name. No reaction, no drag, no sound; never throws into the WndProc.</summary>
+    private void OnRightUp()
+    {
+        try { _host.HostShowNameBubble(this, _proc.Elapsed); }
+        catch (Exception ex) { ReportFailure("Name bubble failed", ex); }
     }
 
     // ---------------------------------------------------------------- mouse and hover (moved verbatim from the controller)

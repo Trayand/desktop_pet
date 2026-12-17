@@ -373,7 +373,7 @@ public class ActionArtTests
     }
 
     [Fact]
-    public void Exe_contact_sheet_flag_writes_exactly_that_file_and_nothing_under_assets_or_examples()
+    public async Task Exe_contact_sheet_flag_writes_exactly_that_file_and_nothing_under_assets_or_examples()
     {
         var root = RepoRoot();
         var before = TreeHash(root);
@@ -389,11 +389,13 @@ public class ActionArtTests
             foreach (var a in new[] { "run", "--project", Path.Combine("tools", "DesktopPet.ArtGen"), "--", "--contact-sheet", path })
                 psi.ArgumentList.Add(a);
             using var p = System.Diagnostics.Process.Start(psi)!;
-            var stdout = p.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
-            var stderr = p.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
-            p.WaitForExit(180_000).ShouldBeTrue("exe did not finish");
-            Task.WaitAll([stdout, stderr], TestContext.Current.CancellationToken);
-            p.ExitCode.ShouldBe(0, stdout.Result + stderr.Result);
+            var ct = TestContext.Current.CancellationToken;
+            var stdout = p.StandardOutput.ReadToEndAsync(ct);
+            var stderr = p.StandardError.ReadToEndAsync(ct);
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(180_000);
+            await p.WaitForExitAsync(limit.Token);
+            p.ExitCode.ShouldBe(0, await stdout + await stderr);
             Directory.EnumerateFileSystemEntries(tmpDir).Select(Path.GetFileName).ShouldBe(["sheet.png"]);
             RgbaHash(File.ReadAllBytes(path)).ShouldBe(RgbaHash(ContactSheet.Render()));
             TreeHash(root).ShouldBe(before);

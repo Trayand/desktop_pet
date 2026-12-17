@@ -108,6 +108,7 @@ internal sealed partial class PetInstance
         _surfaces = ApplySupportPolicy(fresh, _proc.Elapsed, out var glideToFloor);
         _world = _baseWorld.WithSurfaces(_surfaces);
         _sim.SetWorld(_world);
+        _agent.RevalidateWindowRest(); // whole desktop: a window that moved, closed or was covered ends a rest on its top
         if (glideToFloor) GlideToFloor();
     }
 

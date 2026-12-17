@@ -64,6 +64,12 @@ public sealed partial class PetAgent
         _sim.SetWalkIntent(0);
         _save = true;
         IconRestCount++;
+        EnterOrdinaryRest();
+    }
+
+    /// <summary>An ordinary rest on the spot (idle, sit or sleep from the usual choice, usual length): icon and window rests.</summary>
+    private void EnterOrdinaryRest()
+    {
         BehaviorPlan? rest = null;
         for (var i = 0; i < 20 && rest is null; i++)
         {
