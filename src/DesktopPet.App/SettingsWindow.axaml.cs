@@ -20,6 +20,7 @@ public partial class SettingsWindow : Window
 
     private readonly ISettingsHost _host;
     private readonly ToggleSwitch _confirmQuit, _bubbles, _chase, _sound;
+    private readonly TextBlock _soundStatus;
     private readonly ComboBox _activity, _movement;
     private readonly Slider _scale;
     private readonly TextBlock _scaleText;
@@ -60,6 +61,8 @@ public partial class SettingsWindow : Window
         _bubbles = this.FindControl<ToggleSwitch>("BubblesSwitch")!;
         _chase = this.FindControl<ToggleSwitch>("ChaseSwitch")!;
         _sound = this.FindControl<ToggleSwitch>("SoundSwitch")!;
+        _soundStatus = this.FindControl<TextBlock>("SoundStatusLine")!;
+        this.FindControl<Button>("TestSoundButton")!.Click += (_, _) => _soundStatus.Text = _host.TestSound();
         _scale = this.FindControl<Slider>("ScaleSlider")!;
         _scaleText = this.FindControl<TextBlock>("ScaleText")!;
         _activity = this.FindControl<ComboBox>("ActivityBox")!;
@@ -245,6 +248,7 @@ public partial class SettingsWindow : Window
             _activity.SelectedIndex = Array.IndexOf(Activities, c.Activity);
             _movement.SelectedIndex = Array.IndexOf(Movements, MovementModes.ToSetting(MovementModes.Parse(c.Movement)));
             _sound.IsChecked = sound.Enabled;
+            _soundStatus.Text = _host.SoundStatusText;
             _volume.Value = sound.Volume;
             _volume.IsEnabled = sound.Enabled;
             _volumeText.Text = sound.Volume.ToString();

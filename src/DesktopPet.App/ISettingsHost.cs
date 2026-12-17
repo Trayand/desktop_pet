@@ -32,6 +32,10 @@ public interface ISettingsHost
     /// <summary>The fixed DataRoot\logs folder (D-06). Never a parameter or a setting.</summary>
     string LogsFolder { get; }
     void OpenLogsFolder();
+    /// <summary>0.4.1: why sounds are silent right now, or that they are on.</summary>
+    string SoundStatusText { get; }
+    /// <summary>0.4.1: plays one test tone and returns the line to show.</summary>
+    string TestSound();
     /// <summary>True when an update control is wired (installed build); false in a dev run.</summary>
     bool AutoUpdateAvailable { get; }
     string UpdateStatusText { get; }

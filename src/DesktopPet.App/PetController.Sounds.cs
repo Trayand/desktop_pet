@@ -1,4 +1,5 @@
 using DesktopPet.Core;
+using DesktopPet.Core.Logging;
 using DesktopPet.Core.Settings;
 using DesktopPet.Platform.Windows.Prank;
 
@@ -18,6 +19,33 @@ public sealed partial class PetController
     private bool SoundsOn => !_disposed && _sound.Enabled && _sound.Volume > 0;
 
     private bool _soundSettingSeen, _previewAsked;
+
+    /// <summary>0.4.1: one plain line for Settings: whether sounds are on, and if not now, why (the first reason found).</summary>
+    public string SoundStatusText()
+    {
+        if (_disposed) return "";
+        if (!_sound.Enabled) return "Sounds are off. Switch Play sounds on.";
+        if (_sound.Volume <= 0) return "The volume is 0.";
+        var fullscreen = _fsMonitors.Count > 0;
+        foreach (var q in _pets) fullscreen |= (q._vis.Reasons & HideReason.Fullscreen) != 0;
+        if (fullscreen) return "Silent for now: a full-screen app is in front.";
+        if (Primary._paused || _pause.IsPaused) return "Silent for now: paused, locked or the display is off.";
+        if (SessionProbe.IsRemote()) return "Silent: this is a remote desktop session.";
+        return "Sounds are on. Pets make a sound when you pet them, pick them up or drop them, and sometimes on their own (a few minutes apart).";
+    }
+
+    /// <summary>0.4.1: the "Test sound" button: one short tone now, whatever the gates say. Returns the line to show.</summary>
+    public string TestSound()
+    {
+        if (_disposed) return "";
+        bool ok;
+        try { ok = _sound.PlayTest(); }
+        catch (Exception ex) { ReportFailure("Sound test failed", ex); ok = false; }
+        LocalLog.Default.Write("INFO", ok ? "Sound test: Windows accepted the sound" : "Sound test: Windows refused the sound");
+        return ok
+            ? "Played a test sound. If you heard nothing, check the Windows volume mixer for this app and your output device."
+            : "Windows would not play the sound. Check your output device and the Windows sound settings.";
+    }
 
     /// <summary>0.3.1: switching "Play sounds" on answers at once, so it is clear that sound works. Silent at startup.</summary>
     private void PreviewSoundIfTurnedOn(bool wasOn)

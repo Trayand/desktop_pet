@@ -54,6 +54,10 @@
 
       <TextBlock Text="Sound" FontWeight="SemiBold" Margin="0,8,0,0" />
       <ToggleSwitch x:Name="SoundSwitch" Content="Play sounds" AutomationProperties.Name="Play sounds" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="TestSoundButton" Content="Test sound" AutomationProperties.Name="Test sound" />
+      </StackPanel>
+      <TextBlock x:Name="SoundStatusLine" TextWrapping="Wrap" Opacity="0.7" />
       <TextBlock Text="Volume" />
       <StackPanel Orientation="Horizontal" Spacing="8">
         <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="300" AutomationProperties.Name="Volume" />
