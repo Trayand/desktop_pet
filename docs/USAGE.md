@@ -258,7 +258,7 @@ The pet uses only the window positions and the cursor position it already reads.
 
 ## House, bowl and needs
 
-**Show the house** and **Show the food bowl** (Settings, Appearance) hide either one. A hidden bowl still appears while it holds food, so **Feed the pet** in the tray keeps working. With the house hidden, tired pets nap where they are. **Balloon house** (off by default) lifts the house on balloons while a pet sleeps inside and lands it when the pet wakes. Clicking the house calls a pet over, also from another monitor.
+**Show the house** and **Show the food bowl** (Settings, Appearance) hide either one. A hidden bowl still appears while it holds food, so **Feed the pet** in the tray keeps working. With the house hidden, tired pets nap where they are. **Balloon house** (off by default) floats the house on five balloons: it drifts slowly around the desktop, up to the top of the monitor. When a pet comes close or goes in, the balloons pop and the house drops to the floor or window top below. The balloons grow back one at a time (about 4 minutes for all five) and then it floats again; a pet sleeping inside keeps it on the ground. You can drag the floating house to put it down somewhere else. Clicking the house calls a pet over, also from another monitor.
 
 - A house and a food bowl appear next to the pet the first time you run it. Drag them anywhere on a floor or a window top.
 - Click the bowl (or use **Feed the pet** in the tray) to put food out. The pet runs over within about a second, whatever its hunger, and eats with its head in the bowl. Afterwards it looks happy for about 8 seconds and shows a heart, and says "Yum!" when speech bubbles are on and it is not hidden or paused. If the pet is asleep in the house, the food brings it out.

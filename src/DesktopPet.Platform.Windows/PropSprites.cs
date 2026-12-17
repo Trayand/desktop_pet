@@ -19,32 +19,84 @@ public static partial class PropSprites
         return s_cache.GetOrAdd((PropKind.House, occupied, occupied ? guest : HouseGuest.Cat, s), k => Render(k.Size, c => DrawHouse(c, occupied, k.Guest)));
     }
 
-    private static readonly ConcurrentDictionary<(bool Occupied, HouseGuest Guest, int Size), FrameBuffer> s_balloons = new();
+    private static readonly ConcurrentDictionary<(bool Occupied, HouseGuest Guest, int Size, int Count), FrameBuffer> s_balloons = new();
+    private static readonly ConcurrentDictionary<int, FrameBuffer> s_pops = new();
 
-    /// <summary>0.4.0: the house with a bunch of balloons above it; twice as tall as the house, house at the bottom.</summary>
-    public static FrameBuffer BalloonHouse(int sizePx, bool occupied, HouseGuest guest = HouseGuest.Cat)
+    /// <summary>Balloons in the bunch when it is full.</summary>
+    public const int FullBunch = 5;
+
+    /// <summary>0.4.0: the house with a bunch of balloons above it; twice as tall as the house, house at the bottom.
+    /// ADR 0015: <paramref name="balloons"/> (0 to 5) draws a bunch that is still regrowing, one balloon at a time.</summary>
+    public static FrameBuffer BalloonHouse(int sizePx, bool occupied, HouseGuest guest = HouseGuest.Cat, int balloons = FullBunch)
     {
         var s = Math.Max(1, sizePx);
-        return s_balloons.GetOrAdd((occupied, occupied ? guest : HouseGuest.Cat, s), k => Render(k.Size, c =>
+        var n = Math.Clamp(balloons, 0, FullBunch);
+        return s_balloons.GetOrAdd((occupied, occupied ? guest : HouseGuest.Cat, s, n), k => Render(k.Size, c =>
         {
-            DrawBalloons(c);
+            DrawBalloons(c, k.Count);
             c.Translate(0, 64);
             DrawHouse(c, k.Occupied, k.Guest);
         }, k.Size * 2));
     }
 
-    // Drawn in the 64 x 128 space: the strings meet at the roof peak (32, 74).
-    private static void DrawBalloons(SKCanvas c)
+    /// <summary>ADR 0015: the moment the balloons burst: the house with a burst of bits and loose strings where the bunch
+    /// was. Same size as <see cref="BalloonHouse"/>.</summary>
+    public static FrameBuffer BalloonPop(int sizePx)
+    {
+        var s = Math.Max(1, sizePx);
+        return s_pops.GetOrAdd(s, size => Render(size, c =>
+        {
+            DrawPop(c);
+            c.Translate(0, 64);
+            DrawHouse(c, false, HouseGuest.Cat);
+        }, size * 2));
+    }
+
+    // Drawn in the 64 x 128 space: the strings meet at the roof peak (32, 74). Listed back to front.
+    private static readonly (float X, float Y, uint Argb)[] s_bunch =
+    [
+        (15, 30, 0xFF5B9BD5), (49, 30, 0xFF7CC576), (23, 16, 0xFFF4C542), (41, 15, 0xFFB57EDC), (32, 34, 0xFFE2574C),
+    ];
+
+    // Which balloons a regrowing bunch has: the front red one first, then the sides, then the top two.
+    private static readonly int[] s_growOrder = [4, 0, 1, 2, 3];
+
+    private static void DrawPop(SKCanvas c)
+    {
+        using var thread = Stroke(0xFF4A3322, 0.8f);
+        using var flash = Stroke(0xFFFFF4C2, 2.2f);
+        using var flashEdge = Stroke(0xFF4A3322, 3.6f);
+        // Loose strings hanging from the roof peak, cut short.
+        foreach (var (x, y, _) in s_bunch)
+            c.DrawLine(32, 74, 32 + (x - 32) * 0.35f, 74 - (74 - y) * 0.35f, thread);
+        // A burst at the middle of the bunch.
+        for (var i = 0; i < 8; i++)
+        {
+            var a = i * MathF.PI / 4 + 0.2f;
+            float x0 = 32 + 7 * MathF.Cos(a), y0 = 26 + 7 * MathF.Sin(a);
+            float x1 = 32 + 15 * MathF.Cos(a), y1 = 26 + 15 * MathF.Sin(a);
+            c.DrawLine(x0, y0, x1, y1, flashEdge);
+            c.DrawLine(x0, y0, x1, y1, flash);
+        }
+        // Rubber bits in the balloon colours, flying out.
+        foreach (var (x, y, argb) in s_bunch)
+        {
+            using var bit = Fill(argb);
+            float dx = (x - 32) * 0.9f, dy = (y - 26) * 0.9f;
+            c.DrawCircle(32 + dx * 1.6f, 26 + dy * 1.6f, 3.4f, bit);
+            c.DrawCircle(32 + dx * 1.1f + 3, 26 + dy * 1.1f - 3, 2.4f, bit);
+        }
+    }
+
+    private static void DrawBalloons(SKCanvas c, int count)
     {
         using var thread = Stroke(0xFF4A3322, 0.8f);
         using var outline = Stroke(0xFF4A3322, 1.2f);
         using var shine = Fill(0x99FFFFFF);
-        (float X, float Y, uint Argb)[] balloons =
-        [
-            (15, 30, 0xFF5B9BD5), (49, 30, 0xFF7CC576), (23, 16, 0xFFF4C542), (41, 15, 0xFFB57EDC), (32, 34, 0xFFE2574C),
-        ];
-        foreach (var (x, y, argb) in balloons)
+        for (var i = 0; i < s_bunch.Length; i++)
         {
+            if (Array.IndexOf(s_growOrder, i) >= count) continue;
+            var (x, y, argb) = s_bunch[i];
             c.DrawLine(x, y + 12, 32, 74, thread);
             using var fill = Fill(argb);
             var oval = new SKRect(x - 10, y - 12, x + 10, y + 12);
