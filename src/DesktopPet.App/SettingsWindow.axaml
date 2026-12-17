@@ -2,133 +2,196 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DesktopPet.App.SettingsWindow"
         Title="Desktop Pet Settings"
-        Width="460"
-        SizeToContent="Height"
+        Width="580"
+        Height="560"
         CanResize="False"
         ShowInTaskbar="True"
         WindowStartupLocation="CenterScreen">
-  <ScrollViewer MaxHeight="640" VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="16" Spacing="8">
-      <TextBlock Text="General" FontWeight="SemiBold" />
-      <ToggleSwitch x:Name="ConfirmQuitSwitch" Content="Ask before quitting" AutomationProperties.Name="Ask before quitting" />
-      <ToggleSwitch x:Name="BubblesSwitch" Content="Speech bubbles" AutomationProperties.Name="Speech bubbles" />
-      <ToggleSwitch x:Name="ChaseSwitch" Content="Chase the cursor" AutomationProperties.Name="Chase the cursor" />
+  <Grid RowDefinitions="*,Auto">
+    <TabControl Grid.Row="0" Margin="8,8,8,0">
+      <TabControl.Styles>
+        <Style Selector="TabItem">
+          <Setter Property="Padding" Value="10,6" />
+          <Setter Property="FontSize" Value="13" />
+        </Style>
+      </TabControl.Styles>
 
-      <TextBlock Text="Appearance" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <TextBlock x:Name="ScaleText" Text="Pet size: 100%" />
-      <Slider x:Name="ScaleSlider" Minimum="50" Maximum="150" TickFrequency="10" IsSnapToTickEnabled="True" TickPlacement="BottomRight" Width="300" HorizontalAlignment="Left" AutomationProperties.Name="Pet size" />
-      <TextBlock Text="Activity" />
-      <ComboBox x:Name="ActivityBox" AutomationProperties.Name="Activity">
-        <ComboBoxItem Content="Calm" />
-        <ComboBoxItem Content="Normal" />
-        <ComboBoxItem Content="Chaotic" />
-      </ComboBox>
-      <TextBlock Text="Where your pet walks" />
-      <ComboBox x:Name="MovementBox" AutomationProperties.Name="Where your pet walks">
-        <ComboBoxItem Content="Taskbar and windows" />
-        <ComboBoxItem Content="Whole desktop" />
-      </ComboBox>
-      <TextBlock Text="Taskbar and windows: I walk on the taskbar and on top of windows, climb and jump. Whole desktop: I wander anywhere on the screen and walk over windows." TextWrapping="Wrap" Opacity="0.7" />
-      <CheckBox x:Name="ShowHouseCheck" Content="Show the house" AutomationProperties.Name="Show the house" />
-      <CheckBox x:Name="BalloonHouseCheck" Content="Balloon house (floats while a pet sleeps inside)" AutomationProperties.Name="Balloon house" />
-      <CheckBox x:Name="ShowBowlCheck" Content="Show the food bowl" AutomationProperties.Name="Show the food bowl" />
-      <TextBlock Text="A hidden bowl still appears while there is food in it." TextWrapping="Wrap" Opacity="0.7" />
-      <CheckBox x:Name="ExpressiveCheck" Content="Expressive animations" AutomationProperties.Name="Expressive animations" />
-      <StackPanel Margin="24,0,0,0" Spacing="4">
-        <CheckBox x:Name="WorkWatchCheck" Content="React to how you work" AutomationProperties.Name="React to how you work" />
-        <TextBlock Text="I peek at the window you are using, cheer when you are busy, doze while you read and remind you to take a break. I only notice when input happens, never what you type or which app it is." TextWrapping="Wrap" Opacity="0.7" />
-        <CheckBox x:Name="PetPlayCheck" Content="Pets play together" AutomationProperties.Name="Pets play together" />
-        <TextBlock Text="With two or more pets out they play tag, play-fight, groom each other, nap side by side and share the bowl. On Calm only the gentle ones." TextWrapping="Wrap" Opacity="0.7" />
-      </StackPanel>
+      <!-- Tab 1: your pets and their skins -->
+      <TabItem Header="Pets">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="Skin" FontWeight="SemiBold" />
+            <ComboBox x:Name="SkinBox" AutomationProperties.Name="Pet skin" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="RefreshSkinsButton" Content="Refresh" />
+              <Button x:Name="OpenSkinsButton" Content="Open skins folder" />
+            </StackPanel>
+            <TextBlock x:Name="SkinStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
 
-      <TextBlock Text="Playful" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <TextBlock Text="I stay quiet during full-screen apps and quiet time." TextWrapping="Wrap" />
-      <ToggleSwitch x:Name="PlayfulDodgeSwitch" Content="Playful dodge" AutomationProperties.Name="Playful dodge" />
-      <TextBlock Text="Now and then I dash off when you click. The next click always works." TextWrapping="Wrap" Opacity="0.7" />
-      <ToggleSwitch x:Name="ReactTimeOfDaySwitch" Content="React to time of day" AutomationProperties.Name="React to time of day" />
-      <TextBlock Text="I say good morning at 6:00 and get sleepy at 22:00." TextWrapping="Wrap" Opacity="0.7" />
-      <ToggleSwitch x:Name="ReactBatterySwitch" Content="React to battery" AutomationProperties.Name="React to battery" />
-      <TextBlock Text="I mention it once when your battery drops to 20% or less." TextWrapping="Wrap" Opacity="0.7" />
-      <ToggleSwitch x:Name="ReactWindowsSwitch" Content="React to open windows" AutomationProperties.Name="React to open windows" />
-      <TextBlock Text="I perk up when several windows open at once. I never read their names." TextWrapping="Wrap" Opacity="0.7" />
+            <Expander x:Name="PetsSection" Header="Pets" IsExpanded="True" Margin="0,8,0,0" AutomationProperties.Name="Pets">
+              <StackPanel Spacing="8">
+                <StackPanel x:Name="PetsList" Spacing="8" />
+                <Button x:Name="AddPetButton" Content="Add pet" AutomationProperties.Name="Add pet" />
+                <TextBlock x:Name="AddPetHint" TextWrapping="Wrap" Opacity="0.7" />
+                <TextBlock x:Name="PetsStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+            </Expander>
 
-      <TextBlock Text="Sound" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <ToggleSwitch x:Name="SoundSwitch" Content="Play sounds" AutomationProperties.Name="Play sounds" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button x:Name="TestSoundButton" Content="Test sound" AutomationProperties.Name="Test sound" />
-      </StackPanel>
-      <TextBlock x:Name="SoundStatusLine" TextWrapping="Wrap" Opacity="0.7" />
-      <TextBlock Text="Volume" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="300" AutomationProperties.Name="Volume" />
-        <TextBlock x:Name="VolumeText" VerticalAlignment="Center" />
-      </StackPanel>
+            <Button x:Name="ShowPetButton" Content="Show pet" Margin="0,8,0,0" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
 
-      <TextBlock Text="Desktop pranks" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <TextBlock Text="Pranks are opt-in and off by default." TextWrapping="Wrap" />
-      <ToggleSwitch x:Name="IconPranks" IsEnabled="False" IsChecked="False" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock x:Name="IconPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-        <TextBlock x:Name="IconPrankNote" Text="Not available yet" Opacity="0.7" />
-      </StackPanel>
-      <ToggleSwitch x:Name="CursorPranks" IsEnabled="False" IsChecked="False" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock x:Name="CursorPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-        <TextBlock x:Name="CursorPrankNote" Text="Not available yet" Opacity="0.7" />
-      </StackPanel>
-      <ToggleSwitch x:Name="WindowPranks" IsEnabled="False" IsChecked="False" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock x:Name="WindowPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-        <TextBlock x:Name="WindowPrankNote" Text="Not available yet" Opacity="0.7" />
-      </StackPanel>
+      <!-- Tab 2: how the pet looks and where it lives -->
+      <TabItem Header="Look">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="Appearance" FontWeight="SemiBold" />
+            <TextBlock x:Name="ScaleText" Text="Pet size: 100%" />
+            <Slider x:Name="ScaleSlider" Minimum="50" Maximum="150" TickFrequency="10" IsSnapToTickEnabled="True" TickPlacement="BottomRight" Width="300" HorizontalAlignment="Left" AutomationProperties.Name="Pet size" />
+            <TextBlock Text="Where your pet walks" />
+            <ComboBox x:Name="MovementBox" AutomationProperties.Name="Where your pet walks">
+              <ComboBoxItem Content="Taskbar and windows" />
+              <ComboBoxItem Content="Whole desktop" />
+            </ComboBox>
+            <TextBlock Text="Taskbar and windows: I walk on the taskbar and on top of windows, climb and jump. Whole desktop: I wander anywhere on the screen." TextWrapping="Wrap" Opacity="0.7" />
+            <CheckBox x:Name="ShowHouseCheck" Content="Show the house" AutomationProperties.Name="Show the house" />
+            <CheckBox x:Name="BalloonHouseCheck" Content="Balloon house (floats while a pet sleeps inside)" AutomationProperties.Name="Balloon house" />
+            <CheckBox x:Name="ShowBowlCheck" Content="Show the food bowl" AutomationProperties.Name="Show the food bowl" />
+            <TextBlock Text="A hidden bowl still appears while there is food in it." TextWrapping="Wrap" Opacity="0.7" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
 
-      <TextBlock Text="Skin" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <ComboBox x:Name="SkinBox" AutomationProperties.Name="Pet skin" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button x:Name="RefreshSkinsButton" Content="Refresh" />
-        <Button x:Name="OpenSkinsButton" Content="Open skins folder" />
-        <Button x:Name="OpenLogsButton" Content="Open logs folder" AutomationProperties.Name="Open logs folder" />
-      </StackPanel>
-      <TextBlock x:Name="SkinStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <!-- Tab 3: how lively the pet is and how it reacts -->
+      <TabItem Header="Behavior">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="Activity" />
+            <ComboBox x:Name="ActivityBox" AutomationProperties.Name="Activity">
+              <ComboBoxItem Content="Calm" />
+              <ComboBoxItem Content="Normal" />
+              <ComboBoxItem Content="Chaotic" />
+            </ComboBox>
+            <ToggleSwitch x:Name="BubblesSwitch" Content="Speech bubbles" AutomationProperties.Name="Speech bubbles" />
+            <ToggleSwitch x:Name="ChaseSwitch" Content="Chase the cursor" AutomationProperties.Name="Chase the cursor" />
+            <CheckBox x:Name="ExpressiveCheck" Content="Expressive animations" AutomationProperties.Name="Expressive animations" />
+            <StackPanel Margin="24,0,0,0" Spacing="4">
+              <CheckBox x:Name="WorkWatchCheck" Content="React to how you work" AutomationProperties.Name="React to how you work" />
+              <TextBlock Text="I peek at the window you are using, cheer when you are busy, doze while you read and remind you to take a break. I only notice when input happens, never what you type or which app it is." TextWrapping="Wrap" Opacity="0.7" />
+              <CheckBox x:Name="PetPlayCheck" Content="Pets play together" AutomationProperties.Name="Pets play together" />
+              <TextBlock Text="With two or more pets out they play tag, play-fight, groom each other, nap side by side and share the bowl. On Calm only the gentle ones." TextWrapping="Wrap" Opacity="0.7" />
+            </StackPanel>
 
-      <Expander x:Name="PetsSection" Header="Pets" IsExpanded="False" Margin="0,8,0,0" AutomationProperties.Name="Pets">
-        <StackPanel Spacing="8">
-          <StackPanel x:Name="PetsList" Spacing="8" />
-          <Button x:Name="AddPetButton" Content="Add pet" AutomationProperties.Name="Add pet" />
-          <TextBlock x:Name="AddPetHint" TextWrapping="Wrap" Opacity="0.7" />
-          <TextBlock x:Name="PetsStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-        </StackPanel>
-      </Expander>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
 
-      <TextBlock Text="Panic hotkey" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <TextBlock x:Name="PanicStatus" TextWrapping="Wrap" />
-      <TextBlock x:Name="ComboText" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button x:Name="ChangeHotkeyButton" Content="Change..." />
-        <Button x:Name="SetHotkeyButton" Content="Set" IsEnabled="False" />
-      </StackPanel>
-      <TextBlock x:Name="CaptureText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-      <TextBlock Text="Some keyboard layouts use Ctrl+Alt to type characters. If that happens, choose another combination." TextWrapping="Wrap" Opacity="0.7" />
+      <!-- Tab 4: how the pet reacts to you and your PC -->
+      <TabItem Header="Reactions">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="Playful" FontWeight="SemiBold"  />
+            <TextBlock Text="I stay quiet during full-screen apps and quiet time." TextWrapping="Wrap" />
+            <ToggleSwitch x:Name="PlayfulDodgeSwitch" Content="Playful dodge" AutomationProperties.Name="Playful dodge" />
+            <TextBlock Text="Now and then I dash off when you click. The next click always works." TextWrapping="Wrap" Opacity="0.7" />
+            <ToggleSwitch x:Name="ReactTimeOfDaySwitch" Content="React to time of day" AutomationProperties.Name="React to time of day" />
+            <TextBlock Text="I say good morning at 6:00 and get sleepy at 22:00." TextWrapping="Wrap" Opacity="0.7" />
+            <ToggleSwitch x:Name="ReactBatterySwitch" Content="React to battery" AutomationProperties.Name="React to battery" />
+            <TextBlock Text="I mention it once when your battery drops to 20% or less." TextWrapping="Wrap" Opacity="0.7" />
+            <ToggleSwitch x:Name="ReactWindowsSwitch" Content="React to open windows" AutomationProperties.Name="React to open windows" />
+            <TextBlock Text="I perk up when several windows open at once. I never read their names." TextWrapping="Wrap" Opacity="0.7" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
 
-      <TextBlock Text="Startup" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <ToggleSwitch x:Name="AutostartSwitch" Content="Start with Windows" AutomationProperties.Name="Start with Windows" />
-      <TextBlock x:Name="AutostartNote" TextWrapping="Wrap" Opacity="0.7" />
+      <!-- Tab 5: sound -->
+      <TabItem Header="Sound">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="Sound" FontWeight="SemiBold" />
+            <ToggleSwitch x:Name="SoundSwitch" Content="Play sounds" AutomationProperties.Name="Play sounds" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="TestSoundButton" Content="Test sound" AutomationProperties.Name="Test sound" />
+            </StackPanel>
+            <TextBlock x:Name="SoundStatusLine" TextWrapping="Wrap" Opacity="0.7" />
+            <TextBlock Text="Volume" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="300" AutomationProperties.Name="Volume" />
+              <TextBlock x:Name="VolumeText" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
 
-      <TextBlock Text="Updates" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <CheckBox x:Name="AutoUpdateCheck" Content="Check for updates automatically" AutomationProperties.Name="Check for updates automatically" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button x:Name="CheckNowButton" Content="Check now" AutomationProperties.Name="Check now" />
-        <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" VerticalAlignment="Center"
-                   AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Update status" />
-      </StackPanel>
+      <!-- Tab 6: desktop pranks (opt-in) and the panic hotkey -->
+      <TabItem Header="Pranks">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="Desktop pranks" FontWeight="SemiBold" />
+            <TextBlock Text="Pranks are opt-in and off by default." TextWrapping="Wrap" />
+            <ToggleSwitch x:Name="IconPranks" IsEnabled="False" IsChecked="False" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock x:Name="IconPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock x:Name="IconPrankNote" Text="Not available yet" Opacity="0.7" />
+            </StackPanel>
+            <ToggleSwitch x:Name="CursorPranks" IsEnabled="False" IsChecked="False" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock x:Name="CursorPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock x:Name="CursorPrankNote" Text="Not available yet" Opacity="0.7" />
+            </StackPanel>
+            <ToggleSwitch x:Name="WindowPranks" IsEnabled="False" IsChecked="False" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock x:Name="WindowPrankStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock x:Name="WindowPrankNote" Text="Not available yet" Opacity="0.7" />
+            </StackPanel>
 
-      <TextBlock Text="Pet" FontWeight="SemiBold" Margin="0,8,0,0" />
-      <Button x:Name="ShowPetButton" Content="Show pet" />
-      <Button x:Name="ResetButton" Content="Reset to defaults" />
+            <TextBlock Text="Panic hotkey" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock x:Name="PanicStatus" TextWrapping="Wrap" />
+            <TextBlock x:Name="ComboText" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="ChangeHotkeyButton" Content="Change..." />
+              <Button x:Name="SetHotkeyButton" Content="Set" IsEnabled="False" />
+            </StackPanel>
+            <TextBlock x:Name="CaptureText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="Some keyboard layouts use Ctrl+Alt to type characters. If that happens, choose another combination." TextWrapping="Wrap" Opacity="0.7" />
 
-      <TextBlock Text="Changes apply immediately. Edits made to settings.json while Desktop Pet is running apply at the next launch."
-                 TextWrapping="Wrap" Opacity="0.7" Margin="0,8,0,0" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Tab 7: the app itself -->
+      <TabItem Header="General">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="General" FontWeight="SemiBold" />
+            <ToggleSwitch x:Name="ConfirmQuitSwitch" Content="Ask before quitting" AutomationProperties.Name="Ask before quitting" />
+
+            <TextBlock Text="Startup" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <ToggleSwitch x:Name="AutostartSwitch" Content="Start with Windows" AutomationProperties.Name="Start with Windows" />
+            <TextBlock x:Name="AutostartNote" TextWrapping="Wrap" Opacity="0.7" />
+
+            <TextBlock Text="Updates" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <CheckBox x:Name="AutoUpdateCheck" Content="Check for updates automatically" AutomationProperties.Name="Check for updates automatically" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="CheckNowButton" Content="Check now" AutomationProperties.Name="Check now" />
+              <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" VerticalAlignment="Center"
+                         AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Update status" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+              <Button x:Name="OpenLogsButton" Content="Open logs folder" AutomationProperties.Name="Open logs folder" />
+              <Button x:Name="ResetButton" Content="Reset to defaults" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+
+    <StackPanel Grid.Row="1" Margin="16,6,16,10" Spacing="2">
       <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Settings status" />
+      <TextBlock Text="Changes apply immediately. Edits made to settings.json while Desktop Pet is running apply at the next launch."
+                 TextWrapping="Wrap" Opacity="0.7" FontSize="11" />
     </StackPanel>
-  </ScrollViewer>
+  </Grid>
 </Window>

@@ -16,10 +16,10 @@ public class PetsSettingsUiGuardTests
     private static string App(string name) => File.ReadAllText(Path.Combine(AppDir, name));
 
     [Fact]
-    public void Pets_section_is_a_collapsed_expander_and_the_tray_is_unchanged()
+    public void Pets_section_is_an_expander_on_its_own_tab_and_the_tray_is_unchanged()
     {
         var a = App("SettingsWindow.axaml");
-        Regex.IsMatch(a, "<Expander x:Name=\"PetsSection\"[^>]*Header=\"Pets\"[^>]*IsExpanded=\"False\"").ShouldBeTrue();
+        Regex.IsMatch(a, "<Expander x:Name=\"PetsSection\"[^>]*Header=\"Pets\"[^>]*IsExpanded=\"True\"").ShouldBeTrue();
         foreach (var f in new[] { "WindowsTrayHost.cs", "ITrayHost.cs" })
             App(f).ShouldNotContain("AddPet");
     }

@@ -4,6 +4,9 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+- Settings is now split into seven tabs (Pets, Look, Behavior, Reactions, Sound, Pranks, General) instead of one long scrolling page.
+
 ## [0.4.1] - 2026-12-17
 
 ### Added
