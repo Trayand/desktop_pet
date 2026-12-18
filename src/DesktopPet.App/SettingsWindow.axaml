@@ -175,6 +175,7 @@
             <CheckBox x:Name="AutoUpdateCheck" Content="Check for updates automatically" AutomationProperties.Name="Check for updates automatically" />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button x:Name="CheckNowButton" Content="Check now" AutomationProperties.Name="Check now" />
+              <Button x:Name="RestartUpdateButton" Content="Restart to update" IsVisible="False" AutomationProperties.Name="Restart to update" />
               <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" VerticalAlignment="Center"
                          AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Update status" />
             </StackPanel>

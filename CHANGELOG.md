@@ -4,6 +4,11 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-19
+
+### Added
+- Settings, General, Updates: a **Restart to update** button appears once an update is downloaded, so you can finish it without quitting and starting over (ADR 0016).
+
 ## [0.4.3] - 2026-12-18
 
 ### Changed

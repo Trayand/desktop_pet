@@ -38,7 +38,7 @@ public partial class SettingsWindow : Window
     private readonly CheckBox _showHouse, _showBowl;
     private readonly CheckBox _balloonHouse;
     private readonly ToggleSwitch _playfulDodge, _reactTimeOfDay, _reactBattery, _reactWindows;
-    private readonly Button _checkNow;
+    private readonly Button _checkNow, _restartUpdate;
     private readonly TextBlock _updateStatus;
     private readonly HotkeyCapture _capture = new();
     private DispatcherTimer? _resetTimer;
@@ -94,6 +94,7 @@ public partial class SettingsWindow : Window
         _reactBattery = this.FindControl<ToggleSwitch>("ReactBatterySwitch")!;
         _reactWindows = this.FindControl<ToggleSwitch>("ReactWindowsSwitch")!;
         _checkNow = this.FindControl<Button>("CheckNowButton")!;
+        _restartUpdate = this.FindControl<Button>("RestartUpdateButton")!;
         _updateStatus = this.FindControl<TextBlock>("UpdateStatusText")!;
 
         _petsSection = this.FindControl<Expander>("PetsSection")!;
@@ -123,6 +124,7 @@ public partial class SettingsWindow : Window
         _reactBattery.IsCheckedChanged += (_, _) => Apply(s => s with { ReactBattery = _reactBattery.IsChecked == true });
         _reactWindows.IsCheckedChanged += (_, _) => Apply(s => s with { ReactWindows = _reactWindows.IsChecked == true });
         _checkNow.Click += (_, _) => host.CheckNow();
+        _restartUpdate.Click += (_, _) => host.RestartToUpdate();
         _showPet.Click += (_, _) => { host.ShowPet(); RefreshPetAndStartup(); };
         _reset.Click += (_, _) => OnResetClick();
         _changeHotkey.Click += (_, _) => StartCapture();
@@ -191,6 +193,7 @@ public partial class SettingsWindow : Window
     {
         var autoOn = _host.Session.Current.AutoUpdate;
         _updateStatus.Text = _host.UpdateStatusText;
+        _restartUpdate.IsVisible = _host.UpdateReady;
         _checkNow.IsEnabled = _host.AutoUpdateAvailable && autoOn && _host.CanCheckNow;
         string? why = !_host.AutoUpdateAvailable ? UpdateCopy.StatusLine(UpdateStatus.NotConfigured, null, "")
             : !autoOn ? UpdateCopy.StatusLine(UpdateStatus.Off, null, "")
