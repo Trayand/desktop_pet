@@ -41,6 +41,10 @@ public interface ISettingsHost
     string UpdateStatusText { get; }
     bool CanCheckNow { get; }
     void CheckNow();
+    /// <summary>0.4.4: an update is downloaded and waiting for a restart.</summary>
+    bool UpdateReady { get; }
+    /// <summary>0.4.4: quits, installs the staged update and starts the app again (same path as the tray item).</summary>
+    void RestartToUpdate();
     event Action? UpdateStatusChanged;
 
     /// <summary>The roster rows (id 0 is the first pet). Empty when the pet is not running. Plan 11-12.</summary>

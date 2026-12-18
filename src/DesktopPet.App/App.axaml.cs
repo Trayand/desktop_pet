@@ -160,6 +160,7 @@ public sealed class App : Application
             _updates.Changed += () => Dispatcher.UIThread.Post(() => AppGuard("Update notice", MaybeNotifyUpdate));
             _settingsHost = new SettingsHost(_session, () => _pet, () => _hotkey, RegisterPanic,
                 () => _panicStatus, builtin, _pet.PackIsBuiltIn || envPack ? null : _session.Current.Skin, _updates);
+            _settingsHost.RestartToUpdateAction = () => { _restartAfterQuit = true; Quit("update"); };
             _session.Changed += (prev, next) => AppGuard("Apply settings", () => ApplySettingsChange(prev, next, builtin));
             _pet.FirstPresented += () => AppGuard("First run", ScheduleFirstRun);
             if (_pet.HasPresented) AppGuard("First run", ScheduleFirstRun); // the first frame is presented in the PetController constructor

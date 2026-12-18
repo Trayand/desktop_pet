@@ -31,6 +31,9 @@ internal sealed class SettingsHost : ISettingsHost
     private readonly Func<string> _panicStatus;
     private readonly string _builtinDir;
     private readonly IUpdateControl? _updates;
+
+    /// <summary>Set by App after construction: the same quit-and-restart path as the tray item (ADR 0016).</summary>
+    internal Action? RestartToUpdateAction { get; set; }
     private readonly RunKeyAutostart _run = RunKeyAutostart.ForCurrentUser();
 
     public SettingsHost(SettingsSession session, Func<PetController?> pet, Func<HotkeyWindow?> hotkey,
@@ -171,6 +174,13 @@ internal sealed class SettingsHost : ISettingsHost
     public bool CanCheckNow => _updates?.CanCheckNow ?? false;
 
     public void CheckNow() => _updates?.RequestCheckNow();
+
+    public bool UpdateReady => _updates?.Status == UpdateStatus.Staged;
+
+    public void RestartToUpdate()
+    {
+        if (UpdateReady) RestartToUpdateAction?.Invoke();
+    }
 
     public event Action? UpdateStatusChanged
     {
