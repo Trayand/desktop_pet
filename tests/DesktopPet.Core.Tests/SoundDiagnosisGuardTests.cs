@@ -52,8 +52,8 @@ public class SoundDiagnosisGuardTests
         var c = Src("src", "DesktopPet.App", "PetController.Sounds.cs");
         var from = c.IndexOf("public string TestSound()", StringComparison.Ordinal);
         var body = c[from..c.IndexOf("\n    }", from, StringComparison.Ordinal)];
-        body.ShouldContain("_sound.PlayTest()");
-        Src("src", "DesktopPet.Platform.Windows", "SoundPlayer.cs").ShouldContain("ToneSynth.BuildTest()");
+        body.ShouldContain("_sound.PlayTest(PetVoices.TestGreeting(");
+        Src("src", "DesktopPet.Platform.Windows", "SoundPlayer.cs").ShouldContain("ToneSynth.BuildTest(voice)");
         body.ShouldNotContain("SoundGateOpen");
         Src("src", "DesktopPet.App", "SettingsWindow.axaml.cs").ShouldContain("_host.TestSound()");
         Src("src", "DesktopPet.App", "SettingsWindow.axaml").ShouldContain("TestSoundButton");

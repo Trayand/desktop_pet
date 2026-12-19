@@ -130,32 +130,29 @@ public static class ToneSynth
         _ => 0.85,
     };
 
-    public const int TestDurationMs = 1000;
-
-    /// <summary>Silence before the test sweep, so a Bluetooth or HDMI device waking from idle does not swallow it.</summary>
+    /// <summary>Silence before the test sound, so a Bluetooth or HDMI device waking from idle does not swallow it.</summary>
     public const int TestLeadSilenceMs = 300;
 
-    public const double TestStartHz = 600, TestEndHz = 1500;
-
-    /// <summary>The test sweep's peak as a share of full scale. Fixed: the volume setting does not change it.</summary>
+    /// <summary>The test sound's peak as a share of full scale. Fixed: the volume setting does not change it.</summary>
     public const double TestPeak = 0.5;
 
     /// <summary>
-    /// The "Test sound" tone: silence, then a rising sweep. Not a <see cref="ToneKind"/>: it is longer than
-    /// <see cref="MaxDurationMs"/> allows and no pet ever makes it.
+    /// The "Test sound" sound: silence, then a pet's voice at <see cref="TestPeak"/>, so a quiet voice and a loud one
+    /// test alike. With the silence it may be longer than <see cref="MaxDurationMs"/>.
     /// </summary>
-    public static byte[] BuildTest()
+    public static byte[] BuildTest(ToneKind voice)
     {
-        int n = SampleRate * TestDurationMs / 1000;
+        var sound = Build(voice, 100);
+        int m = (sound.Length - HeaderSize) / 2;
         int lead = SampleRate * TestLeadSilenceMs / 1000;
-        int m = n - lead;
-        var b = Silence(n);
-        double seconds = (double)m / SampleRate;
+        var b = Silence(lead + m);
+        int peak = 0;
+        for (int i = 0; i < m; i++)
+            peak = Math.Max(peak, Math.Abs((int)BitConverter.ToInt16(sound, HeaderSize + i * 2)));
+        double scale = peak > 0 ? TestPeak * 32767.0 / peak : 0;
         for (int i = 0; i < m; i++)
         {
-            double t = (double)i / SampleRate;
-            double phase = 2 * Math.PI * (TestStartHz * t + (TestEndHz - TestStartHz) * t * t / (2 * seconds));
-            short v = (short)Math.Round(Math.Sin(phase) * Edge(i, m) * TestPeak * 32767.0);
+            short v = (short)Math.Round(BitConverter.ToInt16(sound, HeaderSize + i * 2) * scale);
             WriteShort(b, HeaderSize + (lead + i) * 2, v);
         }
         return b;

@@ -62,22 +62,23 @@ public sealed unsafe class SoundPlayer : IDisposable
     }
 
     /// <summary>
-    /// 0.4.1: the "Test sound" button. Plays the test tone (<see cref="ToneSynth.BuildTest"/>, fixed level) now, whatever
+    /// 0.4.1: the "Test sound" button. Plays a pet's voice (<see cref="ToneSynth.BuildTest"/>, fixed level) now, whatever
     /// the on/off switch, the volume or the silence gates say, and reports whether Windows accepted it. Uses the real
     /// PlaySound (never the test seam) so the answer is about this PC.
     /// </summary>
-    public bool PlayTest()
+    public bool PlayTest(ToneKind voice)
     {
         try
         {
             if (_disposed) return false;
-            _testTone ??= Pin(ToneSynth.BuildTest()); // kept: it must stay alive while it plays
-            return RealPlay(_testTone);
+            if ((uint)voice >= (uint)_testBuffers.Length) return false;
+            // Kept: a buffer must stay alive while it plays.
+            return RealPlay(_testBuffers[(int)voice] ??= Pin(ToneSynth.BuildTest(voice)));
         }
         catch (Exception ex) { Warn(ex); return false; }
     }
 
-    private byte[]? _testTone;
+    private readonly byte[]?[] _testBuffers = new byte[Enum.GetValues<ToneKind>().Length][];
 
     public void Stop()
     {

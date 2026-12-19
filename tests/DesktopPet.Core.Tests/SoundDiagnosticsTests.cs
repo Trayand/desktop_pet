@@ -138,33 +138,50 @@ public class SoundDiagnosticsTests
         c.TakeSummary(closing: true).ShouldBeNull();
     }
 
-    [Fact]
-    public void The_test_tone_is_a_second_with_leading_silence_and_a_rising_sweep()
+    private static short[] Samples(byte[] wav)
     {
-        var wav = ToneSynth.BuildTest();
         var samples = new short[(wav.Length - 44) / 2];
         Buffer.BlockCopy(wav, 44, samples, 0, samples.Length * 2);
-
-        BitConverter.ToInt32(wav, 40).ShouldBe(samples.Length * 2);
-        samples.Length.ShouldBe(ToneSynth.SampleRate);
-        var lead = ToneSynth.SampleRate * 300 / 1000;
-        samples.Take(lead).ShouldAllBe(v => v == 0);
-        Math.Abs(samples.Max(v => (int)v) - 0.5 * 32767).ShouldBeLessThan(100);
-
-        // Zero crossings give the pitch near each end of the sweep.
-        double Hz(int from, int count)
-        {
-            var crossings = 0;
-            for (var i = from + 1; i < from + count; i++)
-                if (samples[i - 1] < 0 != samples[i] < 0) crossings++;
-            return crossings / 2.0 * ToneSynth.SampleRate / count;
-        }
-
-        var window = ToneSynth.SampleRate / 20; // 50 ms
-        Hz(lead, window).ShouldBeInRange(580, 700);
-        Hz(samples.Length - window, window).ShouldBeInRange(1400, 1520);
+        return samples;
     }
 
     [Fact]
-    public void The_test_tone_is_not_a_pet_sound() => ToneSynth.TestDurationMs.ShouldBeGreaterThan(ToneSynth.MaxDurationMs);
+    public void The_test_sound_is_leading_silence_then_the_pet_voice_at_a_fixed_level()
+    {
+        var lead = ToneSynth.SampleRate * 300 / 1000;
+        foreach (var voice in Enum.GetValues<PetVoice>().Where(v => v != PetVoice.Silent))
+        {
+            var kind = PetVoices.Sound(voice, SoundCue.Welcome)!.Value;
+            var wav = ToneSynth.BuildTest(kind);
+            var samples = Samples(wav);
+            var pet = Samples(ToneSynth.Build(kind, 100));
+
+            BitConverter.ToInt32(wav, 4).ShouldBe(wav.Length - 8);
+            BitConverter.ToInt32(wav, 40).ShouldBe(samples.Length * 2);
+            samples.Length.ShouldBe(lead + pet.Length);
+            samples.Take(lead).ShouldAllBe(v => v == 0);
+            var peak = samples.Max(v => Math.Abs((int)v));
+            Math.Abs(peak - 0.5 * 32767).ShouldBeLessThan(2, kind.ToString());
+
+            // The same shape as the pet's own sound, only scaled.
+            var scale = (double)peak / pet.Max(v => Math.Abs((int)v));
+            pet.Select((v, i) => Math.Abs(samples[lead + i] - v * scale)).Max().ShouldBeLessThan(1.0, kind.ToString());
+        }
+    }
+
+    [Fact]
+    public void Test_sound_takes_the_pets_that_are_out_in_turn()
+    {
+        PetVoice[] petsOut = [PetVoice.Dog, PetVoice.Silent, PetVoice.Owl];
+        Enumerable.Range(0, 4).Select(i => PetVoices.TestGreeting(petsOut, PetVoice.Frog, i))
+            .ShouldBe([ToneKind.WoofGreet, ToneKind.OwlGreet, ToneKind.WoofGreet, ToneKind.OwlGreet]);
+        PetVoices.TestGreeting(petsOut, PetVoice.Frog, -1).ShouldBe(ToneKind.OwlGreet); // a wrapped press count
+    }
+
+    [Fact]
+    public void Test_sound_falls_back_to_the_first_pet_then_to_the_cat()
+    {
+        PetVoices.TestGreeting([], PetVoice.Frog, 3).ShouldBe(ToneKind.FrogGreet);
+        PetVoices.TestGreeting([PetVoice.Silent], PetVoice.Silent, 0).ShouldBe(ToneKind.MeowGreet);
+    }
 }
