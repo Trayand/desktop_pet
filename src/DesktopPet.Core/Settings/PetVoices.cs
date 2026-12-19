@@ -63,6 +63,18 @@ public static class PetVoices
         return impactArtPxPerS >= hardArtPxPerS ? SoundCue.LandHard : SoundCue.Land;
     }
 
+    /// <summary>
+    /// The sound of one press of "Test sound": the greeting of each voiced pet that is out, in turn. With none (nothing
+    /// out, or only skin packs) the first pet's greeting, and the cat's when that pet is a skin pack too.
+    /// </summary>
+    /// <param name="press">How many presses came before this one.</param>
+    public static ToneKind TestGreeting(IEnumerable<PetVoice> petsOut, PetVoice firstPet, int press)
+    {
+        var voiced = petsOut.Where(v => v != PetVoice.Silent).ToArray();
+        var voice = voiced.Length > 0 ? voiced[(int)((uint)press % (uint)voiced.Length)] : firstPet;
+        return Sound(voice, SoundCue.Welcome) ?? ToneKind.MeowGreet;
+    }
+
     /// <summary>The sound for a cue in a voice, or null when that voice stays silent for it.</summary>
     public static ToneKind? Sound(PetVoice voice, SoundCue cue)
     {

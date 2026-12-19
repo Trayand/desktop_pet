@@ -4,6 +4,14 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-19
+
+### Changed
+- Settings, Sound: **Test sound** now plays the voice of one of your pets, taking them in turn (ADR 0024).
+
+### Fixed
+- A thrown ball no longer drops straight down when a window opens, closes or moves around the throw (ADR 0025).
+
 ## [0.6.0] - 2026-12-19
 
 ### Added
