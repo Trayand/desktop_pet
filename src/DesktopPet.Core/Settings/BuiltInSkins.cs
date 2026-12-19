@@ -35,6 +35,12 @@ public static class BuiltInSkins
         new("builtin:panda", "builtin-pack-panda", "Panda"),
         new("builtin:monkey", "builtin-pack-monkey", "Monkey"),
         new("builtin:capybara", "builtin-pack-capybara", "Capybara"),
+        new("builtin:hedgehog", "builtin-pack-hedgehog", "Hedgehog"),
+        new("builtin:sheep", "builtin-pack-sheep", "Sheep"),
+        new("builtin:otter", "builtin-pack-otter", "Otter"),
+        new("builtin:axolotl", "builtin-pack-axolotl", "Axolotl"),
+        new("builtin:dragon", "builtin-pack-dragon", "Baby dragon"),
+        new("builtin:snake", "builtin-pack-snake", "Snake"),
     ];
 
     /// <summary>The folder that holds the shipped packs (the app's own assets folder).</summary>

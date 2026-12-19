@@ -1,4 +1,5 @@
-// Shared side-view rig for the 0.5.0 four-legged animals (fox, red panda, panda, monkey, capybara): own art, drawn in code
+// Shared side-view rig for the four-legged animals (fox, red panda, panda, monkey, capybara, hedgehog, sheep, otter,
+// axolotl, baby dragon): own art, drawn in code
 // with the v3 cat's Mask/Canvas, same method as the rabbit. Faces RIGHT (facesLeft = false). Each species is its own file and
 // supplies its colours, proportions, ears, tail, face markings, food and signature moves; the rig supplies the poses of the
 // cat's 32 strips. The muzzle is always the front-most thing in the upper half of the art (the cursor prank holds the cursor
@@ -54,6 +55,9 @@ internal abstract class Critter
                 if (m.M[y, x]) c.P[y, x] = fill(x + 0.5, y + 0.5);
     }
 
+    /// <summary><see cref="PaintOver"/> for art that is not on this rig (the snake).</summary>
+    internal static void PaintShape(Canvas c, Mask m, char inner, Func<double, double, char> fill) => PaintOver(c, m, inner, fill);
+
     /// <summary>Recolours painted pixels inside the mask, leaving the outline.</summary>
     protected static void Patch(Canvas c, Mask m, char col)
     {
@@ -87,6 +91,11 @@ internal abstract class Critter
     /// <summary>The tail wrapped round the front of a curled-up sleeper.</summary>
     public virtual void Wrap(Canvas c, V body, double puff) { }
     public virtual void FaceMarks(Canvas c, V head) { }
+    /// <summary>The blush under the open eye.</summary>
+    public virtual char Cheek => 'P';
+    /// <summary>The near hind thigh drawn over the body (a woolly or spiny coat hides it).</summary>
+    public virtual void Thigh(Canvas c, V haunch) =>
+        PaintOver(c, new Mask().Ellipse(haunch + P(0, 2.5), BodyRx * 0.62, BodyRy * 0.68), Shade, (_, _) => Fur);
     public virtual void BodyMarks(Canvas c, V haunch, V chest) { }
     public virtual void Nose(Canvas c, int x, int y) => c.Stamp(x - 1, y, "KKK", "KKK", ".K.");
     public virtual void EyeAt(Canvas c, int x, int y, CrEyes e)
@@ -160,7 +169,7 @@ internal abstract class Critter
         BodyMarks(c, haunch, chest);
 
         // thigh, then the near legs
-        PaintOver(c, new Mask().Ellipse(haunch + P(0, 2.5), BodyRx * 0.62, BodyRy * 0.68), Shade, (_, _) => Fur);
+        Thigh(c, haunch);
         Limb(hipB, hind, Leg, true);
         if (g.Paw is null) Limb(hipF, front, Leg, true);
 
@@ -189,7 +198,7 @@ internal abstract class Critter
         int mx = nx - 2, my = ny + 4;
         if (g.Mouth) c.Stamp(mx - 2, my - 1, "KKKK", "KppK", ".KK.");
         else { c.Ink(mx - 1, my, 'K'); c.Ink(mx, my, 'K'); c.Ink(mx + 1, my - 1, 'K'); }
-        if (g.Blush) { c.Ink(ex - 3, ey + 5, 'P'); c.Ink(ex - 2, ey + 5, 'P'); c.Ink(ex - 1, ey + 5, 'P'); }
+        if (g.Blush) { c.Ink(ex - 3, ey + 5, Cheek); c.Ink(ex - 2, ey + 5, Cheek); c.Ink(ex - 1, ey + 5, Cheek); }
     }
 
     /// <summary>Nudges the art sideways when a stretched pose would touch the frame edge.</summary>

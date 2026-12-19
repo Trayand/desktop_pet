@@ -49,6 +49,12 @@ internal static class Program
                 ("panda", PandaArt.PackDir, PandaArt.Generate, PandaArt.All),
                 ("monkey", MonkeyArt.PackDir, MonkeyArt.Generate, MonkeyArt.All),
                 ("capybara", CapybaraArt.PackDir, CapybaraArt.Generate, CapybaraArt.All),
+                ("hedgehog", HedgehogArt.PackDir, HedgehogArt.Generate, HedgehogArt.All),
+                ("sheep", SheepArt.PackDir, SheepArt.Generate, SheepArt.All),
+                ("otter", OtterArt.PackDir, OtterArt.Generate, OtterArt.All),
+                ("axolotl", AxolotlArt.PackDir, AxolotlArt.Generate, AxolotlArt.All),
+                ("dragon", DragonArt.PackDir, DragonArt.Generate, DragonArt.All),
+                ("snake", SnakeArt.PackDir, SnakeArt.Generate, SnakeArt.All),
             };
             if (packsIdx >= 0)
                 foreach (var s in species)

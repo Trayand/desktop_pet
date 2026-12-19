@@ -25,6 +25,12 @@ public readonly record struct SpeciesTraits(double Speed = 1, double Run = 1, do
         HouseGuest.Panda => new(Speed: 0.65, Run: 0.3, Sit: 3, Sleep: 2, Jump: 0.3, Climb: 0.5),
         HouseGuest.Monkey => new(Speed: 1.15, Run: 1.3, Sit: 0.7, Sleep: 0.6, Jump: 3.5, Climb: 4),
         HouseGuest.Capybara => new(Speed: 0.7, Run: 0.2, Sit: 4, Sleep: 1.4, Jump: 0.2, Climb: 0),
+        HouseGuest.Hedgehog => new(Speed: 1.2, Run: 1.8, Sit: 1.6, Sleep: 1.2, Jump: 0.2, Climb: 0),
+        HouseGuest.Sheep => new(Speed: 0.75, Run: 0.3, Sit: 1.5, Jump: 1.6, Climb: 0),
+        HouseGuest.Otter => new(Speed: 1.1, Run: 2.2, Sit: 0.6, Sleep: 0.8, Jump: 2, Climb: 0.2),
+        HouseGuest.Axolotl => new(Speed: 0.6, Run: 0, Sit: 4.5, Sleep: 1.2, Jump: 0.2, Climb: 0),
+        HouseGuest.Dragon => new(Speed: 0.95, Run: 0.8, Sit: 1.2, Sleep: 1.8, Jump: 2.5, Climb: 2.5),
+        HouseGuest.Snake => new(Speed: 0.8, Run: 0.6, Sit: 1.6, Sleep: 1.4, Jump: 0.3, Climb: 1.5),
         _ => Neutral,
     };
 }
