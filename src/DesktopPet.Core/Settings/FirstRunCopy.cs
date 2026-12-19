@@ -7,6 +7,8 @@ public static class FirstRunCopy
     public const string GotIt = "Got it";
     public const string OpenSettings = "Open settings";
     public const double DelaySeconds = 1.5;
+    /// <summary>ADR 0019: the label of the sound checkbox. Its own control, not a bullet.</summary>
+    public const string SoundCheckbox = "Let your pets make little sounds";
     public const string UpdateBullet = "I check for updates in the background; you can turn that off in Settings.";
 
     public static IReadOnlyList<string> Bullets(string? panicComboText)

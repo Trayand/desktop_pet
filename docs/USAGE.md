@@ -30,6 +30,8 @@ The first time you start the app, a small welcome window appears about a second 
 
 The welcome window also has a seventh tip: "Sometimes I'll dodge a click for fun. Turn that off in Settings."
 
+Below the tips is a checkbox, **Let your pets make little sounds**, unticked unless sounds are already on. Ticking it switches sounds on at once and plays a preview; unticking switches them off (see [Sounds](#sounds)).
+
 ## The tray icon
 
 Left-click, right-click or double-click the tray icon (it may be in the overflow flyout) to open the menu. The underlined letter in each item is its keyboard shortcut while the menu is open:

@@ -310,7 +310,26 @@ public sealed class App : Application
             var combo = _hotkey?.Active is { } active ? active.Format() : "";
             var win = new FirstRunWindow(combo);
             win.OpenSettingsRequested += () => AppGuard("First run open settings", OpenSettings);
-            win.Closed += (_, _) => _firstRunWindow = null;
+            win.SoundsChecked = SoundsSetting; // before subscribing: showing it changes nothing
+            win.SoundsToggled += on => AppGuard("First run sounds", () =>
+            {
+                if (on == SoundsSetting) return; // the box following the setting, not a choice
+                try
+                {
+                    SetSounds(on, out var error);
+                    win.ShowSoundError(error);
+                }
+                finally { win.SoundsChecked = SoundsSetting; } // whatever happened, the box shows the truth
+            });
+            // The tray and Settings can switch sounds while this window is open.
+            Action<AppSettingsFile, AppSettingsFile> follow = (prev, next) =>
+            {
+                if ((prev.Sound?.Enabled ?? false) == (next.Sound?.Enabled ?? false)) return;
+                win.ShowSoundError(null);
+                win.SoundsChecked = next.Sound?.Enabled ?? false;
+            };
+            _session.Changed += follow;
+            win.Closed += (_, _) => { _session.Changed -= follow; _firstRunWindow = null; };
             _firstRunWindow = win;
             _session.TryUpdate(s => s with { FirstRunDone = true }, out _);
             LocalLog.Default.Write("INFO", "first run shown");
@@ -507,11 +526,13 @@ public sealed class App : Application
 
     private bool _restartAfterQuit;
 
-    private void ToggleSound() => _session.TryUpdate(s =>
-    {
-        var sound = s.Sound ?? new SoundSettings();
-        return s with { Sound = sound with { Enabled = !sound.Enabled } };
-    }, out _);
+    private bool SoundsSetting => _session.Current.Sound?.Enabled ?? false;
+
+    private void ToggleSound() => SetSounds(!SoundsSetting, out _);
+
+    /// <summary>The one switch-on/off path for the tray and the welcome window; turning on previews in ApplySettings.</summary>
+    private bool SetSounds(bool on, out string? error) => _session.TryUpdate(
+        s => s with { Sound = (s.Sound ?? new SoundSettings()) with { Enabled = on } }, out error);
 
     private void Quit(string reason)
     {
