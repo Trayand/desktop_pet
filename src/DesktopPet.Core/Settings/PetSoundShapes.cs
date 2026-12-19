@@ -138,6 +138,21 @@ internal static partial class PetSoundShapes
             case ToneKind.OwlCall or ToneKind.OwlGreet:
                 Owl(r, greet: kind == ToneKind.OwlGreet);
                 break;
+            case ToneKind.FoxCall or ToneKind.FoxGreet:
+                Fox(r, greet: kind == ToneKind.FoxGreet);
+                break;
+            case ToneKind.RedPandaCall or ToneKind.RedPandaGreet:
+                RedPanda(r, greet: kind == ToneKind.RedPandaGreet);
+                break;
+            case ToneKind.PandaCall or ToneKind.PandaGreet:
+                Panda(r, greet: kind == ToneKind.PandaGreet);
+                break;
+            case ToneKind.MonkeyCall or ToneKind.MonkeyGreet:
+                Monkey(r, greet: kind == ToneKind.MonkeyGreet);
+                break;
+            case ToneKind.CapybaraCall or ToneKind.CapybaraGreet:
+                Capybara(r, greet: kind == ToneKind.CapybaraGreet);
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind));
         }

@@ -20,7 +20,8 @@ public class SpeciesTraitsTests
     public void Every_new_animal_has_habits_of_its_own()
     {
         HouseGuest[] fresh = [HouseGuest.Pig, HouseGuest.Elephant, HouseGuest.Turtle, HouseGuest.Duck, HouseGuest.Rabbit,
-            HouseGuest.Frog, HouseGuest.Penguin, HouseGuest.Owl];
+            HouseGuest.Frog, HouseGuest.Penguin, HouseGuest.Owl, HouseGuest.Fox, HouseGuest.RedPanda, HouseGuest.Panda,
+            HouseGuest.Monkey, HouseGuest.Capybara];
         fresh.Select(g => SpeciesTraits.For(g, 12)).Distinct().Count().ShouldBe(fresh.Length);
         foreach (var g in fresh) SpeciesTraits.For(g, 12).Speed.ShouldBeInRange(0.6, 1.3); // walk deadlines still hold
     }

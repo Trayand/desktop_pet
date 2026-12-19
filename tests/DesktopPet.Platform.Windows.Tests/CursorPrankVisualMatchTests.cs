@@ -22,7 +22,8 @@ public class CursorPrankVisualMatchTests
     {
         "builtin-pack-v3", "builtin-pack-hamster", "builtin-pack-dog", "builtin-pack-gecko", "builtin-pack-goose", "builtin-pack-pig",
         "builtin-pack-elephant", "builtin-pack-turtle", "builtin-pack-duck", "builtin-pack-rabbit", "builtin-pack-frog",
-        "builtin-pack-penguin", "builtin-pack-owl",
+        "builtin-pack-penguin", "builtin-pack-owl", "builtin-pack-fox", "builtin-pack-redpanda", "builtin-pack-panda",
+        "builtin-pack-monkey", "builtin-pack-capybara",
     };
 
     private static readonly double[] Scales = { 1.0, 1.5, 2.25, 3.0 };
@@ -222,7 +223,10 @@ public class CursorPrankVisualMatchTests
     private static Trace Run(Pet pet, int tickMs, Func<PxPoint, PxPoint> cursorAt, string what)
     {
         var dt = TimeSpan.FromMilliseconds(tickMs);
-        for (var i = 0; i < 400 && pet.Sim.State != MotionState.Grounded; i++) pet.Agent.Tick(dt.TotalSeconds);
+        // Let the pet settle first: the prank only starts on a grounded pet that is not already on its way up a wall (a keen
+        // climber such as the monkey may set off for one straight away).
+        for (var i = 0; i < 2000 && (pet.Sim.State != MotionState.Grounded || pet.Agent.Phase is not (AgentPhase.Resting or AgentPhase.Walking or AgentPhase.Running)); i++)
+            pet.Agent.Tick(dt.TotalSeconds);
         var cur = new Cursor();
         var clock = new Clock();
         var start = cur.Pos = cursorAt(pet.Mouth!.Value.Point);

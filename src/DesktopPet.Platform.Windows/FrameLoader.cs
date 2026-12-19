@@ -58,6 +58,19 @@ public static class FrameLoader
         return frames;
     }
 
+    /// <summary>The first frame of a strip at 1x, with the same size guards as <see cref="LoadStrip"/> (ADR 0021).</summary>
+    public static FrameBuffer LoadFirstFrame(string pngPath, int frameWidth, int frameHeight)
+    {
+        if (!File.Exists(pngPath)) throw new FileNotFoundException("Pet art file not found", pngPath);
+        if (new FileInfo(pngPath).Length > DesktopPet.Core.Packs.PackLimits.MaxFileBytes)
+            throw new InvalidDataException("Pack art file too large: " + pngPath);
+        using var src = DecodeStrict(pngPath);
+        if (frameWidth <= 0 || frameWidth > src.Width || src.Height != frameHeight)
+            throw new InvalidDataException("Strip dimensions do not match the manifest: " + pngPath);
+        using var img = SKImage.FromBitmap(src);
+        return Render(img, new SKRect(0, 0, frameWidth, frameHeight), frameWidth, frameHeight, mirror: false);
+    }
+
     /// <summary>
     /// Row-wise BGRA reverse into a NEW buffer, with OpaqueBounds mirrored (D-16, D-14). Pixel values are only moved,
     /// never recomputed, so alpha stays 0 or 255.

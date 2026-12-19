@@ -106,6 +106,8 @@ public partial class SettingsWindow : Window
         Refresh();
 
         _addPet.Click += (_, _) => OnAddPetClick();
+        _skin.ItemTemplate = PetChoiceTemplate();
+        NamePetItems(_skin);
         _skin.SelectionChanged += (_, _) => OnSkinChanged();
         this.FindControl<Button>("RefreshSkinsButton")!.Click += (_, _) => { LoadSkins(); };
         this.FindControl<Button>("OpenSkinsButton")!.Click += (_, _) => host.OpenSkinsFolder();
@@ -408,11 +410,11 @@ public partial class SettingsWindow : Window
         try
         {
             _skins = _host.ListSkins().ToList();
-            var items = new List<ComboBoxItem> { new() { Content = PetsPanelModel.BuiltInCatLabel, Tag = null } };
-            items.AddRange(_skins.Select(s => new ComboBoxItem { Content = s.DisplayName, Tag = s.FolderName }));
+            var items = new List<PetChoice> { new(PetsPanelModel.BuiltInCatLabel, null) };
+            items.AddRange(_skins.Select(s => new PetChoice(s.DisplayName, s.FolderName)));
             _skin.ItemsSource = items;
             var saved = _host.Session.Current.Skin;
-            var idx = saved == null ? 0 : items.FindIndex(i => (string?)i.Tag == saved);
+            var idx = saved == null ? 0 : items.FindIndex(i => i.Tag == saved);
             _skinIndex = idx < 0 ? 0 : idx;
             _skin.SelectedIndex = _skinIndex;
             var locked = _host.SkinSelectionLockedReason;
@@ -424,8 +426,8 @@ public partial class SettingsWindow : Window
 
     private void OnSkinChanged()
     {
-        if (_loading || _skin.SelectedItem is not ComboBoxItem item) return;
-        var folder = (string?)item.Tag;
+        if (_loading || _skin.SelectedItem is not PetChoice item) return;
+        var folder = item.Tag;
         if (_host.TrySelectSkin(folder, out var error)) { _skinStatus.Text = ""; _skinIndex = _skin.SelectedIndex; return; }
         _skinStatus.Text = error ?? "That skin pack cannot be used.";
         _loading = true;
@@ -535,20 +537,21 @@ public partial class SettingsWindow : Window
         row.Children.Add(top);
 
         var current = pet.SkinName;
-        var items = new List<ComboBoxItem>
+        var items = new List<PetChoice>
         {
-            new() { Content = PetsPanelModel.BuiltInCatLabel, Tag = id == 0 ? null : BuiltInSkins.Cat },
+            new(PetsPanelModel.BuiltInCatLabel, id == 0 ? null : BuiltInSkins.Cat),
         };
-        items.AddRange(skins.Select(s => new ComboBoxItem { Content = s.DisplayName, Tag = s.FolderName }));
-        var combo = new ComboBox { ItemsSource = items, IsEnabled = locked == null };
+        items.AddRange(skins.Select(s => new PetChoice(s.DisplayName, s.FolderName)));
+        var combo = new ComboBox { ItemTemplate = PetChoiceTemplate(), ItemsSource = items, IsEnabled = locked == null };
+        NamePetItems(combo);
         AutomationProperties.SetName(combo, "Pet skin");
-        var idx = string.IsNullOrEmpty(current) ? 0 : items.FindIndex(i => (string?)i.Tag == current);
+        var idx = string.IsNullOrEmpty(current) ? 0 : items.FindIndex(i => i.Tag == current);
         combo.SelectedIndex = idx < 0 ? 0 : idx;
         var settled = combo.SelectedIndex;
         combo.SelectionChanged += (_, _) =>
         {
-            if (combo.SelectedItem is not ComboBoxItem item || combo.SelectedIndex == settled) return;
-            if (_host.TrySetPetSkin(id, (string?)item.Tag, out var error)) { _petsStatus.Text = ""; settled = combo.SelectedIndex; }
+            if (combo.SelectedItem is not PetChoice item || combo.SelectedIndex == settled) return;
+            if (_host.TrySetPetSkin(id, item.Tag, out var error)) { _petsStatus.Text = ""; settled = combo.SelectedIndex; }
             else { _petsStatus.Text = error ?? "That skin pack cannot be used."; RefreshPets(force: true); }
         };
         row.Children.Add(combo);

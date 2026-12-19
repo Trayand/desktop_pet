@@ -1,7 +1,7 @@
 namespace DesktopPet.Core.Settings;
 
 /// <summary>One voice per built-in species. Silent = a skin pack: no vocal sounds, only the plain effect sounds.</summary>
-public enum PetVoice { Silent, Cat, Hamster, Dog, Gecko, Goose, Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin, Owl }
+public enum PetVoice { Silent, Cat, Hamster, Dog, Gecko, Goose, Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin, Owl, Fox, RedPanda, Panda, Monkey, Capybara }
 
 /// <summary>Something happened that may make a sound. Eat and the bubble blip keep their original tones.</summary>
 public enum SoundCue
@@ -42,6 +42,11 @@ public static class PetVoices
         "builtin:frog" => PetVoice.Frog,
         "builtin:penguin" => PetVoice.Penguin,
         "builtin:owl" => PetVoice.Owl,
+        "builtin:fox" => PetVoice.Fox,
+        "builtin:redpanda" => PetVoice.RedPanda,
+        "builtin:panda" => PetVoice.Panda,
+        "builtin:monkey" => PetVoice.Monkey,
+        "builtin:capybara" => PetVoice.Capybara,
         _ => PetVoice.Silent,
     };
 
@@ -90,6 +95,11 @@ public static class PetVoices
                 PetVoice.Frog => ToneKind.FrogGreet,
                 PetVoice.Penguin => ToneKind.PenguinGreet,
                 PetVoice.Owl => ToneKind.OwlGreet,
+                PetVoice.Fox => ToneKind.FoxGreet,
+                PetVoice.RedPanda => ToneKind.RedPandaGreet,
+                PetVoice.Panda => ToneKind.PandaGreet,
+                PetVoice.Monkey => ToneKind.MonkeyGreet,
+                PetVoice.Capybara => ToneKind.CapybaraGreet,
                 _ => ToneKind.HonkGreet,
             },
             SoundCue.IdleCall => Call(voice),
@@ -113,6 +123,11 @@ public static class PetVoices
         PetVoice.Frog => ToneKind.FrogCall,
         PetVoice.Penguin => ToneKind.PenguinCall,
         PetVoice.Owl => ToneKind.OwlCall,
+        PetVoice.Fox => ToneKind.FoxCall,
+        PetVoice.RedPanda => ToneKind.RedPandaCall,
+        PetVoice.Panda => ToneKind.PandaCall,
+        PetVoice.Monkey => ToneKind.MonkeyCall,
+        PetVoice.Capybara => ToneKind.CapybaraCall,
         _ => ToneKind.Honk,
     };
 }
