@@ -37,6 +37,21 @@ public sealed class AnimationFallbackTests
     }
 
     [Fact]
+    public void Fly_and_glide_use_their_strips_and_fall_back_without_them()
+    {
+        var full = Pack("idle", "walk", "held", "jump", "fall", "fly", "glide");
+        AnimationChains.For(full, "fly").ShouldBe(new AnimationChoice("fly", 1.0, HoldKind.None));
+        AnimationChains.For(full, "glide").ShouldBe(new AnimationChoice("glide", 1.0, HoldKind.None));
+        AnimationChains.For(Pack("idle", "walk", "held", "fly"), "glide").ShouldBe(new AnimationChoice("fly", 1.0, HoldKind.FirstFrame));
+        var none = Pack("idle", "walk", "held", "jump", "fall");
+        AnimationChains.For(none, "fly").ShouldBe(AnimationChains.For(none, "jump"));
+        AnimationChains.For(none, "glide").ShouldBe(AnimationChains.For(none, "fall"));
+        var bare = Pack("idle", "walk", "held");
+        AnimationChains.For(bare, "fly").ShouldBe(new AnimationChoice("idle", 1.0, HoldKind.FirstFrame));
+        AnimationChains.For(bare, "glide").ShouldBe(new AnimationChoice("held", 1.0, HoldKind.FirstFrame));
+    }
+
+    [Fact]
     public void Declared_animations_win()
     {
         var p = Pack(All);

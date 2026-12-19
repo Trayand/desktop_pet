@@ -168,7 +168,7 @@ public sealed partial class PetAgent
             ToyPose("jump", _toyPoseEnd);
             return true;
         }
-        if (!_sim.Jump(dir)) { ToyStand("idle"); _toyStage = ToyPlayStage.Watch; return false; }
+        if (!JumpFromTakeoff(dir)) { ToyStand("idle"); _toyStage = ToyPlayStage.Watch; return false; }
         _toyStage = ToyPlayStage.Pounce;
         _toyLease = _now + 3; // the flight ends the pounce; the lease only guards a stuck flight
         Phase = AgentPhase.Jumping;
@@ -255,6 +255,7 @@ public sealed partial class PetAgent
                     return true;
                 }
                 if (_sim.State == MotionState.Climbing) _sim.EndClimb(0);
+                if (FellPastTakeoff) { _toyStage = ToyPlayStage.None; EnterFalling(); return true; } // ADR 0023: glide
                 if (_sim.State == MotionState.Airborne)
                 {
                     if (_sim.Vy > 0) SetAnim("fall");

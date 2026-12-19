@@ -17,8 +17,8 @@ public static class DuckArt
     public const string PackDir = "assets/builtin-pack-duck";
     public const string DisplayName = "Duck";
 
-    /// <summary>The 32 strips, in the cat's order.</summary>
-    public static IReadOnlyList<string> Names => PetPack.StripNames;
+    /// <summary>The 32 strips, in the cat's order, then fly and glide.</summary>
+    public static IReadOnlyList<string> Names => PetPack.WingedStripNames;
 
     private static V P(double x, double y) => new(x, y);
 
@@ -277,6 +277,13 @@ public static class DuckArt
         Head = P(41.5, 32), BillDeg = -16, Face = new Face(eyes, open),
     };
 
+    /// <summary>In flight: the neck forward, the feet tucked back under the tail.</summary>
+    private static Canvas Aloft(double dy, double near, double far) => Stand(new D
+    {
+        Dy = dy, Tilt = 3, Near = Out(near), Far = Out(far), Head = P(43, 35), TailUp = 1,
+        NA = P(22, 56.5 + dy), FA = P(19, 55 + dy), NDeg = 160, FDeg = 160,
+    });
+
     private static IEnumerable<Canvas> Emotion(string e)
     {
         switch (e)
@@ -416,6 +423,8 @@ public static class DuckArt
             Stand(Dabble(-2, true), after: c => { Puddle(c, 4); Drops(c, 2); }),
             Stand(new D { BillDeg = -12, Face = new Face(DkEyes.Happy, 0.6) }, after: c => Puddle(c, 1)),
         ],
+        "fly" => [Aloft(-6, -118, -82), Aloft(-7, -168, -130), Aloft(-9, 140, 120), Aloft(-7, -168, -130)],
+        "glide" => [Aloft(-7, -142, -108), Aloft(-7, -150, -116)],
         "jump_a" =>
         [
             Air(-5, Out(-125), Out(-95), new Face(DkEyes.Wide, 0.6), 0.6, -10),
@@ -504,8 +513,8 @@ public static class DuckArt
     /// <summary>The cat's variants; happy and idle_happy are the quack with the tail wag.</summary>
     public static IReadOnlyList<VariantSpec> Variants() => CatV3Art.Variants();
 
-    public static IReadOnlyList<StripSpec> Strips() => PetPack.Strips(FramesFor);
+    public static IReadOnlyList<StripSpec> Strips() => PetPack.Strips(FramesFor, PetPack.FlightStrips);
 
     /// <summary>All pack files (file name -> bytes). Throws when a strip breaks a budget.</summary>
-    public static IReadOnlyDictionary<string, byte[]> Generate() => PetPack.Generate(DisplayName, FramesFor, Variants());
+    public static IReadOnlyDictionary<string, byte[]> Generate() => PetPack.Generate(DisplayName, FramesFor, Variants(), PetPack.FlightStrips);
 }

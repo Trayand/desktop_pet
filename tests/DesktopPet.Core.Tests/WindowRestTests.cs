@@ -87,6 +87,40 @@ public class WindowRestTests
     }
 
     [Fact]
+    public void A_minimum_rise_leaves_out_lower_tops_and_changes_nothing_by_default()
+    {
+        var low = new SurfaceSegment(1, 500, 1100, 780);
+        WindowRestSpot? Rise(IReadOnlyList<SurfaceSegment> tops, double min, int seed) =>
+            WindowRest.Pick(tops, TestLayouts.Wg(Area), 960, 800, Size, Body, 1.0, null, new Random(seed), min);
+
+        Rise(new[] { low }, 48, 1).ShouldBeNull();
+        Rise(new[] { low }, 20, 1).ShouldNotBeNull();
+        for (var seed = 0; seed < 100; seed++)
+        {
+            if (Rise(new[] { low, Top }, 48, seed) is { } high) high.WindowId.ShouldBe(11);
+            Rise(new[] { low, Top }, double.NegativeInfinity, seed).ShouldBe(Pick(new[] { low, Top }, rng: new Random(seed)));
+        }
+        var golden = Pick(new[] { Top })!.Value; // the value from before the filter existed
+        golden.Cx.ShouldBe(591.359, 0.001);
+    }
+
+    [Fact]
+    public void A_flight_skips_covered_maximized_too_high_and_other_monitor_tops()
+    {
+        var world = TestLayouts.Wg(Area, new PxRect(1920, 0, 3840, 1032));
+        var tops = new[]
+        {
+            new SurfaceSegment(1, 0, 1920, 0),        // maximized
+            new SurfaceSegment(2, 600, 900, 40),      // too high
+            new SurfaceSegment(3, 2100, 2700, 500),   // other monitor
+            new SurfaceSegment(4, 600, 700, 500),     // what is left of a mostly covered window
+        };
+        var rng = new Random(4);
+        for (var i = 0; i < 200; i++)
+            WindowRest.Pick(tops, world, 960, 1032, Size, Body, 1.0, null, rng, PetAgent.MinFlyRiseArt).ShouldBeNull();
+    }
+
+    [Fact]
     public void Two_pets_never_rest_on_the_same_spot()
     {
         var narrow = new SurfaceSegment(11, 500, 620, 400); // room for one pet only

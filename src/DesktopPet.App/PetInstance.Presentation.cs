@@ -109,6 +109,7 @@ internal sealed partial class PetInstance
         _world = _baseWorld.WithSurfaces(_surfaces);
         _sim.SetWorld(_world);
         _agent.RevalidateWindowRest(); // whole desktop: a window that moved, closed or was covered ends a rest on its top
+        _agent.RevalidateFlight(); // ADR 0023: the same for a flight towards a window
         if (glideToFloor) GlideToFloor();
     }
 
@@ -170,7 +171,7 @@ internal sealed partial class PetInstance
         _hasShown = false;
         _window.SetVisible(true); // SW_SHOWNOACTIVATE
         RecoverIfInvalid(animate: false);
-        if (_paused) Show(IdleName(), 0, false, TopLeft); else PresentView();
+        if (_paused) ShowPaused(); else PresentView();
         ScheduleNext();
         LocalLog.Default.Write("INFO", label);
     }

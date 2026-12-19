@@ -48,7 +48,8 @@ public static class PetPalette
 
 /// <summary>
 /// Pack writer for the new species: the v3 cat's 32 strip names, fps and loop flags with the species' own frame counts,
-/// encoded with <see cref="PetPalette"/> (the cat's encoder and output are untouched).
+/// encoded with <see cref="PetPalette"/> (the cat's encoder and output are untouched). The winged species add
+/// <see cref="FlightStrips"/> after them (ADR 0023).
 /// </summary>
 public static class PetPack
 {
@@ -56,15 +57,23 @@ public static class PetPack
 
     public static IReadOnlyList<string> StripNames => CatStrips.Value.Select(s => s.Name).ToList();
 
-    public static IReadOnlyList<StripSpec> Strips(Func<string, IReadOnlyList<char[,]>> framesFor) =>
-        CatStrips.Value.Select(s => s with { Frames = framesFor(s.Name).Count }).ToList();
+    /// <summary>ADR 0023: the wingbeat and the glide.</summary>
+    public static readonly IReadOnlyList<StripSpec> FlightStrips = [new("fly", 4, 10, true), new("glide", 2, 4, true)];
+
+    public static IReadOnlyList<string> WingedStripNames => StripNames.Concat(FlightStrips.Select(s => s.Name)).ToList();
+
+    private static IEnumerable<StripSpec> All(IReadOnlyList<StripSpec>? extraStrips) => CatStrips.Value.Concat(extraStrips ?? []);
+
+    public static IReadOnlyList<StripSpec> Strips(Func<string, IReadOnlyList<char[,]>> framesFor,
+        IReadOnlyList<StripSpec>? extraStrips = null) =>
+        All(extraStrips).Select(s => s with { Frames = framesFor(s.Name).Count }).ToList();
 
     public static IReadOnlyDictionary<string, byte[]> Generate(string displayName, Func<string, IReadOnlyList<char[,]>> framesFor,
-        IReadOnlyList<VariantSpec> variants)
+        IReadOnlyList<VariantSpec> variants, IReadOnlyList<StripSpec>? extraStrips = null)
     {
         var all = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
         var strips = new List<StripSpec>();
-        foreach (var s in CatStrips.Value)
+        foreach (var s in All(extraStrips))
         {
             var frames = framesFor(s.Name);
             foreach (var f in frames)

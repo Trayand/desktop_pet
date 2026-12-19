@@ -23,6 +23,7 @@ public sealed partial class PetAgent
         if (mode == _sim.Mode) return;
         ClearPrankPin(); // ADR-0018
         _sim.SetMode(mode);
+        _perch = null;
         if (_frozen || Phase is AgentPhase.Held or AgentPhase.Frozen) return;
         var calm = Phase is AgentPhase.Resting or AgentPhase.Stunned && _sim.State == MotionState.Grounded;
         _sim.SetWalkIntent(0);
@@ -171,9 +172,22 @@ public sealed partial class PetAgent
             return;
         }
         _sim.SetWalkIntent(0);
-        GoTo(d.Cx, d.FeetY, run ? BehaviorSelector.RunSpeedArt : BehaviorSelector.WalkSpeedArt);
+        var (anim, speed) = run ? ("run", BehaviorSelector.RunSpeedArt) : FreeGait(d.FeetY);
+        GoTo(d.Cx, d.FeetY, speed);
         Phase = run ? AgentPhase.Running : AgentPhase.Walking;
-        SetAnim(run ? "run" : "walk");
+        SetAnim(anim);
+    }
+
+    /// <summary>ADR 0023: a flyer's wander or window-rest trip that climbs or drops more than a body flies or glides it.</summary>
+    private (string Anim, double SpeedArt) FreeGait(double goalFeetY)
+    {
+        if (CanFly)
+        {
+            var rise = _sim.FeetY - goalFeetY;
+            if (rise > _sim.SizePx) return ("fly", FlyUpSpeedArt);
+            if (-rise > _sim.SizePx) return ("glide", GlideSpeedArt);
+        }
+        return ("walk", BehaviorSelector.WalkSpeedArt);
     }
 
     /// <summary>Heads for the cursor: the body centre goes to the cursor point (clamped into the work area).</summary>

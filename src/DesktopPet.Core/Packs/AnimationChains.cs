@@ -107,6 +107,12 @@ public static class AnimationChains
             case "cling":
                 // A still hold on the wall: the climb strip frozen on its first frame (idle frame 0 without climb art).
                 return Has("climb") ? new("climb", 1.0, HoldKind.FirstFrame) : new("idle", 1.0, HoldKind.FirstFrame);
+            case "fly":
+                // ADR 0023: only the winged built-ins ship fly and glide; the rest is a safety net.
+                return Has("fly") ? new("fly", 1.0, HoldKind.None) : For(pack, "jump");
+            case "glide":
+                if (Has("glide")) return new("glide", 1.0, HoldKind.None);
+                return Has("fly") ? new("fly", 1.0, HoldKind.FirstFrame) : For(pack, "fall");
             case "fall":
             case "struggle":
                 if (Has(logical)) return new(logical, 1.0, HoldKind.None);

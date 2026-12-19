@@ -253,7 +253,7 @@ public sealed partial class PetAgent
                 return true;
             case CursorPrankStage.Jump:
                 // Landed (or caught a wall) without the grab: the cursor was missed.
-                if (_sim.State != MotionState.Airborne) return GiveUpPrank();
+                if (_sim.State != MotionState.Airborne || FellPastTakeoff) return GiveUpPrank();
                 if (_sim.Vy > 0) SetAnim("fall");
                 return true;
             case CursorPrankStage.Wait:
@@ -301,7 +301,7 @@ public sealed partial class PetAgent
         _sim.SetWalkIntent(0);
         if (_prankJump)
         {
-            if (_sim.Jump(0))
+            if (JumpFromTakeoff(0))
             {
                 _prankStage = CursorPrankStage.Jump;
                 Phase = AgentPhase.Jumping;

@@ -12,8 +12,8 @@ public static class PackLimits
     public const int MaxFramesPerAnimation = 32;
     /// <summary>T-02-04: max pack.json size in bytes.</summary>
     public const int MaxManifestBytes = 64 * 1024;
-    /// <summary>T-02-06: max animations per pack.</summary>
-    public const int MaxAnimations = 32;
+    /// <summary>T-02-06: max animations per pack. 34: the 32 cat strips plus fly and glide (ADR 0023).</summary>
+    public const int MaxAnimations = 34;
     /// <summary>D-03: max fps.</summary>
     public const int MaxFps = 60;
     /// <summary>D-04: only schema version accepted.</summary>
