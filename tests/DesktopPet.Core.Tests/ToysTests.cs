@@ -27,6 +27,35 @@ public class ToysTests
         b.Release(w ?? Two(), area ?? A, vx, vy, T0);
     }
 
+    [Fact]
+    public void A_ball_in_flight_keeps_its_speed_when_the_windows_are_read_again()
+    {
+        var b = Ball(MovementMode.Platform);
+        Throw(b, 300, -400);
+        b.Step(Dt);
+        var (vx, vy) = (b.Vx, b.Vy);
+
+        b.SetWorld(Two(), A);
+
+        (b.Vx, b.Vy).ShouldBe((vx, vy));
+        b.State.ShouldBe(BallState.Flying);
+    }
+
+    [Fact]
+    public void A_rolling_ball_keeps_rolling_when_the_windows_are_read_again()
+    {
+        var b = Ball(MovementMode.Platform);
+        Throw(b, 300, 0);
+        for (var i = 0; i < 600 && !(b.Grounded && b.Vy == 0 && b.Vx != 0); i++) b.Step(Dt);
+        b.Grounded.ShouldBeTrue();
+        var vx = b.Vx;
+        vx.ShouldNotBe(0);
+
+        b.SetWorld(Two(), A);
+
+        b.Vx.ShouldBe(vx);
+    }
+
     private static (int Steps, int Squeaks, int Bounces) Run(ToyBall b, double seconds = 30, Action<ToyBall>? each = null)
     {
         int steps = 0, squeaks = 0, bounces = 0;
