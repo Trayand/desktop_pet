@@ -129,9 +129,13 @@ See `PRIVACY.md` for exactly what is read (draft wording, not yet approved).
 
 ## Sounds
 
-The tray menu item **Play sounds** switches them on and off too. Switching them on plays the pet's voice once; if you hear nothing then, check the Windows volume mixer and the output device. Sounds stay silent while any monitor has a full-screen app, while paused or locked, and in a remote session. In Settings, **Test sound** plays one short tone now whatever the switch says, and the line under it tells you whether sounds are on or why they are silent (off, volume 0, full-screen app, pause or lock, remote session).
+The tray menu item **Play sounds** switches them on and off too. Switching them on plays the pet's voice once; if you hear nothing then, check the Windows volume mixer and the output device. Sounds stay silent while any monitor has a full-screen app, while paused or locked, and in a remote session.
 
-Sounds are **off by default**. Turn them on with **Play sounds** in Settings (Sound); the **Volume** slider sets how loud every sound is. All sounds are short, cute chiptune-style sounds made by the app itself (no recorded audio, nothing downloaded). Covered by automated tests only; nobody has listened to them on real speakers yet.
+In Settings, Sound, **Test sound** plays a rising tone of about one second whatever the switch and the volume slider say; it starts with a short silence so a Bluetooth or HDMI device that is waking up does not swallow it. The line under the button tells you whether sounds are on or why they are silent (off, volume 0, a full-screen app and the screen it is on, pause or lock, hidden pets, remote session). It also names the Windows default output device and says when that device, or this app in the Windows volume mixer, is muted or at volume 0. The device name is only shown there; it is never written to the log.
+
+If sounds were skipped while they were switched on, the log says how many and why (counts only, totals since the app started). The line is written when the app quits, when Windows logs off or shuts down, and when you press **Open logs folder** (at most five times that way), and only if the count changed since the last line.
+
+Sounds are **off by default**. Turn them on with **Play sounds** in Settings, Sound; the **Volume** slider sets how loud every sound is. All sounds are short, cute chiptune-style sounds made by the app itself (no recorded audio, nothing downloaded). Covered by automated tests only; nobody has listened to them on real speakers yet.
 
 Each built-in pet has its own voice: the cat meows and purrs, the hamster squeaks, the dog gives a small friendly woof, the gecko chirps and the goose honks. The pig, elephant, turtle, duck, rabbit, frog, penguin and owl each have their own call too. Your own skin packs have no voice: they keep only the plain sounds (petting chime, eating, landing thuds, the prank grab and the chase catch).
 

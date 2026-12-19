@@ -62,22 +62,22 @@ public sealed unsafe class SoundPlayer : IDisposable
     }
 
     /// <summary>
-    /// 0.4.1: the "Test sound" button. Plays one short tone now, whatever the on/off switch or the silence gates say, and
-    /// reports whether Windows accepted it. Uses the real PlaySound (never the test seam) so the answer is about this PC.
+    /// 0.4.1: the "Test sound" button. Plays the test tone (<see cref="ToneSynth.BuildTest"/>, fixed level) now, whatever
+    /// the on/off switch, the volume or the silence gates say, and reports whether Windows accepted it. Uses the real
+    /// PlaySound (never the test seam) so the answer is about this PC.
     /// </summary>
     public bool PlayTest()
     {
         try
         {
             if (_disposed) return false;
-            var wav = Pin(ToneSynth.Build(ToneKind.Petting, Volume > 0 ? Volume : 50));
-            _lastTest = wav; // stays alive while it plays
-            return RealPlay(wav);
+            _testTone ??= Pin(ToneSynth.BuildTest()); // kept: it must stay alive while it plays
+            return RealPlay(_testTone);
         }
         catch (Exception ex) { Warn(ex); return false; }
     }
 
-    private byte[]? _lastTest;
+    private byte[]? _testTone;
 
     public void Stop()
     {

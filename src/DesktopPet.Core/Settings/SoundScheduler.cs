@@ -124,6 +124,12 @@ public sealed class SoundScheduler
     }
 }
 
+/// <summary>Why a sound does not play. MinGap comes from the scheduler, never from the gate.</summary>
+public enum SoundSilence
+{
+    None, Off, VolumeZero, FullscreenApp, Paused, SystemPaused, PetHidden, Remote, MinGap,
+}
+
 /// <summary>Everything that may silence a sound. Lock and session disconnect arrive as SystemPaused.</summary>
 public readonly record struct SoundGateInputs(
     bool Enabled,
@@ -136,13 +142,21 @@ public readonly record struct SoundGateInputs(
 public static class SoundGate
 {
     /// <summary>
-    /// True when a sound may play. The remote-session probe is read last and only when every cheap gate is open, so
-    /// sounds that are off never touch it.
+    /// The first reason a sound may not play, or None. The remote-session probe is read last and only when every cheap
+    /// gate is open, so sounds that are off never touch it. The status line and the skipped counter both read this.
     /// </summary>
-    public static bool Allows(in SoundGateInputs g, Func<bool> isRemoteSession)
+    public static SoundSilence Check(in SoundGateInputs g, Func<bool> isRemoteSession)
     {
-        if (!g.Enabled || g.Volume <= 0) return false;
-        if (g.Fullscreen || g.UserPaused || g.SystemPaused || g.PetHidden) return false;
-        return !isRemoteSession();
+        if (!g.Enabled) return SoundSilence.Off;
+        if (g.Volume <= 0) return SoundSilence.VolumeZero;
+        if (g.Fullscreen) return SoundSilence.FullscreenApp;
+        if (g.UserPaused) return SoundSilence.Paused;
+        if (g.SystemPaused) return SoundSilence.SystemPaused;
+        if (g.PetHidden) return SoundSilence.PetHidden;
+        return isRemoteSession() ? SoundSilence.Remote : SoundSilence.None;
     }
+
+    /// <summary>True when a sound may play.</summary>
+    public static bool Allows(in SoundGateInputs g, Func<bool> isRemoteSession) =>
+        Check(g, isRemoteSession) == SoundSilence.None;
 }

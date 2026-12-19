@@ -29,6 +29,23 @@ public class PetWindowEventTests
     }
 
     [Theory]
+    [InlineData(0x0011, 0, 1)] // WM_QUERYENDSESSION
+    [InlineData(0x0016, 1, 1)] // WM_ENDSESSION, the session is ending
+    [InlineData(0x0016, 0, 0)] // WM_ENDSESSION, the shutdown was cancelled
+    public void Session_end_messages_raise_SessionEnding(int msg, int wParam, int expected)
+    {
+        var (w, _) = Make();
+        using (w)
+        {
+            var raised = 0;
+            w.SessionEnding += () => raised++;
+            var result = SendMessage(w.Hwnd, (uint)msg, wParam, 0);
+            raised.ShouldBe(expected);
+            if (msg == 0x0011) result.ShouldNotBe(0); // the shutdown is not refused
+        }
+    }
+
+    [Theory]
     [InlineData(0x12)]
     [InlineData(0x7)]
     [InlineData(0x6)]
