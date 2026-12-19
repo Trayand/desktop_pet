@@ -19,6 +19,8 @@
       <TextBlock x:Name="Bullet6" TextWrapping="Wrap" />
       <TextBlock x:Name="Bullet7" TextWrapping="Wrap" />
     </StackPanel>
+    <CheckBox x:Name="SoundCheckBox" TabIndex="2" />
+    <TextBlock x:Name="SoundErrorText" TextWrapping="Wrap" IsVisible="False" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
       <Button x:Name="GotItButton" IsDefault="True" Classes="accent" MinWidth="88" TabIndex="0" />
       <Button x:Name="OpenSettingsButton" MinWidth="88" TabIndex="1" />

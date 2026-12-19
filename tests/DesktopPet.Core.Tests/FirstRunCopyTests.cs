@@ -73,6 +73,16 @@ public sealed class FirstRunCopyTests
     }
 
     [Fact]
+    public void Sound_checkbox_copy_is_short_ascii_and_not_a_bullet()
+    {
+        var s = FirstRunCopy.SoundCheckbox;
+        s.ShouldBe("Let your pets make little sounds");
+        s.Length.ShouldBeLessThanOrEqualTo(110);
+        s.ShouldAllBe(c => c >= 0x20 && c <= 0x7E);
+        FirstRunCopy.Bullets("Ctrl+P").ShouldNotContain(s);
+    }
+
+    [Fact]
     public void Policy()
     {
         FirstRunPolicy.ShouldShow(false).ShouldBeTrue();
@@ -82,7 +92,7 @@ public sealed class FirstRunCopyTests
     [Fact]
     public void No_dashes()
     {
-        foreach (var s in FirstRunCopy.Bullets("Ctrl+P").Append(FirstRunCopy.Heading).Concat(FirstRunCopy.Bullets(null)))
+        foreach (var s in FirstRunCopy.Bullets("Ctrl+P").Append(FirstRunCopy.Heading).Concat(FirstRunCopy.Bullets(null)).Append(FirstRunCopy.SoundCheckbox))
         {
             s.ShouldNotContain("—");
             s.ShouldNotContain("--");
