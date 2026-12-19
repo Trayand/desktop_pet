@@ -4,6 +4,11 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-19
+
+### Added
+- Six new pets: **hedgehog, sheep, otter, axolotl, baby dragon and snake**, each with its own voice and habits (ADR 0022).
+
 ## [0.5.0] - 2026-12-19
 
 ### Added
