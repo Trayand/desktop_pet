@@ -351,4 +351,58 @@ public class PetAgentCursorPrankTests
         a.Tick(0.033);
         s.AirSpeedCapPx.ShouldBeNull(); // normal physics again once the pet is down
     }
+
+    // ---- ADR-0018: the drawn shift ----
+
+    private static (PetAgent A, PetSimulation S) Shifted()
+    {
+        var (a, s) = Platform();
+        a.BeginCursorPrank(800, 1032 - Up, Radius).ShouldBeTrue();
+        RunUntil(a, () => a.CursorPrank == CursorPrankStage.Wait);
+        a.BeginPrankCarry();
+        a.PinPrankMouth(Fwd - 5, Up - 30); // the carry pose holds its mouth elsewhere
+        a.PrankPinActive.ShouldBeTrue();
+        return (a, s);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_shift_left_when_the_prank_ends_eases_to_zero(bool cheer)
+    {
+        var (a, _) = Shifted();
+        var before = a.PrankDrawOffset;
+        a.EndCursorPrank(cheer);
+        a.PrankDrawOffset.ShouldBe(before); // no snap at the let-go
+        var last = Math.Abs(before.Y);
+        for (var i = 0; i < 200; i++)
+        {
+            a.Tick(Dt);
+            var y = Math.Abs(a.PrankDrawOffset.Y);
+            (last - y).ShouldBeLessThanOrEqualTo(PetAgent.PrankPinEasePxPerSecond * Dt + 1e-9);
+            last = y;
+        }
+        a.PrankPinActive.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("hold")]
+    [InlineData("freeze")]
+    [InlineData("reset")]
+    [InlineData("mode")]
+    [InlineData("scale")]
+    public void A_pick_up_freeze_reset_mode_or_scale_change_drops_the_shift_at_once(string what)
+    {
+        var (a, s) = Shifted();
+        a.EndCursorPrank(false);
+        switch (what)
+        {
+            case "hold": a.Hold(); break;
+            case "freeze": a.SetFrozen(true); break;
+            case "reset": a.Reset(); break;
+            case "mode": a.SetMovementMode(MovementMode.FreeRoam); break;
+            default: s.SetScale(s.Scale * 1.5, s.SizePx, s.BodyWidthPx); break;
+        }
+        a.PrankDrawOffset.ShouldBe((0.0, 0.0));
+    }
 }

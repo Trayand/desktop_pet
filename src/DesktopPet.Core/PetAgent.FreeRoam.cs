@@ -21,6 +21,7 @@ public sealed partial class PetAgent
     public void SetMovementMode(MovementMode mode)
     {
         if (mode == _sim.Mode) return;
+        ClearPrankPin(); // ADR-0018
         _sim.SetMode(mode);
         if (_frozen || Phase is AgentPhase.Held or AgentPhase.Frozen) return;
         var calm = Phase is AgentPhase.Resting or AgentPhase.Stunned && _sim.State == MotionState.Grounded;

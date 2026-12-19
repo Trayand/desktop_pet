@@ -54,19 +54,9 @@ internal sealed partial class PetInstance
         try
         {
             width = _frames.Get(_shownAnim, _shownIndex, false, _shownScale).Width;
-            if (_agent.CursorPrank is CursorPrankStage.Carry or CursorPrankStage.CarryAir)
-            {
-                var key = (_shownAnim, _shownScale);
-                if (!_steadyMouthCache.TryGetValue(key, out local))
-                {
-                    if (_steadyMouthCache.Count > 64) _steadyMouthCache.Clear();
-                    var n = _frames.FrameCount(_shownAnim);
-                    var all = new List<PxPoint?>(n);
-                    for (var i = 0; i < n; i++) all.Add(FrameMouth(_shownAnim, i, _shownScale));
-                    local = MouthAnchor.Steady(all);
-                    _steadyMouthCache[key] = local;
-                }
-            }
+            // ADR-0018: during the grip the frame's own mouth is the pinned one; the steady mouth takes over after it.
+            if (_agent.CursorPrank is CursorPrankStage.Carry or CursorPrankStage.CarryAir && _agent.PrankPinNeeded != PrankPin.Frame)
+                local = SteadyMouth(_shownAnim, _shownScale);
             else local = FrameMouth(_shownAnim, _shownIndex, _shownScale);
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentOutOfRangeException
@@ -80,6 +70,46 @@ internal sealed partial class PetInstance
         var left = _agent.View.FacingLeft;
         _agent.SetPrankMouth(left ? _sim.Cx - p.X : p.X - _sim.Cx, _sim.FeetY - p.Y);
         return new PrankMouth(p, Math.Max(6, _size / 10), Math.Max(48, _size));
+    }
+
+    /// <summary>The mean mouth of a strip (frame-local, unmirrored), scanned once per strip and scale.</summary>
+    private PxPoint? SteadyMouth(string anim, double scale)
+    {
+        var key = (anim, scale);
+        if (_steadyMouthCache.TryGetValue(key, out var local)) return local;
+        if (_steadyMouthCache.Count > 64) _steadyMouthCache.Clear();
+        var n = _frames.FrameCount(anim);
+        var all = new List<PxPoint?>(n);
+        for (var i = 0; i < n; i++) all.Add(FrameMouth(anim, i, scale));
+        return _steadyMouthCache[key] = MouthAnchor.Steady(all);
+    }
+
+    /// <summary>
+    /// ADR-0018: where to draw the frame about to be shown. From contact on, the pet is shifted so that a pose change does not take
+    /// its mouth away from the cursor; the shift eases out after the grip (<see cref="PetAgent.PrankDrawOffset"/>).
+    /// </summary>
+    private PxPoint PrankPinned(string anim, int index, bool mirror, PxPoint pos)
+    {
+        var need = _agent.PrankPinNeeded;
+        if (need != PrankPin.None)
+        {
+            try
+            {
+                var local = need == PrankPin.Frame ? FrameMouth(anim, index, _scale) : SteadyMouth(anim, _scale);
+                if (local is { } l)
+                {
+                    var x = pos.X + (mirror ? _frames.Get(anim, index, false, _scale).Width - 1 - l.X : l.X);
+                    _agent.PinPrankMouth(_agent.View.FacingLeft ? _sim.Cx - x : x - _sim.Cx, _sim.FeetY - (pos.Y + l.Y));
+                }
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException
+                or ArgumentOutOfRangeException or KeyNotFoundException)
+            {
+                // A strip that fails to decode is drawn unpinned; Show handles the fallback.
+            }
+        }
+        var (dx, dy) = _agent.PrankDrawOffset;
+        return new PxPoint(pos.X + (int)Math.Round(dx), pos.Y + (int)Math.Round(dy));
     }
 
     /// <summary>Starts the walk to the cursor; false (nothing changes) when this pet cannot reach it now.</summary>

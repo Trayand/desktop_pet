@@ -1,5 +1,8 @@
 ﻿namespace DesktopPet.Core;
 
+/// <summary>ADR-0018: the mouth <see cref="PetAgent.PinPrankMouth"/> expects for the pose about to be drawn.</summary>
+public enum PrankPin { None, Frame, Steady }
+
 /// <summary>Where the pet is in the cursor prank (see <see cref="PetAgent.BeginCursorPrank"/>).</summary>
 public enum CursorPrankStage
 {
@@ -58,6 +61,60 @@ public sealed partial class PetAgent
     private bool _prankJump, _prankWalked, _prankHolding;
     private double _prankGoAt, _prankGoSpeed; // the carry walk waiting for the grip (speed 0: none pending)
     private double _mouthFwd = double.NaN, _mouthUp = double.NaN;
+
+    /// <summary>ADR-0018: how fast the drawn pet eases back under its new mouth after the grip (screen px per second).</summary>
+    public const double PrankPinEasePxPerSecond = 45;
+
+    private enum PinStage { None, Gripping, Pinned }
+
+    private PinStage _pinStage;
+    private double _pinFwd, _pinUp, _pinOffFwd, _pinOffUp, _pinGripEnd, _pinScale;
+
+    /// <summary>
+    /// ADR-0018: which mouth of the pose on screen the renderer must pass to <see cref="PinPrankMouth"/> before drawing. During the
+    /// grip after contact it is the drawn frame's own mouth, so it stays exactly where the grab happened; once after the grip it
+    /// is the strip's steady mouth, which the cursor rides from then on.
+    /// </summary>
+    public PrankPin PrankPinNeeded => !Carrying || _pinStage != PinStage.Gripping ? PrankPin.None
+        : _now < _pinGripEnd ? PrankPin.Frame : PrankPin.Steady;
+
+    private bool Carrying => _prankStage is CursorPrankStage.Carry or CursorPrankStage.CarryAir or CursorPrankStage.Done;
+
+    /// <summary>
+    /// ADR-0018: the pose about to be drawn has its mouth at this offset from the body (as in <see cref="SetPrankMouth"/>); the pet
+    /// is drawn shifted so that it stays where the contact pose had it. Ignored when no pin is needed or the input is not finite.
+    /// </summary>
+    public void PinPrankMouth(double forwardPx, double upPx)
+    {
+        var need = PrankPinNeeded;
+        if (need == PrankPin.None || !double.IsFinite(forwardPx) || !double.IsFinite(upPx)) return;
+        _pinOffFwd = _pinFwd - forwardPx;
+        _pinOffUp = _pinUp - upPx;
+        if (need == PrankPin.Steady) _pinStage = PinStage.Pinned;
+    }
+
+    /// <summary>
+    /// ADR-0018: add this to the body's top-left when drawing (screen px). It outlives the prank, easing to zero; a pick-up,
+    /// freeze, movement mode or scale change drops it at once (<see cref="ClearPrankPin"/>).
+    /// </summary>
+    public (double X, double Y) PrankDrawOffset =>
+        _pinStage != PinStage.None && _sim.Scale == _pinScale ? (_facingLeft ? -_pinOffFwd : _pinOffFwd, -_pinOffUp) : (0, 0);
+
+    /// <summary>ADR-0018: true while the drawn pet is still shifted, so the loop must keep drawing it.</summary>
+    public bool PrankPinActive => PrankDrawOffset != (0.0, 0.0);
+
+    /// <summary>ADR-0018: draw the pet where its body is from now on (it is about to be placed or drawn some other way).</summary>
+    public void ClearPrankPin() => _pinStage = PinStage.None;
+
+    private void EasePrankPin(double dtSeconds)
+    {
+        if (_pinStage == PinStage.None || _now < _pinGripEnd) return;
+        var length = Math.Sqrt(_pinOffFwd * _pinOffFwd + _pinOffUp * _pinOffUp);
+        var left = Math.Max(0, length - PrankPinEasePxPerSecond * dtSeconds);
+        var k = length > 0 ? left / length : 0;
+        _pinOffFwd *= k;
+        _pinOffUp *= k;
+    }
 
     /// <summary>The pet's current cursor-prank stage (None when no prank).</summary>
     public CursorPrankStage CursorPrank => _prankStage;
@@ -121,6 +178,7 @@ public sealed partial class PetAgent
         ClearReactions();
         _reachPending = false;
         _sim.SetWalkIntent(0);
+        _pinStage = PinStage.None;
         _prankJump = jump;
         _prankWalked = false;
         _prankHolding = false;
@@ -148,7 +206,12 @@ public sealed partial class PetAgent
     public void BeginPrankCarry()
     {
         if (_prankStage is not (CursorPrankStage.Approach or CursorPrankStage.Jump or CursorPrankStage.Wait)) return;
-        _sim.SetWalkIntent(0);
+        // ADR-0018: the mouth that met the cursor (the last one reported) is where it stays through the grip.
+        _pinStage = double.IsFinite(_mouthFwd) && double.IsFinite(_mouthUp) ? PinStage.Gripping : PinStage.None;
+        (_pinFwd, _pinUp, _pinOffFwd, _pinOffUp) = (_mouthFwd, _mouthUp, 0, 0);
+        _pinGripEnd = _now + PrankGripSeconds;
+        _pinScale = _sim.Scale;
+        _sim.Halt();
         if (_sim.State != MotionState.Grounded)
         {
             // A grab from a jump: the pet catches the cursor and stops in the air (ADR-0012: a mouth still rising at full jump

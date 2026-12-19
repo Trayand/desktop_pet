@@ -77,7 +77,7 @@ internal sealed partial class PetInstance
             var tnow = _proc.Elapsed;
             var untilInput = _nextInputCheckAt - tnow;
             if (untilInput < TimeSpan.Zero) untilInput = TimeSpan.Zero;
-            inputs = new LoopInputs(view.Moving || RideActive || _shakeStart is not null || PropsMoving || _prankInfo.NeedsFastTicks, untilFrame, _agent.UntilBehaviourEnd, UntilRevalidate(), null, _diagOn, _pause.IsPaused,
+            inputs = new LoopInputs(view.Moving || RideActive || _shakeStart is not null || _agent.PrankPinActive || PropsMoving || _prankInfo.NeedsFastTicks, untilFrame, _agent.UntilBehaviourEnd, UntilRevalidate(), null, _diagOn, _pause.IsPaused,
                 UntilCursorPoll: _cursorPolling ? untilInput : null,
                 UntilInputCheck: _cursorPolling ? null : untilInput,
                 UntilNeedsSave: NeedsSaveDelay(), UntilEffectEnd: _fx.UntilNextExpiry(tnow),
