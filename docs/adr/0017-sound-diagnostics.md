@@ -1,6 +1,6 @@
 # ADR 0017: Sound diagnostics
 
-Status: accepted (0.4.5)
+Status: accepted (0.4.5); the test sweep is replaced by ADR 0024
 
 ## Context
 A user still hears nothing (issue 5). ADR 0013 added a Test sound button and a first reason, but the test tone was 150 ms and low (easy to miss, and a Bluetooth or HDMI device waking from idle can swallow it), the status line could not tell that Windows had muted the output device or the app, did not say which screen held the full-screen app, and a silent gate left no trace in the log.

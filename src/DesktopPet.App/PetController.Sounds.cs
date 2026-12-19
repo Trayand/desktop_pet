@@ -17,6 +17,7 @@ public sealed partial class PetController
     private readonly SoundScheduler _soundSched = new();
     private readonly SoundSkipCounter _skipped = new();
     private int _soundPetCount;
+    private int _testPresses;
 
     private bool SoundsOn => !_disposed && _sound.Enabled && _sound.Volume > 0;
 
@@ -36,12 +37,19 @@ public sealed partial class PetController
         return SoundStatus.Text(reason, audio, screens);
     }
 
-    /// <summary>0.4.1: the "Test sound" button: the test tone now, whatever the gates say. Returns the line to show.</summary>
+    /// <summary>
+    /// 0.4.1: the "Test sound" button: a sound now, whatever the gates say. It is the greeting of one of the pets that
+    /// are out (shown and not in the house), the next one at each press. Returns the line to show.
+    /// </summary>
     public string TestSound()
     {
         if (_disposed) return "";
         bool ok;
-        try { ok = _sound.PlayTest(); }
+        try
+        {
+            var petsOut = _pets.Where(p => !p._vis.IsHidden && !p._sleeping).Select(VoiceOf);
+            ok = _sound.PlayTest(PetVoices.TestGreeting(petsOut, VoiceOf(Primary), _testPresses++));
+        }
         catch (Exception ex) { ReportFailure("Sound test failed", ex); ok = false; }
         LocalLog.Default.Write("INFO", ok ? "Sound test: Windows accepted the sound" : "Sound test: Windows refused the sound");
         return SoundStatus.TestResult(ok, AudioProbe.Read());
