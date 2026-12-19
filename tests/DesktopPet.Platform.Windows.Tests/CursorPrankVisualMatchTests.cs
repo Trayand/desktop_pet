@@ -24,6 +24,7 @@ public class CursorPrankVisualMatchTests
         "builtin-pack-elephant", "builtin-pack-turtle", "builtin-pack-duck", "builtin-pack-rabbit", "builtin-pack-frog",
         "builtin-pack-penguin", "builtin-pack-owl", "builtin-pack-fox", "builtin-pack-redpanda", "builtin-pack-panda",
         "builtin-pack-monkey", "builtin-pack-capybara",
+        "builtin-pack-hedgehog", "builtin-pack-sheep", "builtin-pack-otter", "builtin-pack-axolotl", "builtin-pack-dragon", "builtin-pack-snake",
     };
 
     private static readonly double[] Scales = { 1.0, 1.5, 2.25, 3.0 };

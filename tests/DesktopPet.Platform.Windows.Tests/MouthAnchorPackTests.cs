@@ -55,6 +55,18 @@ public class MouthAnchorPackTests
     [InlineData("builtin-pack-monkey", 2.5)]
     [InlineData("builtin-pack-capybara", 1.0)]
     [InlineData("builtin-pack-capybara", 2.5)]
+    [InlineData("builtin-pack-hedgehog", 1.0)]
+    [InlineData("builtin-pack-hedgehog", 2.5)]
+    [InlineData("builtin-pack-sheep", 1.0)]
+    [InlineData("builtin-pack-sheep", 2.5)]
+    [InlineData("builtin-pack-otter", 1.0)]
+    [InlineData("builtin-pack-otter", 2.5)]
+    [InlineData("builtin-pack-axolotl", 1.0)]
+    [InlineData("builtin-pack-axolotl", 2.5)]
+    [InlineData("builtin-pack-dragon", 1.0)]
+    [InlineData("builtin-pack-dragon", 2.5)]
+    [InlineData("builtin-pack-snake", 1.0)]
+    [InlineData("builtin-pack-snake", 2.5)]
     public void Every_built_in_pet_has_a_mouth_at_the_front_of_its_head(string folder, double scale)
     {
         var pack = Load(folder);

@@ -21,7 +21,8 @@ public class SpeciesTraitsTests
     {
         HouseGuest[] fresh = [HouseGuest.Pig, HouseGuest.Elephant, HouseGuest.Turtle, HouseGuest.Duck, HouseGuest.Rabbit,
             HouseGuest.Frog, HouseGuest.Penguin, HouseGuest.Owl, HouseGuest.Fox, HouseGuest.RedPanda, HouseGuest.Panda,
-            HouseGuest.Monkey, HouseGuest.Capybara];
+            HouseGuest.Monkey, HouseGuest.Capybara, HouseGuest.Hedgehog, HouseGuest.Sheep, HouseGuest.Otter,
+            HouseGuest.Axolotl, HouseGuest.Dragon, HouseGuest.Snake];
         fresh.Select(g => SpeciesTraits.For(g, 12)).Distinct().Count().ShouldBe(fresh.Length);
         foreach (var g in fresh) SpeciesTraits.For(g, 12).Speed.ShouldBeInRange(0.6, 1.3); // walk deadlines still hold
     }

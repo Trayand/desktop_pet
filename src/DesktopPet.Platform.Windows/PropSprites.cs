@@ -200,6 +200,12 @@ public static partial class PropSprites
                 case HouseGuest.Panda: DrawSleepingPanda(c); break;
                 case HouseGuest.Monkey: DrawSleepingMonkey(c); break;
                 case HouseGuest.Capybara: DrawSleepingCapybara(c); break;
+                case HouseGuest.Hedgehog: DrawSleepingHedgehog(c); break;
+                case HouseGuest.Sheep: DrawSleepingSheep(c); break;
+                case HouseGuest.Otter: DrawSleepingOtter(c); break;
+                case HouseGuest.Axolotl: DrawSleepingAxolotl(c); break;
+                case HouseGuest.Dragon: DrawSleepingDragon(c); break;
+                case HouseGuest.Snake: DrawSleepingSnake(c); break;
             }
             using var z = Stroke(0xFFDDEBFF, 1.8f);
             using var zo = Stroke(0xFF3A4A66, 3.4f);

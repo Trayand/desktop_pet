@@ -9,13 +9,13 @@ namespace DesktopPet.ArtGen.Tests;
 public class PetArtTests
 {
     private static IReadOnlyList<char[,]> Frames(string species, string name) =>
-        species switch { "hamster" => HamsterArt.FramesFor(name), "gecko" => GeckoArt.FramesFor(name), "goose" => GooseArt.FramesFor(name), "pig" => PigArt.FramesFor(name), "elephant" => ElephantArt.FramesFor(name), "turtle" => TurtleArt.FramesFor(name), "duck" => DuckArt.FramesFor(name), "rabbit" => RabbitArt.FramesFor(name), "frog" => FrogArt.FramesFor(name), "penguin" => PenguinArt.FramesFor(name), "owl" => OwlArt.FramesFor(name), "fox" => FoxArt.FramesFor(name), "redpanda" => RedPandaArt.FramesFor(name), "panda" => PandaArt.FramesFor(name), "monkey" => MonkeyArt.FramesFor(name), "capybara" => CapybaraArt.FramesFor(name), _ => DogArt.FramesFor(name) };
+        species switch { "hamster" => HamsterArt.FramesFor(name), "gecko" => GeckoArt.FramesFor(name), "goose" => GooseArt.FramesFor(name), "pig" => PigArt.FramesFor(name), "elephant" => ElephantArt.FramesFor(name), "turtle" => TurtleArt.FramesFor(name), "duck" => DuckArt.FramesFor(name), "rabbit" => RabbitArt.FramesFor(name), "frog" => FrogArt.FramesFor(name), "penguin" => PenguinArt.FramesFor(name), "owl" => OwlArt.FramesFor(name), "fox" => FoxArt.FramesFor(name), "redpanda" => RedPandaArt.FramesFor(name), "panda" => PandaArt.FramesFor(name), "monkey" => MonkeyArt.FramesFor(name), "capybara" => CapybaraArt.FramesFor(name), "hedgehog" => HedgehogArt.FramesFor(name), "sheep" => SheepArt.FramesFor(name), "otter" => OtterArt.FramesFor(name), "axolotl" => AxolotlArt.FramesFor(name), "dragon" => DragonArt.FramesFor(name), "snake" => SnakeArt.FramesFor(name), _ => DogArt.FramesFor(name) };
 
     private static IReadOnlyDictionary<string, byte[]> Generate(string species) =>
-        species switch { "hamster" => HamsterArt.Generate(), "gecko" => GeckoArt.Generate(), "goose" => GooseArt.Generate(), "pig" => PigArt.Generate(), "elephant" => ElephantArt.Generate(), "turtle" => TurtleArt.Generate(), "duck" => DuckArt.Generate(), "rabbit" => RabbitArt.Generate(), "frog" => FrogArt.Generate(), "penguin" => PenguinArt.Generate(), "owl" => OwlArt.Generate(), "fox" => FoxArt.Generate(), "redpanda" => RedPandaArt.Generate(), "panda" => PandaArt.Generate(), "monkey" => MonkeyArt.Generate(), "capybara" => CapybaraArt.Generate(), _ => DogArt.Generate() };
+        species switch { "hamster" => HamsterArt.Generate(), "gecko" => GeckoArt.Generate(), "goose" => GooseArt.Generate(), "pig" => PigArt.Generate(), "elephant" => ElephantArt.Generate(), "turtle" => TurtleArt.Generate(), "duck" => DuckArt.Generate(), "rabbit" => RabbitArt.Generate(), "frog" => FrogArt.Generate(), "penguin" => PenguinArt.Generate(), "owl" => OwlArt.Generate(), "fox" => FoxArt.Generate(), "redpanda" => RedPandaArt.Generate(), "panda" => PandaArt.Generate(), "monkey" => MonkeyArt.Generate(), "capybara" => CapybaraArt.Generate(), "hedgehog" => HedgehogArt.Generate(), "sheep" => SheepArt.Generate(), "otter" => OtterArt.Generate(), "axolotl" => AxolotlArt.Generate(), "dragon" => DragonArt.Generate(), "snake" => SnakeArt.Generate(), _ => DogArt.Generate() };
 
     private static string DisplayName(string species) =>
-        species switch { "hamster" => HamsterArt.DisplayName, "gecko" => GeckoArt.DisplayName, "goose" => GooseArt.DisplayName, "pig" => PigArt.DisplayName, "elephant" => ElephantArt.DisplayName, "turtle" => TurtleArt.DisplayName, "duck" => DuckArt.DisplayName, "rabbit" => RabbitArt.DisplayName, "frog" => FrogArt.DisplayName, "penguin" => PenguinArt.DisplayName, "owl" => OwlArt.DisplayName, "fox" => FoxArt.DisplayName, "redpanda" => RedPandaArt.DisplayName, "panda" => PandaArt.DisplayName, "monkey" => MonkeyArt.DisplayName, "capybara" => CapybaraArt.DisplayName, _ => DogArt.DisplayName };
+        species switch { "hamster" => HamsterArt.DisplayName, "gecko" => GeckoArt.DisplayName, "goose" => GooseArt.DisplayName, "pig" => PigArt.DisplayName, "elephant" => ElephantArt.DisplayName, "turtle" => TurtleArt.DisplayName, "duck" => DuckArt.DisplayName, "rabbit" => RabbitArt.DisplayName, "frog" => FrogArt.DisplayName, "penguin" => PenguinArt.DisplayName, "owl" => OwlArt.DisplayName, "fox" => FoxArt.DisplayName, "redpanda" => RedPandaArt.DisplayName, "panda" => PandaArt.DisplayName, "monkey" => MonkeyArt.DisplayName, "capybara" => CapybaraArt.DisplayName, "hedgehog" => HedgehogArt.DisplayName, "sheep" => SheepArt.DisplayName, "otter" => OtterArt.DisplayName, "axolotl" => AxolotlArt.DisplayName, "dragon" => DragonArt.DisplayName, "snake" => SnakeArt.DisplayName, _ => DogArt.DisplayName };
 
     public static TheoryData<string, string> Strips()
     {
@@ -37,6 +37,12 @@ public class PetArtTests
         foreach (var n in PandaArt.Names) d.Add("panda", n);
         foreach (var n in MonkeyArt.Names) d.Add("monkey", n);
         foreach (var n in CapybaraArt.Names) d.Add("capybara", n);
+        foreach (var n in HedgehogArt.Names) d.Add("hedgehog", n);
+        foreach (var n in SheepArt.Names) d.Add("sheep", n);
+        foreach (var n in OtterArt.Names) d.Add("otter", n);
+        foreach (var n in AxolotlArt.Names) d.Add("axolotl", n);
+        foreach (var n in DragonArt.Names) d.Add("dragon", n);
+        foreach (var n in SnakeArt.Names) d.Add("snake", n);
         return d;
     }
 
@@ -55,7 +61,7 @@ public class PetArtTests
         Should.Throw<ArgumentException>(() => DogArt.FramesFor("nope"));
         Should.Throw<ArgumentException>(() => GeckoArt.FramesFor("nope"));
         Should.Throw<ArgumentException>(() => GooseArt.FramesFor("nope"));
-        foreach (var strips in new[] { PigArt.Strips(), ElephantArt.Strips(), TurtleArt.Strips(), DuckArt.Strips(), RabbitArt.Strips(), FrogArt.Strips(), PenguinArt.Strips(), OwlArt.Strips(), FoxArt.Strips(), RedPandaArt.Strips(), PandaArt.Strips(), MonkeyArt.Strips(), CapybaraArt.Strips() })
+        foreach (var strips in new[] { PigArt.Strips(), ElephantArt.Strips(), TurtleArt.Strips(), DuckArt.Strips(), RabbitArt.Strips(), FrogArt.Strips(), PenguinArt.Strips(), OwlArt.Strips(), FoxArt.Strips(), RedPandaArt.Strips(), PandaArt.Strips(), MonkeyArt.Strips(), CapybaraArt.Strips(), HedgehogArt.Strips(), SheepArt.Strips(), OtterArt.Strips(), AxolotlArt.Strips(), DragonArt.Strips(), SnakeArt.Strips() })
             strips.Select(x => (x.Name, x.Fps, x.Loop)).ShouldBe(cat.Select(x => (x.Name, x.Fps, x.Loop)));
     }
 
@@ -90,6 +96,12 @@ public class PetArtTests
     [InlineData("panda")]
     [InlineData("monkey")]
     [InlineData("capybara")]
+    [InlineData("hedgehog")]
+    [InlineData("sheep")]
+    [InlineData("otter")]
+    [InlineData("axolotl")]
+    [InlineData("dragon")]
+    [InlineData("snake")]
     public void Generate_writes_32_strips_and_a_manifest_inside_the_pack_limits(string species)
     {
         var files = Generate(species);
@@ -120,6 +132,12 @@ public class PetArtTests
     [InlineData("panda")]
     [InlineData("monkey")]
     [InlineData("capybara")]
+    [InlineData("hedgehog")]
+    [InlineData("sheep")]
+    [InlineData("otter")]
+    [InlineData("axolotl")]
+    [InlineData("dragon")]
+    [InlineData("snake")]
     public void Checked_in_pack_matches_the_generator(string species)
     {
         var files = Generate(species);
@@ -234,6 +252,12 @@ public class PetArtTests
     [InlineData("panda")]
     [InlineData("monkey")]
     [InlineData("capybara")]
+    [InlineData("hedgehog")]
+    [InlineData("sheep")]
+    [InlineData("otter")]
+    [InlineData("axolotl")]
+    [InlineData("dragon")]
+    [InlineData("snake")]
     public void Idle_stands_on_one_ground_row(string species)
     {
         var rows = Frames(species, "idle").Select(LowestRow).Distinct().ToList();

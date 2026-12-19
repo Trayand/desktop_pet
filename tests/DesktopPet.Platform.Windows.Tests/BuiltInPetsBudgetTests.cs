@@ -45,7 +45,8 @@ public class BuiltInPetsBudgetTests
         ["builtin-pack-v3", "builtin-pack-hamster", "builtin-pack-dog", "builtin-pack-gecko", "builtin-pack-goose",
          "builtin-pack-pig", "builtin-pack-elephant", "builtin-pack-turtle", "builtin-pack-duck", "builtin-pack-rabbit",
          "builtin-pack-frog", "builtin-pack-penguin", "builtin-pack-owl",
-         "builtin-pack-fox", "builtin-pack-redpanda", "builtin-pack-panda", "builtin-pack-monkey", "builtin-pack-capybara"];
+         "builtin-pack-fox", "builtin-pack-redpanda", "builtin-pack-panda", "builtin-pack-monkey", "builtin-pack-capybara",
+         "builtin-pack-hedgehog", "builtin-pack-sheep", "builtin-pack-otter", "builtin-pack-axolotl", "builtin-pack-dragon", "builtin-pack-snake"];
 
     /// <summary>Every species fully decoded at <paramref name="scale"/> under <paramref name="budget"/>: no eviction, resident bytes per species.</summary>
     private static Dictionary<string, long> ResidentPerSpecies(long budget, double scale)

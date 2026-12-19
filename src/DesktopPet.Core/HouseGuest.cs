@@ -1,7 +1,7 @@
 namespace DesktopPet.Core;
 
 /// <summary>Which head the house shows in its doorway while a pet sleeps inside. Other = a skin pack: no head, only the Zz.</summary>
-public enum HouseGuest { Cat, Hamster, Dog, Gecko, Goose, Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin, Owl, Fox, RedPanda, Panda, Monkey, Capybara, Other }
+public enum HouseGuest { Cat, Hamster, Dog, Gecko, Goose, Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin, Owl, Fox, RedPanda, Panda, Monkey, Capybara, Hedgehog, Sheep, Otter, Axolotl, Dragon, Snake, Other }
 
 public static class HouseGuests
 {
@@ -26,6 +26,12 @@ public static class HouseGuests
         "builtin:panda" => HouseGuest.Panda,
         "builtin:monkey" => HouseGuest.Monkey,
         "builtin:capybara" => HouseGuest.Capybara,
+        "builtin:hedgehog" => HouseGuest.Hedgehog,
+        "builtin:sheep" => HouseGuest.Sheep,
+        "builtin:otter" => HouseGuest.Otter,
+        "builtin:axolotl" => HouseGuest.Axolotl,
+        "builtin:dragon" => HouseGuest.Dragon,
+        "builtin:snake" => HouseGuest.Snake,
         _ => HouseGuest.Other,
     };
 }

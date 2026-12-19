@@ -11,7 +11,7 @@
 ## What it does
 
 - **Roams your desktop.** The pet wanders, falls, lands on the taskbar and on the tops of your windows, climbs, follows your cursor, and can be picked up and thrown. Or switch to **Whole desktop** and it roams the whole screen, seen from above.
-- **Eighteen pets.** A calico **cat** (the default), a golden **hamster**, a shiba-like **dog**, a smiling leopard **gecko**, a cheeky white **goose**, a **pig, elephant, turtle, duck, rabbit, frog, penguin and owl**, and a **fox, red panda, panda, monkey and capybara**, each with its own habits. Add more than one pet if you like.
+- **Twenty-four pets.** A calico **cat** (the default), a golden **hamster**, a shiba-like **dog**, a smiling leopard **gecko**, a cheeky white **goose**, a **pig, elephant, turtle, duck, rabbit, frog, penguin and owl**, a **fox, red panda, panda, monkey and capybara**, and a **hedgehog, sheep, otter, axolotl, baby dragon and snake**, each with its own habits. Add more than one pet if you like.
 - **Feeding and a house.** Click the bowl to feed your pet; click the house to send it to bed and see its sleeping head in the doorway.
 - **Reacts to how you work.** It peeks at the window you are using, gets excited when you are busy, dozes while you read and yawns when you have gone an hour without a break. It never reads titles, program names or what you type.
 - **Sounds.** Each pet has its own little synthesised voice (off by default).

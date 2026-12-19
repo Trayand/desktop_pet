@@ -64,6 +64,12 @@ public class PropSpritesTests
     [InlineData(HouseGuest.Panda)]
     [InlineData(HouseGuest.Monkey)]
     [InlineData(HouseGuest.Capybara)]
+    [InlineData(HouseGuest.Hedgehog)]
+    [InlineData(HouseGuest.Sheep)]
+    [InlineData(HouseGuest.Otter)]
+    [InlineData(HouseGuest.Axolotl)]
+    [InlineData(HouseGuest.Dragon)]
+    [InlineData(HouseGuest.Snake)]
     public void Each_species_head_stays_in_the_doorway_and_differs_from_the_cat(HouseGuest guest)
     {
         var empty = PropSprites.House(64, occupied: false);
@@ -116,6 +122,12 @@ public class PropSpritesTests
     [InlineData("builtin:panda", HouseGuest.Panda)]
     [InlineData("builtin:monkey", HouseGuest.Monkey)]
     [InlineData("builtin:capybara", HouseGuest.Capybara)]
+    [InlineData("builtin:hedgehog", HouseGuest.Hedgehog)]
+    [InlineData("builtin:sheep", HouseGuest.Sheep)]
+    [InlineData("builtin:otter", HouseGuest.Otter)]
+    [InlineData("builtin:axolotl", HouseGuest.Axolotl)]
+    [InlineData("builtin:dragon", HouseGuest.Dragon)]
+    [InlineData("builtin:snake", HouseGuest.Snake)]
     [InlineData("my-pack", HouseGuest.Other)]
     [InlineData("builtin:unknown", HouseGuest.Other)]
     public void Skin_names_map_to_the_doorway_head(string? skin, HouseGuest expected) =>

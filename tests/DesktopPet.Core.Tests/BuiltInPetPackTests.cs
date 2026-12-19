@@ -33,7 +33,7 @@ public class BuiltInPetPackTests
         var csproj = File.ReadAllText(Path.Combine(RepoRoot(), "src", "DesktopPet.App", "DesktopPet.App.csproj"));
         foreach (var b in BuiltInSkins.All)
             csproj.ShouldContain($@"Include=""..\..\assets\{b.Folder}\**\*"" Link=""assets\{b.Folder}\");
-        BuiltInSkins.All.Select(b => b.Name).ShouldBe(["builtin:hamster", "builtin:dog", "builtin:gecko", "builtin:goose", "builtin:pig", "builtin:elephant", "builtin:turtle", "builtin:duck", "builtin:rabbit", "builtin:frog", "builtin:penguin", "builtin:owl", "builtin:fox", "builtin:redpanda", "builtin:panda", "builtin:monkey", "builtin:capybara"]);
+        BuiltInSkins.All.Select(b => b.Name).ShouldBe(["builtin:hamster", "builtin:dog", "builtin:gecko", "builtin:goose", "builtin:pig", "builtin:elephant", "builtin:turtle", "builtin:duck", "builtin:rabbit", "builtin:frog", "builtin:penguin", "builtin:owl", "builtin:fox", "builtin:redpanda", "builtin:panda", "builtin:monkey", "builtin:capybara", "builtin:hedgehog", "builtin:sheep", "builtin:otter", "builtin:axolotl", "builtin:dragon", "builtin:snake"]);
     }
 
     [Theory]
@@ -91,7 +91,7 @@ public class BuiltInPetPackTests
     public void Skin_list_offers_the_built_ins_from_the_assets_folder_and_hides_missing_ones()
     {
         var list = SkinCatalog.BuiltIns(Path.Combine(RepoRoot(), "assets"));
-        list.Select(e => (e.FolderName, e.DisplayName, e.IsValid)).ShouldBe([("builtin:hamster", "Hamster (built-in)", true), ("builtin:dog", "Dog (built-in)", true), ("builtin:gecko", "Gecko (built-in)", true), ("builtin:goose", "Goose (built-in)", true), ("builtin:pig", "Pig (built-in)", true), ("builtin:elephant", "Elephant (built-in)", true), ("builtin:turtle", "Turtle (built-in)", true), ("builtin:duck", "Duck (built-in)", true), ("builtin:rabbit", "Rabbit (built-in)", true), ("builtin:frog", "Frog (built-in)", true), ("builtin:penguin", "Penguin (built-in)", true), ("builtin:owl", "Owl (built-in)", true), ("builtin:fox", "Fox (built-in)", true), ("builtin:redpanda", "Red panda (built-in)", true), ("builtin:panda", "Panda (built-in)", true), ("builtin:monkey", "Monkey (built-in)", true), ("builtin:capybara", "Capybara (built-in)", true)]);
+        list.Select(e => (e.FolderName, e.DisplayName, e.IsValid)).ShouldBe([("builtin:hamster", "Hamster (built-in)", true), ("builtin:dog", "Dog (built-in)", true), ("builtin:gecko", "Gecko (built-in)", true), ("builtin:goose", "Goose (built-in)", true), ("builtin:pig", "Pig (built-in)", true), ("builtin:elephant", "Elephant (built-in)", true), ("builtin:turtle", "Turtle (built-in)", true), ("builtin:duck", "Duck (built-in)", true), ("builtin:rabbit", "Rabbit (built-in)", true), ("builtin:frog", "Frog (built-in)", true), ("builtin:penguin", "Penguin (built-in)", true), ("builtin:owl", "Owl (built-in)", true), ("builtin:fox", "Fox (built-in)", true), ("builtin:redpanda", "Red panda (built-in)", true), ("builtin:panda", "Panda (built-in)", true), ("builtin:monkey", "Monkey (built-in)", true), ("builtin:capybara", "Capybara (built-in)", true), ("builtin:hedgehog", "Hedgehog (built-in)", true), ("builtin:sheep", "Sheep (built-in)", true), ("builtin:otter", "Otter (built-in)", true), ("builtin:axolotl", "Axolotl (built-in)", true), ("builtin:dragon", "Baby dragon (built-in)", true), ("builtin:snake", "Snake (built-in)", true)]);
         SkinCatalog.BuiltIns(Path.Combine(Path.GetTempPath(), "no-such-install-" + Guid.NewGuid().ToString("N"))).ShouldBeEmpty();
     }
 }

@@ -1,7 +1,7 @@
 namespace DesktopPet.Core.Settings;
 
 /// <summary>One voice per built-in species. Silent = a skin pack: no vocal sounds, only the plain effect sounds.</summary>
-public enum PetVoice { Silent, Cat, Hamster, Dog, Gecko, Goose, Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin, Owl, Fox, RedPanda, Panda, Monkey, Capybara }
+public enum PetVoice { Silent, Cat, Hamster, Dog, Gecko, Goose, Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin, Owl, Fox, RedPanda, Panda, Monkey, Capybara, Hedgehog, Sheep, Otter, Axolotl, Dragon, Snake }
 
 /// <summary>Something happened that may make a sound. Eat and the bubble blip keep their original tones.</summary>
 public enum SoundCue
@@ -47,6 +47,12 @@ public static class PetVoices
         "builtin:panda" => PetVoice.Panda,
         "builtin:monkey" => PetVoice.Monkey,
         "builtin:capybara" => PetVoice.Capybara,
+        "builtin:hedgehog" => PetVoice.Hedgehog,
+        "builtin:sheep" => PetVoice.Sheep,
+        "builtin:otter" => PetVoice.Otter,
+        "builtin:axolotl" => PetVoice.Axolotl,
+        "builtin:dragon" => PetVoice.Dragon,
+        "builtin:snake" => PetVoice.Snake,
         _ => PetVoice.Silent,
     };
 
@@ -100,6 +106,12 @@ public static class PetVoices
                 PetVoice.Panda => ToneKind.PandaGreet,
                 PetVoice.Monkey => ToneKind.MonkeyGreet,
                 PetVoice.Capybara => ToneKind.CapybaraGreet,
+                PetVoice.Hedgehog => ToneKind.HedgehogGreet,
+                PetVoice.Sheep => ToneKind.SheepGreet,
+                PetVoice.Otter => ToneKind.OtterGreet,
+                PetVoice.Axolotl => ToneKind.AxolotlGreet,
+                PetVoice.Dragon => ToneKind.DragonGreet,
+                PetVoice.Snake => ToneKind.SnakeGreet,
                 _ => ToneKind.HonkGreet,
             },
             SoundCue.IdleCall => Call(voice),
@@ -128,6 +140,12 @@ public static class PetVoices
         PetVoice.Panda => ToneKind.PandaCall,
         PetVoice.Monkey => ToneKind.MonkeyCall,
         PetVoice.Capybara => ToneKind.CapybaraCall,
+        PetVoice.Hedgehog => ToneKind.HedgehogCall,
+        PetVoice.Sheep => ToneKind.SheepCall,
+        PetVoice.Otter => ToneKind.OtterCall,
+        PetVoice.Axolotl => ToneKind.AxolotlCall,
+        PetVoice.Dragon => ToneKind.DragonCall,
+        PetVoice.Snake => ToneKind.SnakeCall,
         _ => ToneKind.Honk,
     };
 }
