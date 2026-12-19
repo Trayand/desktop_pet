@@ -285,6 +285,7 @@ internal sealed partial class PetInstance
             var dt =_clock.NextDtSeconds(_proc.Elapsed);
             if (_paused)
             {
+                _agent.ClearPrankPin(); // ADR-0018: a paused pet is drawn where its body is, and stays there
                 Show(IdleName(), 0, false, TopLeft);
             }
             else

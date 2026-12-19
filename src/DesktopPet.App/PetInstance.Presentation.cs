@@ -276,7 +276,7 @@ internal sealed partial class PetInstance
     internal void PresentView()
     {
         var (anim, index, mirror, _, _) = CurrentFrame();
-        var pos = TopLeft;
+        var pos = PrankPinned(anim, index, mirror, TopLeft);
         if (_shakeStart is { } s)
         {
             // Window translation only: never added to _sim or to saved positions.

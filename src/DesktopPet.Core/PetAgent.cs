@@ -439,6 +439,7 @@ public sealed partial class PetAgent
         var r = _sim.Step(dtSeconds);
         LastEvents = r.Events;
         LastImpactSpeedArt = r.ImpactSpeedArt;
+        EasePrankPin(dtSeconds);
         if (_prankStage != CursorPrankStage.None && TickCursorPrank(r)) return; // the cursor prank runs its own stages
         if (_toyStage != ToyPlayStage.None && TickToy(r)) return; // toys (PetAgent.Toys.cs) run their own stages too
 
@@ -674,6 +675,7 @@ public sealed partial class PetAgent
 
     public void Hold()
     {
+        ClearPrankPin(); // ADR-0018
         if (_frozen) return;
         ClearReactions();
         _homeNapSeconds = 0;
@@ -686,6 +688,7 @@ public sealed partial class PetAgent
 
     public void Release(double vxArt, double vyArt, bool thrown)
     {
+        ClearPrankPin(); // ADR-0018
         if (_frozen) return;
         if (FreeRoaming && !thrown) { DropInPlace(); return; }
         ClearReactions();
@@ -704,6 +707,7 @@ public sealed partial class PetAgent
     /// <summary>D-22: a non-drag release re-places the pet where it is and rests visibly.</summary>
     public void Cancel()
     {
+        ClearPrankPin(); // ADR-0018
         if (_frozen) return;
         ClearReactions();
         _sim.SetWalkIntent(0);
@@ -721,6 +725,7 @@ public sealed partial class PetAgent
 
     public void Reset()
     {
+        ClearPrankPin(); // ADR-0018
         _previous = null;
         _reachPending = false;
         ClearReactions();
@@ -735,6 +740,7 @@ public sealed partial class PetAgent
 
     public void SetFrozen(bool frozen)
     {
+        ClearPrankPin(); // ADR-0018
         _reachPending = false;
         ClearReactions();
         if (frozen)

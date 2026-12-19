@@ -611,6 +611,7 @@ public sealed partial class PetController : IDisposable
     private void EnterSleep(PetInstance p)
     {
         p._sleeping = true;
+        p._agent.ClearPrankPin(); // ADR-0018
         AbortIconPlay(release: false);
         p._fx.HideAll(silentQuitAbort: true);
         p._window.SetVisible(false);
@@ -1286,6 +1287,7 @@ public sealed partial class PetController : IDisposable
 
     private void PresentIconPose(TimeSpan now)
     {
+        Primary._agent.ClearPrankPin(); // ADR-0018: an icon visit draws its own positions
         var pos = Primary.TopLeft;
         if (Primary._iconHopping)
         {

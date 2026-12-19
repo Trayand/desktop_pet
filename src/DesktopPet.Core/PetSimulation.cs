@@ -187,6 +187,15 @@ public sealed partial class PetSimulation
         ClearFreeGoal();
     }
 
+    /// <summary>ADR-0018: stop on the spot. Drops the slide a stopped walk would otherwise keep; only for a grounded pet.</summary>
+    public void Halt()
+    {
+        SetWalkIntent(0);
+        if (State != MotionState.Grounded) return;
+        Vx = 0;
+        Vy = 0;
+    }
+
     public void Freeze(bool frozen)
     {
         if (frozen)

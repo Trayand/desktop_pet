@@ -202,4 +202,12 @@ public class PrankWiringGuardTests
         src.ShouldNotContain("PrankVerification");
         src.ShouldNotContain("IDesktopIconWriter");
     }
+
+    [Fact]
+    public void The_drawn_frame_is_pinned_to_the_grab_point()
+    {
+        // ADR-0018: the visual-match test mirrors the app's draw step; this keeps the app's draw step calling it.
+        var src = File.ReadAllText(Path.Combine(FindRepoRoot(), "src", "DesktopPet.App", "PetInstance.Presentation.cs"));
+        src.ShouldContain("var pos = PrankPinned(anim, index, mirror, TopLeft);");
+    }
 }

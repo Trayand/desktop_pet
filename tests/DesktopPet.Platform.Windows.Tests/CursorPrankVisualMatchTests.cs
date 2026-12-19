@@ -146,11 +146,37 @@ public class CursorPrankVisualMatchTests
             return _mouths[(anim, index)] = local;
         }
 
+        /// <summary>Where the frame is drawn (PetInstance.PrankPinned): the body's top-left plus the ADR-0018 pin.</summary>
+        private PxPoint DrawnTopLeft
+        {
+            get
+            {
+                var (dx, dy) = Agent.PrankDrawOffset;
+                return new PxPoint(Sim.TopLeft.X + (int)Math.Round(dx), Sim.TopLeft.Y + (int)Math.Round(dy));
+            }
+        }
+
+        private PxPoint? SteadyMouth(string anim) =>
+            MouthAnchor.Steady(Enumerable.Range(0, _frames.FrameCount(anim)).Select(i => FrameMouth(anim, i)));
+
+        /// <summary>Draws this tick's frame: pins the mouth first, as PetInstance.PresentView does.</summary>
+        public void Present()
+        {
+            var need = Agent.PrankPinNeeded;
+            if (need == PrankPin.None) return;
+            var (anim, index) = Frame();
+            if ((need == PrankPin.Frame ? FrameMouth(anim, index) : SteadyMouth(anim)) is not { } l) return;
+            var facingLeft = Agent.View.FacingLeft;
+            var mirror = Facing.NeedsMirror(facingLeft, _pack.Manifest.FacesLeft);
+            var x = Sim.TopLeft.X + (mirror ? Size - 1 - l.X : l.X);
+            Agent.PinPrankMouth(facingLeft ? Sim.Cx - x : x - Sim.Cx, Sim.FeetY - (Sim.TopLeft.Y + l.Y));
+        }
+
         private PxPoint? ToScreen(PxPoint? local)
         {
             if (local is not { } l) return null;
             var mirror = Facing.NeedsMirror(Agent.View.FacingLeft, _pack.Manifest.FacesLeft);
-            var tl = Sim.TopLeft;
+            var tl = DrawnTopLeft;
             return new PxPoint(tl.X + (mirror ? Size - 1 - l.X : l.X), tl.Y + l.Y);
         }
 
@@ -163,13 +189,13 @@ public class CursorPrankVisualMatchTests
             {
                 var v = Agent.View;
                 var (anim, index) = Frame();
-                var local = Agent.CursorPrank is CursorPrankStage.Carry or CursorPrankStage.CarryAir
-                    ? MouthAnchor.Steady(Enumerable.Range(0, _frames.FrameCount(anim)).Select(i => FrameMouth(anim, i)))
+                var local = Agent.CursorPrank is CursorPrankStage.Carry or CursorPrankStage.CarryAir && Agent.PrankPinNeeded != PrankPin.Frame
+                    ? SteadyMouth(anim)
                     : FrameMouth(anim, index);
                 if (local is not { } l) return null;
                 var mirror = Facing.NeedsMirror(v.FacingLeft, _pack.Manifest.FacesLeft);
                 var x = mirror ? Size - 1 - l.X : l.X;
-                var tl = Sim.TopLeft;
+                var tl = DrawnTopLeft;
                 var p = new PxPoint(tl.X + x, tl.Y + l.Y);
                 Agent.SetPrankMouth(v.FacingLeft ? Sim.Cx - p.X : p.X - Sim.Cx, Sim.FeetY - p.Y);
                 return new PrankMouth(p, Math.Max(6, Size / 10), Math.Max(48, Size));
@@ -187,7 +213,7 @@ public class CursorPrankVisualMatchTests
 
     /// <summary>One prank, measured. Steps and lags are physical px; a "switch" is the tick the pet changed strip (idle to run, run to fall).</summary>
     internal sealed record Trace(string What, CursorReleaseReason? End, int Contact, double ContactGap, double MaxMouthStep,
-        double MaxSwitch, double MaxLag, double MaxDrawnDev, double Moved, int CarryTicks, bool MovedBeforeContact, string Worst,
+        double MaxSwitch, double ContactStep, double MaxLag, double MaxDrawnDev, double Moved, int CarryTicks, bool MovedBeforeContact, string Worst,
         PxPoint Start, PxPoint? WaitMouth);
 
     /// <summary>Ticks after a strip switch in which the cursor may still be catching up (at most PullStepPx per tick).</summary>
@@ -211,6 +237,7 @@ public class CursorPrankVisualMatchTests
             // The app's loop order: the pet steps and draws, then the prank machine reads the mouth of the frame just drawn.
             clock.Elapsed += dt;
             pet.Agent.Tick(dt.TotalSeconds);
+            pet.Present();
             var f = pet.Frame();
             var mouth = pet.Mouth?.Point;
             var drawn = pet.DrawnMouth;
@@ -219,15 +246,26 @@ public class CursorPrankVisualMatchTests
             rows.Add(new Row(i, machine.Phase, pet.Agent.CursorPrank, cur.Pos, mouth, drawn, f.Anim, $"{f.Anim}[{f.Index}]"));
         }
 
+        // ADR-0018: whatever shift the pet ends with eases out; it never stays drawn off its body.
+        for (var i = 0; i < 2000 / tickMs; i++) pet.Agent.Tick(dt.TotalSeconds);
+        pet.Agent.PrankPinActive.ShouldBeFalse(what + ": the pet stayed shifted");
+
         var contact = rows.FindIndex(r => r.Phase == CursorGrabPhase.Carry);
         var moved = rows.Take(Math.Max(0, contact)).Any(r => r.Cursor != start);
         double gap = double.NaN, maxStep = 0, maxSwitch = 0, maxLag = 0, maxDev = 0;
         var worst = "";
         var carry = 0;
+        double contactStep = 0;
         if (contact >= 0)
         {
             var m0 = rows[contact].Mouth!.Value;
             gap = Dist(start, m0);
+            // ADR-0018: the pose change at the grab must not move the mouth, neither the reported one nor the drawn one.
+            if (contact + 1 < rows.Count && rows[contact + 1] is { Mouth: { } m1 } next)
+            {
+                contactStep = Dist(m0, m1);
+                if (next.Drawn is { } d1 && rows[contact].Drawn is { } d0) contactStep = Math.Max(contactStep, Dist(d0, d1));
+            }
             var sinceSwitch = 0; // the contact tick itself switches to the carry strip
             for (var i = contact + 1; i < rows.Count; i++)
             {
@@ -235,7 +273,7 @@ public class CursorPrankVisualMatchTests
                 if (r.Phase != CursorGrabPhase.Carry || r.Mouth is not { } m) break;
                 carry++;
                 var prev = rows[i - 1];
-                var switched = prev.Strip != r.Strip || prev.Stage != r.Stage || i == contact + 1;
+                var switched = prev.Strip != r.Strip || prev.Stage != r.Stage || i == contact + 1; // contact + 1: see ContactStep
                 if (prev.Mouth is { } pm)
                 {
                     var step = Dist(pm, m);
@@ -257,7 +295,7 @@ public class CursorPrankVisualMatchTests
         // Where the mouth waited (or, for a missed jump, came closest): the probe for a second try.
         var waitMouth = rows.FirstOrDefault(r => r.Stage == CursorPrankStage.Wait)?.Mouth
             ?? rows.Where(r => r.Phase == CursorGrabPhase.Approach && r.Mouth is not null).OrderBy(r => Dist(r.Mouth!.Value, start)).FirstOrDefault()?.Mouth;
-        return new Trace(what, end, contact, gap, maxStep, maxSwitch, maxLag, maxDev, Math.Abs(cur.Pos.X - start.X), carry, moved, worst,
+        return new Trace(what, end, contact, gap, maxStep, maxSwitch, contactStep, maxLag, maxDev, Math.Abs(cur.Pos.X - start.X), carry, moved, worst,
             start, waitMouth);
     }
 
@@ -271,7 +309,7 @@ public class CursorPrankVisualMatchTests
 
     private static void Log(Trace t, Pet pet) => TestContext.Current.TestOutputHelper?.WriteLine(
         $"{t.What}: end {t.End}, contact tick {t.Contact}, contact gap {t.ContactGap:0.0} px (grab radius {Math.Max(6, pet.Size / 10)}), " +
-        $"{t.CarryTicks} carry ticks, max mouth step {t.MaxMouthStep:0.0} px, max strip switch {t.MaxSwitch:0.0} px, " +
+        $"{t.CarryTicks} carry ticks, max mouth step {t.MaxMouthStep:0.0} px, max strip switch {t.MaxSwitch:0.0} px, contact step {t.ContactStep:0.0} px, " +
         $"max cursor-mouth lag {t.MaxLag:0.0} px, max cursor-to-drawn-snout {t.MaxDrawnDev:0.0} px, moved {t.Moved} px. {t.Worst}");
 
     private static void AssertMatch(Trace t, Pet pet)
@@ -286,8 +324,10 @@ public class CursorPrankVisualMatchTests
         t.ContactGap.ShouldBeLessThanOrEqualTo(Math.Max(6, pet.Size / 10) + CursorGrabMachine.PullStepPx, t.What);
         // The carry: the mouth never moves farther in one tick than the cursor may follow, so the cursor stays on it.
         t.MaxMouthStep.ShouldBeLessThanOrEqualTo(CursorGrabMachine.PullStepPx, t.What + ": " + t.Worst);
-        // A pose change (the grab itself: walk or idle to run; run to fall) is followed in at most SettleTicks bounded steps.
-        // (The largest is the cat's jump: crouch to flight moves its head 21 art px in one frame, 48 px at 225 %.)
+        // ADR-0018: at the grab itself the mouth stays where it met the cursor.
+        t.ContactStep.ShouldBeLessThanOrEqualTo(CursorGrabMachine.PullStepPx, t.What + ": the grab moved the mouth");
+        // A later pose change (the walk after a landing) is followed in at most SettleTicks bounded steps.
+        // (At the grab the cat's jump moved its head 48 px at 225 % before ADR-0018.)
         t.MaxSwitch.ShouldBeLessThanOrEqualTo((SettleTicks + 1) * CursorGrabMachine.PullStepPx, t.What + ": a pose change outran the cursor");
         t.MaxLag.ShouldBeLessThanOrEqualTo(1.5, t.What + ": the cursor fell behind the mouth");
         t.MaxDrawnDev.ShouldBeLessThanOrEqualTo(DrawnSlack(pet), t.What + ": the cursor is off the snout on screen");
