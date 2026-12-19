@@ -103,7 +103,7 @@ public class EmoteGlyphsTests
     [InlineData(Emote.Heart, 2)]     // R
     [InlineData(Emote.Zz, 0)]        // B
     [InlineData(Emote.Exclaim, 2)]   // R (yellow: R and G high, B low)
-    [InlineData(Emote.Hungry, 0)]    // B
+    [InlineData(Emote.Hungry, 2)]    // R (orange food bowl)
     public void Glyph_colour_is_dominant_and_premultiplied(Emote e, int channel)
     {
         var f = Source(64);

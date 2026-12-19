@@ -4,6 +4,19 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-19
+
+### Added
+- The welcome window on first start has a **Let your pets make little sounds** checkbox (ADR 0019).
+
+### Changed
+- Settings, Sound: **Test sound** now plays a longer, clearer tone, and the log records why sounds were skipped (ADR 0017).
+- The hunger symbol above a pet is now a food bowl instead of a blue shape that looked like a water drop (ADR 0020).
+
+### Fixed
+- Cursor prank: the cursor stays in the pet's mouth from the moment of the grab. To do this, a pet may sit slightly above or below its floor for about a second (ADR 0018).
+- The usage guide names the correct Settings tabs.
+
 ## [0.4.4] - 2026-12-19
 
 ### Added
