@@ -4,6 +4,11 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-19
+
+### Added
+- **Flying:** the owl, baby dragon, duck and goose fly up to the top of an open window, rest or play there, and glide back down (ADR 0023). They also glide instead of dropping when you let go of them slowly; a hard throw still tumbles.
+
 ## [0.6.1] - 2026-12-19
 
 ### Changed
