@@ -28,8 +28,8 @@ internal static class EmoteGlyphs
                 color = (30, 220, 255);
                 return true;
             case Emote.Hungry:
-                rows = ["00100", "00100", "01110", "11111", "01110"];
-                color = (230, 120, 50);
+                rows = ["01010", "00000", "11111", "11111", "01110"]; // food bowl (ADR 0020)
+                color = (40, 140, 230);
                 return true;
             default:
                 rows = [];

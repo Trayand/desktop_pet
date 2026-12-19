@@ -52,21 +52,26 @@ Left-click, right-click or double-click the tray icon (it may be in the overflow
 
 Open **Settings...** from the tray menu. Every change applies immediately and is saved; there is no OK button. The window has seven tabs so nothing needs scrolling: **Pets** (skin and your pets), **Look** (size, where the pet walks, house and bowl), **Behavior** (activity, speech bubbles, chase the cursor, expressive animations), **Reactions** (playful dodge, time of day, battery, open windows), **Sound**, **Pranks** (with the panic hotkey) and **General** (ask before quitting, start with Windows, updates, logs, reset). The table below lists the controls by topic.
 
-| Section | Controls |
-|---------|----------|
-| General | Ask before quitting, Speech bubbles, Chase the cursor (each on or off). |
-| Appearance | **Pet size** slider from 50% to 150% in steps of 10 (default 100%; the label shows the current value, and the new size applies when you let go of the slider or use the arrow keys; at 100% the pet is 64 pixels at normal display scaling, 32 pixels at 50%; a size saved as 200% by an older version becomes 150%); Activity Calm, Normal or Chaotic (how often the pet moves and changes what it does); **Where your pet walks**: Taskbar and windows (default) or Whole desktop, applies at once to every pet (see "Where your pet walks"); **Expressive animations** (on by default, applies immediately; turn it off to get the previous behaviour). Expressive visuals (moods, variants, grab, throw and landing poses) only show when a version 2 skin is loaded, such as the candidate pack described below; the shipped built-in pet looks the same with the checkbox on or off. |
-| Appearance, under Expressive animations | **React to how you work** (on by default; greyed out while Expressive animations is off). The pets peek at the window you use, get excited when you are busy, doze while you read and remind you to take a break. See "React to how you work". |
-| Appearance, under Expressive animations | **Pets play together** (on by default; greyed out while Expressive animations is off; does nothing with one pet). With two or more pets out they play tag, play-fight, groom each other, nap side by side and share the bowl; on Calm only the gentle ones. See "Pets play together". |
-| Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
-| Sound | **Play sounds** (off by default) and a **Volume** slider (0 to 100, default 50). The one switch and the slider control every pet sound, voices included; there are no per-sound switches. Volume 0 is silent. See "Sounds". |
-| Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Off by default. Turning one on the first time asks for your confirmation; a status line under each switch says whether it can run right now and, if not, why. See Icon play and desktop pranks. |
-| Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, **Goose (built-in)**, **Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin** and **Owl (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
-| Panic hotkey | Shows the current combination and a Change button. |
-| Startup | Start with Windows (may be greyed out, see below). |
-| Updates | Check for updates automatically, a status line and Check now. |
-| Logs | Open logs folder. |
-| Pet | A Show pet button that brings the pet back after a panic hide. |
+| Tab | Section | Controls |
+|-----|---------|----------|
+| General | General | Ask before quitting (on or off). |
+| Look | Appearance | **Pet size** slider from 50% to 150% in steps of 10 (default 100%; the label shows the current value, and the new size applies when you let go of the slider or use the arrow keys; at 100% the pet is 64 pixels at normal display scaling, 32 pixels at 50%; a size saved as 200% by an older version becomes 150%); **Where your pet walks**: Taskbar and windows (default) or Whole desktop, applies at once to every pet (see "Where your pet walks"). |
+| Look | Appearance | **Show the house** (hide or show the house; see "House, bowl and needs"). |
+| Look | Appearance | **Balloon house** (off by default): the house floats around on balloons; pets pop it and the balloons grow back. |
+| Look | Appearance | **Show the food bowl** (a hidden bowl still appears while there is food in it). |
+| Behavior | Behavior | Activity Calm, Normal or Chaotic (how often the pet moves and changes what it does); **Speech bubbles** and **Chase the cursor** (each on or off); **Expressive animations** (on by default, applies immediately; turn it off to get the previous behaviour). Expressive visuals (moods, variants, grab, throw and landing poses) only show when a version 2 skin is loaded, such as the candidate pack described below; the shipped built-in pet looks the same with the checkbox on or off. |
+| Behavior | Behavior, under Expressive animations | **React to how you work** (on by default; greyed out while Expressive animations is off). The pets peek at the window you use, get excited when you are busy, doze while you read and remind you to take a break. See "React to how you work". |
+| Behavior | Behavior, under Expressive animations | **Pets play together** (on by default; greyed out while Expressive animations is off; does nothing with one pet). With two or more pets out they play tag, play-fight, groom each other, nap side by side and share the bowl; on Calm only the gentle ones. See "Pets play together". |
+| Reactions | Playful | **Playful dodge** (on by default), **React to time of day** (on by default), **React to battery** (on by default), **React to open windows** (off by default). Each applies immediately. See "Playful dodge and reactions". |
+| Sound | Sound | **Play sounds** (off by default) and a **Volume** slider (0 to 100, default 50). The one switch and the slider control every pet sound, voices included; there are no per-sound switches. Volume 0 is silent. See "Sounds". |
+| Pranks | Desktop pranks | Icon pranks, Cursor pranks, Window pranks. Off by default. Turning one on the first time asks for your confirmation; a status line under each switch says whether it can run right now and, if not, why. See Icon play and desktop pranks. |
+| Pets | Skin | The pet picker: **Cat (built-in)**, **Hamster (built-in)**, **Dog (built-in)**, **Gecko (built-in)**, **Goose (built-in)**, **Pig, Elephant, Turtle, Duck, Rabbit, Frog, Penguin** and **Owl (built-in)**, then your own skins; Refresh and Open skins folder (see Choosing a pet type and Custom skins). |
+| Pets | Pets | **Add pet**, up to 5 pets (see "Multiple pets"). |
+| Pranks | Panic hotkey | Shows the current combination and a Change button. |
+| General | Startup | Start with Windows (may be greyed out, see below). |
+| General | Updates | Check for updates automatically, a status line and Check now. |
+| General | Logs | Open logs folder. |
+| Pets | Pet | A Show pet button that brings the pet back after a panic hide. |
 
 **Reset to defaults** works in two steps: the first click asks, the second click (within a few seconds) resets. If you edit `settings.json` by hand while the app is running, the edit is applied at the next launch, not live.
 
@@ -74,7 +79,7 @@ Open **Settings...** from the tray menu. Every change applies immediately and is
 
 The default combination is **Ctrl+Alt+Shift+P**. Press it anywhere and the pet, house, bowl and bubbles vanish at once on every monitor. They stay hidden until you choose **Show pet** in the tray menu or press **Show pet** in Settings. A panic hide is not remembered across restarts: starting the app again shows the pet.
 
-To change it, open Settings, press **Change...** and press the new combination (at least two of Ctrl, Alt and Shift; the Windows key is not allowed; Esc cancels). If another program already uses that combination, the app says so and keeps the previous one.
+To change it, open Settings, Pranks, press **Change...** and press the new combination (at least two of Ctrl, Alt and Shift; the Windows key is not allowed; Esc cancels). If another program already uses that combination, the app says so and keeps the previous one.
 
 Note for some keyboard layouts: AltGr is treated by Windows as Ctrl+Alt, so a combination using Ctrl+Alt can type a character instead. If that happens, choose another combination. Some games read raw input and may bypass the hotkey; in a fullscreen game the pet is hidden anyway.
 
@@ -88,7 +93,7 @@ The switch is only available in an installed copy; it stays **disabled** when yo
 
 When a new version has been downloaded, the tray menu shows **Restart to update**: it quits, installs and starts Desktop Pet again. If you do not pick it, the update installs the next time you quit.
 
-**Check for updates automatically** (Settings > Updates) is on by default. About two minutes after the pet first appears, and then every few hours, the app looks at the release page on GitHub. A new version is downloaded quietly and installed when you quit the app; it does not restart the app by itself. GitHub sees the requesting IP address and nothing else is sent (see `PRIVACY.md`). Switch the box off and no checks are made.
+**Check for updates automatically** (Settings, General, Updates) is on by default. About two minutes after the pet first appears, and then every few hours, the app looks at the release page on GitHub. A new version is downloaded quietly and installed when you quit the app; it does not restart the app by itself. GitHub sees the requesting IP address and nothing else is sent (see `PRIVACY.md`). Switch the box off and no checks are made.
 
 The line under the switch tells you what happened, for example "You are up to date", "Version 0.2.0 is ready and installs when you quit", "Last check failed (offline)" or "Update failed verification; still on v0.1.0". Failures never open a pop-up. In a copy that was not installed (for example run from source) it says "Updates work in the installed version", and a build with no release page set says "Updates are not configured in this build".
 
@@ -153,7 +158,7 @@ There are no footstep sounds. The app stays silent while a fullscreen app is in 
 
 ## Living pet feel
 
-This section describes what the pet does when you leave and come back, when you are idle, and when it reaches your cursor. All of it is covered by automated tests only and is not seen on screen yet. It only runs when **Expressive animations** is on (Settings, Appearance); with it off the pet keeps the plain idle, walk and happy behaviour. The pet uses only the idle time and the cursor position it already reads; neither is stored (not stored, not logged and not sent anywhere).
+This section describes what the pet does when you leave and come back, when you are idle, and when it reaches your cursor. All of it is covered by automated tests only and is not seen on screen yet. It only runs when **Expressive animations** is on (Settings, Behavior); with it off the pet keeps the plain idle, walk and happy behaviour. The pet uses only the idle time and the cursor position it already reads; neither is stored (not stored, not logged and not sent anywhere).
 
 **Coming back.** The first input after you were away gives a greeting, at most once every 10 minutes, never while the pet is held or hidden by a fullscreen app:
 
@@ -176,7 +181,7 @@ A skin that lacks `fidget_yawn`, `fidget_look`, `fidget_stretch`, `turn` or `jum
 
 ## React to how you work
 
-Settings, Appearance, **React to how you work** (under **Expressive animations**) is on by default. It is greyed out while Expressive animations is off, and with Expressive animations off none of this runs. It is saved in `settings.json` as `"reactToWork": true` or `false`; a missing or unreadable value means on.
+Settings, Behavior, **React to how you work** (under **Expressive animations**) is on by default. It is greyed out while Expressive animations is off, and with Expressive animations off none of this runs. It is saved in `settings.json` as `"reactToWork": true` or `false`; a missing or unreadable value means on.
 
 The pets notice how you are working, never what you are doing:
 
@@ -193,7 +198,7 @@ The peek uses the skin's `sit` and `fidget_look` clips, the cheer `happy`, the b
 
 ## Where your pet walks
 
-Settings, Appearance, **Where your pet walks** has two choices. It applies to every pet at once, without a restart, and is saved in `settings.json` as `"movement": "taskbar"` or `"movement": "desktop"` (a missing or unknown value means Taskbar and windows).
+Settings, Look, **Where your pet walks** has two choices. It applies to every pet at once, without a restart, and is saved in `settings.json` as `"movement": "taskbar"` or `"movement": "desktop"` (a missing or unknown value means Taskbar and windows).
 
 - **Taskbar and windows** (the default): the pet walks on the taskbar and on the tops of your windows. It falls when there is nothing under it, climbs the screen edges, jumps onto windows and rides a window you move. This is the behaviour described everywhere else in this guide.
 - **Whole desktop**: the pet walks anywhere on the screen, seen from above. There is no gravity. It picks a spot, walks there in a straight line (sometimes it runs), then rests, sits, sleeps or fidgets right where it is. It stays inside the usable area of the monitor it is on (never over the taskbar) and does not walk to another monitor by itself; drag it there to move it, or click the house on that monitor to call a pet over. It mostly walks over your windows, and now and then it stops to rest standing on the top edge of one (see "Resting on windows" below); it never climbs, jumps, rides a window or falls when a window moves or closes. It is still on top and clicks next to it still go to the window underneath.
@@ -237,7 +242,7 @@ The pet uses only the window positions and the cursor position it already reads.
 
 **Icon play (read-only).** Every so often (at most about once in 10 minutes at the Normal activity level) the pet walks to one of your desktop icons, hops on, sits for 5 to 8 seconds and pretends to push it. It only looks at where icons are. It never moves, selects, opens or changes an icon. If the desktop is hidden, an icon is covered by a window, or Explorer restarts, the pet quietly skips icon play. Icon play depends on Windows shell interfaces whose layout was taken from the official Windows metadata and has not been confirmed on this PC while running; if they cannot be used the pet simply does not do icon play.
 
-**Pranks are opt-in.** Three pranks exist: moving up to two icons (with a saved undo file and an automatic return after 2 minutes), the pet walking up to the cursor and carrying it off in its mouth for at most 2 seconds, and nudging another window sideways by 12 pixels and back. They are off by default and you can turn each one on in Settings, Desktop pranks. Even when on, a prank only runs while you have left the mouse and keyboard alone for at least 10 seconds, nothing is paused, hidden or locked, no fullscreen app is in front on any monitor, Windows is not busy, the session is local, and (for the cursor and window pranks) no administrator window is in front; the icon prank also needs Auto arrange and Align to grid off and the desktop icons shown (Windows turns Align to grid on by default: right-click the desktop, View, to turn it off, then move one icon a little so the icons are no longer all on the grid). The window prank only picks normal windows that are not maximized, snapped or minimized, and the cursor prank only runs when the cursor is on the same monitor as the pet.
+**Pranks are opt-in.** Three pranks exist: moving up to two icons (with a saved undo file and an automatic return after 2 minutes), the pet walking up to the cursor and carrying it off in its mouth for at most 2 seconds, and nudging another window sideways by 12 pixels and back. They are off by default and you can turn each one on in Settings, Pranks. Even when on, a prank only runs while you have left the mouse and keyboard alone for at least 10 seconds, nothing is paused, hidden or locked, no fullscreen app is in front on any monitor, Windows is not busy, the session is local, and (for the cursor and window pranks) no administrator window is in front; the icon prank also needs Auto arrange and Align to grid off and the desktop icons shown (Windows turns Align to grid on by default: right-click the desktop, View, to turn it off, then move one icon a little so the icons are no longer all on the grid). The window prank only picks normal windows that are not maximized, snapped or minimized, and the cursor prank only runs when the cursor is on the same monitor as the pet.
 
 **The cursor prank, step by step.** The cursor never moves on its own: the pet has to go and get it.
 - First the pet walks to the cursor (it runs if the cursor is far). On the taskbar and windows it walks along the floor or window top it stands on; if the cursor is above its head but within jump reach, it lines up underneath and jumps straight up to it. On the whole desktop it walks straight to it. While it is on its way the cursor is not touched at all, and any mouse movement, click or key press calls the whole thing off.
@@ -258,7 +263,7 @@ The pet uses only the window positions and the cursor position it already reads.
 
 ## House, bowl and needs
 
-**Show the house** and **Show the food bowl** (Settings, Appearance) hide either one. A hidden bowl still appears while it holds food, so **Feed the pet** in the tray keeps working. With the house hidden, tired pets nap where they are. **Balloon house** (off by default) floats the house on five balloons: it drifts slowly around the desktop, up to the top of the monitor. When a pet comes close or goes in, the balloons pop and the house drops to the floor or window top below. The balloons grow back one at a time (about 4 minutes for all five) and then it floats again; a pet sleeping inside keeps it on the ground. You can drag the floating house to put it down somewhere else. Clicking the house calls a pet over, also from another monitor.
+**Show the house** and **Show the food bowl** (Settings, Look) hide either one. A hidden bowl still appears while it holds food, so **Feed the pet** in the tray keeps working. With the house hidden, tired pets nap where they are. **Balloon house** (off by default) floats the house on five balloons: it drifts slowly around the desktop, up to the top of the monitor. When a pet comes close or goes in, the balloons pop and the house drops to the floor or window top below. The balloons grow back one at a time (about 4 minutes for all five) and then it floats again; a pet sleeping inside keeps it on the ground. You can drag the floating house to put it down somewhere else. Clicking the house calls a pet over, also from another monitor.
 
 - A house and a food bowl appear next to the pet the first time you run it. Drag them anywhere on a floor or a window top.
 - Click the bowl (or use **Feed the pet** in the tray) to put food out. The pet runs over within about a second, whatever its hunger, and eats with its head in the bowl. Afterwards it looks happy for about 8 seconds and shows a heart, and says "Yum!" when speech bubbles are on and it is not hidden or paused. If the pet is asleep in the house, the food brings it out.
@@ -302,7 +307,7 @@ This feature is verified by automated tests only (unit tests and source-scan gua
 
 ## Pets play together
 
-Settings, Appearance, **Pets play together** (under **Expressive animations**) is on by default. It is greyed out while Expressive animations is off, and with Expressive animations off, with it off, or with only one pet out, none of this runs. It is saved in `settings.json` as `"petsPlayTogether": true` or `false`; a missing or unreadable value means on.
+Settings, Behavior, **Pets play together** (under **Expressive animations**) is on by default. It is greyed out while Expressive animations is off, and with Expressive animations off, with it off, or with only one pet out, none of this runs. It is saved in `settings.json` as `"petsPlayTogether": true` or `false`; a missing or unreadable value means on.
 
 Two pets start playing only when both are awake and resting (idle), fairly close to each other (within about five and a half pet widths, on the same floor in Taskbar and windows mode), and the same two pets have not played in the last 2 minutes. After any game there is a short break of about 20 seconds before the next one starts. Nothing starts while a pet is held, eating, sleeping in the house, climbing, peeking at your window or taking a reading nap, in the middle of a prank or chasing the cursor, or while a toy is out.
 
