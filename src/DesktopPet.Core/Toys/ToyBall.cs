@@ -136,8 +136,12 @@ public sealed class ToyBall
     /// <summary>The world changed (windows moved, monitors changed): keep only this ball's monitor.</summary>
     public void SetWorld(WorldGeometry world, PxRect area)
     {
+        var sameArea = area == Area;
         Area = area;
         _sim.SetWorld(Confine(world, area));
+        // A ball in the air, or rolling on something that is still there, keeps its speed (ADR 0025): the window list is
+        // re-read often, and the next step already collides with the new world.
+        if (sameArea && (_sim.State == MotionState.Airborne || (_sim.State == MotionState.Grounded && _sim.IsSupported))) return;
         if (State is BallState.Resting && !_sim.IsSupported) State = BallState.Flying;
         if (State is BallState.Resting or BallState.Flying)
         {
