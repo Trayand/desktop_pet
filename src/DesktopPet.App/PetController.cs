@@ -313,6 +313,8 @@ public sealed partial class PetController : IDisposable
             Primary._window.WorldEventRaised += e => Dispatcher.UIThread.Post(() => OnWorldEvent(e)); // D-28: the single funnel
             // W-11: observation only; posted to the UI thread BEFORE the mapped WorldEvent (same order as raised).
             Primary._window.SessionCodeObserved += code => Dispatcher.UIThread.Post(() => OnSessionCode(code));
+            // Logoff or shutdown: Dispose may never run. Written at once, not posted: the process can end right after.
+            Primary._window.SessionEnding += () => LogSkippedSounds(closing: true);
             _vd = new VirtualDesktopClient(); // UI thread, once (D-01)
 
             loop = new LoopHost(Tick, a => Dispatcher.UIThread.Post(a));
@@ -1105,7 +1107,7 @@ public sealed partial class PetController : IDisposable
     private void PlayTone(ToneKind kind)
     {
         // _previewAsked: the preview the user just switched on; a full-screen window elsewhere must not swallow it.
-        if (_disposed || (!_previewAsked && (AllPetsHidden || !SoundGateOpen()))) return; // PetController.Sounds.cs: off, fullscreen, paused, locked, remote
+        if (_disposed || (!_previewAsked && (AllPetsHidden ? DropForHiddenPets() : !SoundGateOpen()))) return; // PetController.Sounds.cs: off, fullscreen, paused, locked, remote
         try { _sound.Play(kind); } catch (Exception ex) { ReportFailure("Sound failed", ex); }
     }
 
@@ -2386,6 +2388,7 @@ public sealed partial class PetController : IDisposable
         _vd = null;
         try { (_shell as IDisposable)?.Dispose(); } catch { } // stops the shell worker (director/shell cleanup)
         _loop.Dispose();
+        try { LogSkippedSounds(closing: true); } catch { }
         try { _sound.Dispose(); } catch { }
         foreach (var p in _pets)
         {

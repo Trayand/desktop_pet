@@ -524,7 +524,8 @@ public sealed partial class PetController
     /// <summary>A toy sound (ball squeak, treat crunch, laser chirp): only when "Play sounds" is on, through the shared gates and gap.</summary>
     private void PlayToyTone(ToneKind kind)
     {
-        if (!SoundsOn || !_soundSched.TryEvent(_proc.Elapsed)) return;
+        if (!SoundsOn) return;
+        if (!_soundSched.TryEvent(_proc.Elapsed)) { _skipped.Note(SoundSilence.MinGap); return; }
         PlayTone(kind);
     }
 

@@ -155,6 +155,7 @@ internal sealed class SettingsHost : ISettingsHost
     {
         try
         {
+            _pet()?.LogSkippedSounds(closing: false); // so the log being opened has the counts so far
             var folder = LogsFolder;
             Directory.CreateDirectory(folder);
             var psi = new ProcessStartInfo("explorer.exe") { UseShellExecute = false };

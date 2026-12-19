@@ -62,6 +62,12 @@ public sealed unsafe class PetWindow : IDisposable
     /// </summary>
     public event Action<int>? SessionCodeObserved;
 
+    /// <summary>
+    /// Raised on WM_QUERYENDSESSION and on a confirmed WM_ENDSESSION (logoff, restart, shutdown), so it can fire twice,
+    /// or for a shutdown that is then cancelled. Observation only: Windows is never refused.
+    /// </summary>
+    public event Action? SessionEnding;
+
     // Values hard-coded per 03-RESEARCH (A5-A8): documented Win32 constants.
     private const uint PBT_APMSUSPEND = 0x4, PBT_APMRESUMEAUTOMATIC = 0x12, PBT_APMRESUMESUSPEND = 0x7,
         PBT_APMRESUMECRITICAL = 0x6, PBT_POWERSETTINGCHANGE = 0x8013;
@@ -216,6 +222,11 @@ public sealed unsafe class PetWindow : IDisposable
                     else if (code == WTS_SESSION_UNLOCK) SafeEvent(ws, WorldEvent.SessionUnlock);
                 }
                 return new LRESULT(0);
+            case PInvoke.WM_QUERYENDSESSION:
+            case PInvoke.WM_ENDSESSION:
+                if ((msg == PInvoke.WM_QUERYENDSESSION || wParam.Value != 0) && s_windows.TryGetValue((nint)hwnd.Value, out var es))
+                    Safe(es.SessionEnding);
+                return PInvoke.DefWindowProc(hwnd, msg, wParam, lParam);
             case PInvoke.WM_SETTINGCHANGE:
                 // Never dereference lParam: a foreign process can post this with an invalid pointer.
                 ShellProbe.LogSettingChange((nuint)wParam.Value, (nint)lParam.Value);

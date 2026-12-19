@@ -34,6 +34,10 @@ For **React to how you work** the app also reads how long the same window has be
 
 The app never reads window titles, program names or notification text, and it does not read the contents of your notifications at all. It only checks whether Windows is in a quiet state (such as quiet time, a presentation or a full-screen app) so that the pet can stay silent. None of these values is stored or logged. The log may hold fixed words such as the fact that a reaction happened, and nothing else about it. Nothing is sent anywhere; everything stays on your PC. Each reaction has its own switch in Settings. The statement above that window titles are never logged stays true.
 
+## Sound check
+
+To explain why you hear nothing, the Settings window reads the name of your default output device, and whether that device or the app's entry in the Windows volume mixer is muted or at zero. The name is shown in Settings only. It is never stored or logged.
+
 ## Update check
 
 If **Check for updates automatically** is on (the default), the app contacts the release page of this project on GitHub over HTTPS every few hours. GitHub, like any web server, sees the IP address making the request. Nothing else about you or your computer is sent by the app: no identifier, no list of programs, no usage data. GitHub's own privacy statement applies to what GitHub does with the request.

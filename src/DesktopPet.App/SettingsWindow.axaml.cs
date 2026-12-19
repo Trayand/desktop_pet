@@ -131,6 +131,7 @@ public partial class SettingsWindow : Window
         _setHotkey.Click += (_, _) => SetHotkey();
         KeyDown += OnWindowKeyDown;
         Activated += (_, _) => RefreshPetAndStartup();
+        Activated += (_, _) => _soundStatus.Text = _host.SoundStatusText; // the Windows mixer may have changed meanwhile
         _autostart.IsCheckedChanged += (_, _) => OnAutostartToggled();
         foreach (var kind in PrankKinds)
         {
