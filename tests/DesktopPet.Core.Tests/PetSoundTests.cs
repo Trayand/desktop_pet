@@ -78,6 +78,11 @@ public class PetSoundTests
     [InlineData("builtin:dog", PetVoice.Dog)]
     [InlineData("builtin:gecko", PetVoice.Gecko)]
     [InlineData("builtin:goose", PetVoice.Goose)]
+    [InlineData("builtin:fox", PetVoice.Fox)]
+    [InlineData("builtin:redpanda", PetVoice.RedPanda)]
+    [InlineData("builtin:panda", PetVoice.Panda)]
+    [InlineData("builtin:monkey", PetVoice.Monkey)]
+    [InlineData("builtin:capybara", PetVoice.Capybara)]
     [InlineData("calico", PetVoice.Silent)]
     [InlineData("builtin:unknown", PetVoice.Silent)]
     [InlineData("Builtin:Dog", PetVoice.Silent)]
@@ -89,6 +94,11 @@ public class PetSoundTests
     [InlineData(PetVoice.Dog, ToneKind.Woof, ToneKind.WoofGreet)]
     [InlineData(PetVoice.Gecko, ToneKind.Chirp, ToneKind.ChirpGreet)]
     [InlineData(PetVoice.Goose, ToneKind.Honk, ToneKind.HonkGreet)]
+    [InlineData(PetVoice.Fox, ToneKind.FoxCall, ToneKind.FoxGreet)]
+    [InlineData(PetVoice.RedPanda, ToneKind.RedPandaCall, ToneKind.RedPandaGreet)]
+    [InlineData(PetVoice.Panda, ToneKind.PandaCall, ToneKind.PandaGreet)]
+    [InlineData(PetVoice.Monkey, ToneKind.MonkeyCall, ToneKind.MonkeyGreet)]
+    [InlineData(PetVoice.Capybara, ToneKind.CapybaraCall, ToneKind.CapybaraGreet)]
     public void Each_species_has_its_own_call_and_greeting(PetVoice v, ToneKind call, ToneKind greet)
     {
         Assert.Equal(call, PetVoices.Sound(v, SoundCue.IdleCall));

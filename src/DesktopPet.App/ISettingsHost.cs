@@ -13,6 +13,8 @@ public interface ISettingsHost
     string SkinsFolder { get; }
     string? SkinSelectionLockedReason { get; }
     IReadOnlyList<SkinEntry> ListSkins();
+    /// <summary>The small picture for a pet in the pickers (ADR 0021); null or the built-in cat name is the cat. Null = none.</summary>
+    FrameBuffer? SkinPicture(string? folderName);
     bool TrySelectSkin(string? folderName, out string? error);
     void OpenSkinsFolder();
     string PanicStatusText { get; }

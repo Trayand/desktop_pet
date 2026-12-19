@@ -26,6 +26,12 @@ public enum ToneKind
     FrogCall, FrogGreet,
     PenguinCall, PenguinGreet,
     OwlCall, OwlGreet,
+    // 0.5.0 species voices.
+    FoxCall, FoxGreet,
+    RedPandaCall, RedPandaGreet,
+    PandaCall, PandaGreet,
+    MonkeyCall, MonkeyGreet,
+    CapybaraCall, CapybaraGreet,
 }
 
 /// <summary>Code-generated pet tones as RIFF/WAVE bytes (16-bit mono 22050 Hz). Pure and deterministic (D-08).</summary>
@@ -77,6 +83,8 @@ public static class ToneSynth
         ToneKind.PenguinGreet => 540,
         ToneKind.OwlCall => 320,
         ToneKind.OwlGreet => 540,
+        ToneKind.FoxCall or ToneKind.RedPandaCall or ToneKind.PandaCall or ToneKind.MonkeyCall or ToneKind.CapybaraCall => 320,
+        ToneKind.FoxGreet or ToneKind.RedPandaGreet or ToneKind.PandaGreet or ToneKind.MonkeyGreet or ToneKind.CapybaraGreet => 540,
         ToneKind.BallSqueak => 120,
         ToneKind.TreatCrunch => 220,
         ToneKind.LaserChirp => 110,
@@ -103,6 +111,7 @@ public static class ToneSynth
         ToneKind.Thud => 0.55,
         ToneKind.BallSqueak or ToneKind.LaserChirp => 0.5,
         ToneKind.TurtleCall or ToneKind.TurtleGreet => 0.55,
+        ToneKind.CapybaraCall or ToneKind.CapybaraGreet or ToneKind.RedPandaCall or ToneKind.RedPandaGreet => 0.6,
         ToneKind.TreatCrunch => 0.6,
         ToneKind.ThudHard => 0.9,
         ToneKind.PickUp or ToneKind.Squeak or ToneKind.SqueakGreet or ToneKind.Chirp or ToneKind.ChirpGreet => 0.7,

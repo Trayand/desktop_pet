@@ -64,6 +64,12 @@ internal sealed class SettingsHost : ISettingsHost
 
     public IReadOnlyList<SkinEntry> ListSkins() => SkinCatalog.EnumerateWithBuiltIns(SkinsFolder);
 
+    public FrameBuffer? SkinPicture(string? folderName)
+    {
+        if (string.IsNullOrEmpty(folderName) || folderName == BuiltInSkins.Cat) return SkinPictures.First(_builtinDir);
+        return SkinNames.TryResolve(SkinsFolder, folderName, out var dir) ? SkinPictures.First(dir) : null;
+    }
+
     public bool TrySelectSkin(string? folderName, out string? error)
     {
         error = null;

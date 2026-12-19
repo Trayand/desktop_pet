@@ -4,6 +4,12 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-19
+
+### Added
+- Five new pets: **fox, red panda, panda, monkey and capybara**, each with its own voice and habits (ADR 0021).
+- Settings: the pet lists show a small picture of each pet beside its name.
+
 ## [0.4.5] - 2026-12-19
 
 ### Added
