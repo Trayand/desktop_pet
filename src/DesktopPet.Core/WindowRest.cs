@@ -33,10 +33,12 @@ public static class WindowRest
     /// A random reachable spot on a window top: on a visible top piece at least <see cref="MinTopArt"/> wide (and wider than the
     /// body plus margins), with the whole sprite inside the pet's own work area when standing there (so a maximized window, whose
     /// top is the screen edge, and any top the pet would stick out above are skipped), at least <see cref="FreeRoam.MinWanderArt"/>
-    /// and at most <see cref="MaxDistanceArt"/> away, and not overlapping a spot another pet claimed. Null when none qualifies.
+    /// and at most <see cref="MaxDistanceArt"/> away, and not overlapping a spot another pet claimed. With
+    /// <paramref name="minRisePx"/> (ADR 0023, flights) only tops at least that far above the feet. Null when none qualifies.
     /// </summary>
     public static WindowRestSpot? Pick(IReadOnlyList<SurfaceSegment> tops, WorldGeometry world, double cx, double feetY,
-        int sizePx, int bodyWidthPx, double scale, IEnumerable<WindowRestSpot>? claimedByOthers, Random rng)
+        int sizePx, int bodyWidthPx, double scale, IEnumerable<WindowRestSpot>? claimedByOthers, Random rng,
+        double minRisePx = double.NegativeInfinity)
     {
         if (tops.Count == 0 || !double.IsFinite(cx) || !double.IsFinite(feetY) || !double.IsFinite(scale) || scale <= 0) return null;
         if (FreeRoam.AreaFor(world, cx, feetY, sizePx) is not { } area) return null;
@@ -48,7 +50,7 @@ public static class WindowRest
         {
             if (s.X1 - s.X0 < minTop) continue;
             double y = s.Y;
-            if (y < bounds.MinFeetY || y > bounds.MaxFeetY) continue;
+            if (y < bounds.MinFeetY || y > bounds.MaxFeetY || feetY - y < minRisePx) continue;
             var lo = Math.Max(s.X0 + halfBody, bounds.MinCx);
             var hi = Math.Min(s.X1 - halfBody, bounds.MaxCx);
             if (hi < lo) continue;

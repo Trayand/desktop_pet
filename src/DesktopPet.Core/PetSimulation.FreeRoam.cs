@@ -26,6 +26,7 @@ public sealed partial class PetSimulation
     public void SetMode(MovementMode mode)
     {
         if (mode == Mode) return;
+        EndFlight();
         Mode = mode;
         ClearFreeGoal();
         FreeGoalReached = false;

@@ -28,7 +28,7 @@ PNG files may live in subfolders (for example `art/idle.png`) as long as they st
 | `frameWidth` | integer | yes | - | 1 to 128 pixels (exactly 64 for schema 2) |
 | `frameHeight` | integer | yes | - | 1 to 128 pixels (exactly 64 for schema 2) |
 | `facesLeft` | boolean | no | `false` | - |
-| `animations` | object | yes | - | 3 to 32 entries; must include `idle`, `walk`, `held` |
+| `animations` | object | yes | - | 3 to 34 entries; must include `idle`, `walk`, `held` |
 | `variants` | object | no | none | Schema 2 only. See Schema version 2 below |
 
 Each entry in `animations` (key = animation name) has:
@@ -92,7 +92,7 @@ The app moves the pet left and right. Set `facesLeft` to `true` if your art is d
 | Sheet (PNG) width | 2048 pixels |
 | PNG file size | 1 MB (1,048,576 bytes) |
 | Frames per animation | 32 |
-| Animations per pack | 32 |
+| Animations per pack | 34 |
 | `fps` | above 0, at most 60 |
 | `pack.json` size | 64 KB |
 | Animation name length | 32 characters |

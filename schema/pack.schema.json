@@ -15,7 +15,7 @@
       "type": "object",
       "propertyNames": { "pattern": "^[a-z0-9_-]{1,32}$" },
       "minProperties": 3,
-      "maxProperties": 32,
+      "maxProperties": 34,
       "required": ["idle", "walk", "held"],
       "properties": {
         "idle": { "$ref": "#/$defs/animation" },

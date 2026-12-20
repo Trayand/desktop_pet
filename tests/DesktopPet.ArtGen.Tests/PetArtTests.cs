@@ -17,6 +17,9 @@ public class PetArtTests
     private static string DisplayName(string species) =>
         species switch { "hamster" => HamsterArt.DisplayName, "gecko" => GeckoArt.DisplayName, "goose" => GooseArt.DisplayName, "pig" => PigArt.DisplayName, "elephant" => ElephantArt.DisplayName, "turtle" => TurtleArt.DisplayName, "duck" => DuckArt.DisplayName, "rabbit" => RabbitArt.DisplayName, "frog" => FrogArt.DisplayName, "penguin" => PenguinArt.DisplayName, "owl" => OwlArt.DisplayName, "fox" => FoxArt.DisplayName, "redpanda" => RedPandaArt.DisplayName, "panda" => PandaArt.DisplayName, "monkey" => MonkeyArt.DisplayName, "capybara" => CapybaraArt.DisplayName, "hedgehog" => HedgehogArt.DisplayName, "sheep" => SheepArt.DisplayName, "otter" => OtterArt.DisplayName, "axolotl" => AxolotlArt.DisplayName, "dragon" => DragonArt.DisplayName, "snake" => SnakeArt.DisplayName, _ => DogArt.DisplayName };
 
+    /// <summary>ADR 0023: the four winged pets add fly and glide after the cat's 32 strips.</summary>
+    private static readonly string[] Winged = ["owl", "dragon", "duck", "goose"];
+
     public static TheoryData<string, string> Strips()
     {
         var d = new TheoryData<string, string>();
@@ -53,17 +56,30 @@ public class PetArtTests
         HamsterArt.Names.ShouldBe(cat.Select(s => s.Name));
         DogArt.Names.ShouldBe(cat.Select(s => s.Name));
         GeckoArt.Names.ShouldBe(cat.Select(s => s.Name));
-        GooseArt.Names.ShouldBe(cat.Select(s => s.Name));
+        GooseArt.Names.ShouldBe(cat.Select(s => s.Name).Concat(["fly", "glide"]));
         HamsterArt.Names.Count.ShouldBe(32);
-        foreach (var strips in new[] { HamsterArt.Strips(), DogArt.Strips(), GeckoArt.Strips(), GooseArt.Strips() })
+        foreach (var strips in new[] { HamsterArt.Strips(), DogArt.Strips(), GeckoArt.Strips() })
             strips.Select(s => (s.Name, s.Fps, s.Loop)).ShouldBe(cat.Select(s => (s.Name, s.Fps, s.Loop)));
         Should.Throw<ArgumentException>(() => HamsterArt.FramesFor("nope"));
         Should.Throw<ArgumentException>(() => DogArt.FramesFor("nope"));
         Should.Throw<ArgumentException>(() => GeckoArt.FramesFor("nope"));
         Should.Throw<ArgumentException>(() => GooseArt.FramesFor("nope"));
-        foreach (var strips in new[] { PigArt.Strips(), ElephantArt.Strips(), TurtleArt.Strips(), DuckArt.Strips(), RabbitArt.Strips(), FrogArt.Strips(), PenguinArt.Strips(), OwlArt.Strips(), FoxArt.Strips(), RedPandaArt.Strips(), PandaArt.Strips(), MonkeyArt.Strips(), CapybaraArt.Strips(), HedgehogArt.Strips(), SheepArt.Strips(), OtterArt.Strips(), AxolotlArt.Strips(), DragonArt.Strips(), SnakeArt.Strips() })
+        foreach (var strips in new[] { PigArt.Strips(), ElephantArt.Strips(), TurtleArt.Strips(), RabbitArt.Strips(), FrogArt.Strips(), PenguinArt.Strips(), FoxArt.Strips(), RedPandaArt.Strips(), PandaArt.Strips(), MonkeyArt.Strips(), CapybaraArt.Strips(), HedgehogArt.Strips(), SheepArt.Strips(), OtterArt.Strips(), AxolotlArt.Strips(), SnakeArt.Strips() })
             strips.Select(x => (x.Name, x.Fps, x.Loop)).ShouldBe(cat.Select(x => (x.Name, x.Fps, x.Loop)));
+        foreach (var strips in new[] { OwlArt.Strips(), DragonArt.Strips(), DuckArt.Strips(), GooseArt.Strips() })
+        {
+            strips.Take(32).Select(x => (x.Name, x.Fps, x.Loop)).ShouldBe(cat.Select(x => (x.Name, x.Fps, x.Loop)));
+            strips.Skip(32).Select(x => (x.Name, x.Frames, x.Fps, x.Loop)).ShouldBe([("fly", 4, 10d, true), ("glide", 2, 4d, true)]);
+        }
     }
+
+    [Theory]
+    [InlineData("owl")]
+    [InlineData("dragon")]
+    [InlineData("duck")]
+    [InlineData("goose")]
+    public void Winged_packs_stay_inside_the_v2_frame_budget(string species) =>
+        CatV3Art.Strips().Select(s => s.Name).Concat(["fly", "glide"]).Sum(n => Frames(species, n).Count).ShouldBeLessThanOrEqualTo(384);
 
     [Fact]
     public void Signature_moves_are_reached_through_variants()
@@ -105,9 +121,10 @@ public class PetArtTests
     public void Generate_writes_32_strips_and_a_manifest_inside_the_pack_limits(string species)
     {
         var files = Generate(species);
-        files.Count.ShouldBe(33);
+        string[] flight = Winged.Contains(species) ? ["fly", "glide"] : [];
+        files.Count.ShouldBe(33 + flight.Length);
         files.Keys.Where(k => k.EndsWith(".png")).Select(k => k[..^4]).OrderBy(k => k, StringComparer.Ordinal)
-            .ShouldBe(CatV3Art.Strips().Select(s => s.Name).OrderBy(k => k, StringComparer.Ordinal));
+            .ShouldBe(CatV3Art.Strips().Select(s => s.Name).Concat(flight).OrderBy(k => k, StringComparer.Ordinal));
         foreach (var (name, bytes) in files) bytes.Length.ShouldBeLessThanOrEqualTo(GridArt.MaxBytes, name);
         var json = System.Text.Encoding.UTF8.GetString(files["pack.json"]);
         json.ShouldContain("\"name\": \"" + DisplayName(species) + "\"");

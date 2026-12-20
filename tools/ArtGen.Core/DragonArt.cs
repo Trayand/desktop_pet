@@ -1,5 +1,5 @@
 // Baby dragon (own art, code-drawn on the CritterArt rig): red with a yellow belly, two little cream horns, a ridge of
-// yellow spikes, tiny folded wings (it never flies) and a tail with an arrow tip.
+// yellow spikes, wings that are tiny when folded and spread wide to fly and glide (ADR 0023), and a tail with an arrow tip.
 using static ArtGen.Core.PetParts;
 
 namespace ArtGen.Core;
@@ -46,17 +46,70 @@ internal sealed class Dragon : Critter
 
     public override void BodyMarks(Canvas c, V haunch, V chest)
     {
-        foreach (var t in new[] { -0.45, 0.05, 0.55 }) // the ridge
-        {
-            var at = V.Lerp(haunch, chest, t) + P(0, -BodyRy + 1.2);
-            PaintOver(c, new Mask().Triangle(at + P(-3, 1), at + P(3, 1), at + P(-1.5, -4)), 'K', (_, _) => 'Y');
-        }
+        Ridge(c, haunch, chest);
         var root = V.Lerp(haunch, chest, 0.75) + P(0, -2);
         var wing = new Mask().Triangle(root, root + P(-3, -10), root + P(-13, -10)).Triangle(root, root + P(-13, -10), root + P(-12, -1))
             .Triangle(root, root + P(-12, -1), root + P(-6, 2));
         PaintOver(c, wing, 'K', (_, _) => 'N');
         c.Paint(new Mask().Capsule(root, root + P(-11, -9), 0.7, 0.5), (_, _) => 'r');
     }
+
+    public override void BodyMarks(Canvas c, V haunch, V chest, CrPose g)
+    {
+        if (g.Wing is null) BodyMarks(c, haunch, chest);
+        else Ridge(c, haunch, chest);
+    }
+
+    private void Ridge(Canvas c, V haunch, V chest)
+    {
+        foreach (var t in new[] { -0.45, 0.05, 0.55 }) // the ridge
+        {
+            var at = V.Lerp(haunch, chest, t) + P(0, -BodyRy + 1.2);
+            PaintOver(c, new Mask().Triangle(at + P(-3, 1), at + P(3, 1), at + P(-1.5, -4)), 'K', (_, _) => 'Y');
+        }
+    }
+
+    /// <summary>A spread wing: a bony arm along <paramref name="deg"/> with a scalloped membrane behind it.</summary>
+    private static void Spread(Canvas c, V root, double deg, char membrane)
+    {
+        var d = Dir(deg);
+        V n1 = P(-d.Y, d.X), n2 = P(d.Y, -d.X);
+        var back = -n1.X + n1.Y >= -n2.X + n2.Y ? n1 : n2; // the membrane hangs back / down from the arm
+        var tip = root + d * 23;
+        var mid = root + d * 13 + back * 4;
+        // three scallops along the trailing edge
+        V outer = root + d * 16 + back * 11, inner = root + d * 7 + back * 12, heel = root + back * 6;
+        var wing = new Mask().Triangle(root, tip, mid).Triangle(mid, tip, outer).Triangle(root, mid, root + d * 11 + back * 7)
+            .Triangle(root, root + d * 11 + back * 7, inner).Triangle(root, inner, heel);
+        PaintOver(c, wing, 'K', (_, _) => membrane);
+        c.Paint(new Mask().Capsule(root, tip, 1.2, 0.6), (_, _) => 'r');
+    }
+
+    private static V WingRoot(V haunch, V chest) => V.Lerp(haunch, chest, 0.6) + P(0, -6);
+
+    public override void FarSide(Canvas c, V haunch, V chest, CrPose g)
+    {
+        // the far wing sits a little ahead and is turned the other way, so both read
+        if (g.Wing is { } deg) Spread(c, WingRoot(haunch, chest) + P(3, -2), deg < 0 ? Math.Min(deg + 50, -90) : deg - 30, 'n');
+    }
+
+    public override void NearSide(Canvas c, V haunch, V chest, CrPose g)
+    {
+        if (g.Wing is { } deg) Spread(c, WingRoot(haunch, chest), deg, 'N');
+    }
+
+    private Canvas Aloft(double dy, double wing, double tilt = 5) => Stand(new CrPose
+    {
+        Dy = dy, Tilt = tilt, Stretch = 1, Ear = 0.4, Tail = 8, Wing = wing,
+        FrontX = -2, FrontLift = 5, HindX = -3, HindLift = 5,
+    });
+
+    protected override IEnumerable<Canvas>? Flavour(string name) => name switch
+    {
+        "fly" => [Aloft(-4, -105), Aloft(-5, -142), Aloft(-7, 158), Aloft(-5, -142)],
+        "glide" => [Aloft(-5, -136, 8), Aloft(-5, -144, 8)],
+        _ => null,
+    };
 
     public override void FaceMarks(Canvas c, V head) => Patch(c, new Mask().Ellipse(head + P(4, 6), 7, 3), 'Y');
 
@@ -93,7 +146,7 @@ public static class DragonArt
     public const string DisplayName = "Baby dragon";
     private static readonly Dragon Rig = new();
 
-    public static IReadOnlyList<string> Names => PetPack.StripNames;
+    public static IReadOnlyList<string> Names => PetPack.WingedStripNames;
 
     public static IReadOnlyList<char[,]> FramesFor(string animation) => Rig.FramesFor(animation);
 
@@ -103,7 +156,7 @@ public static class DragonArt
     /// <summary>The cat's variants.</summary>
     public static IReadOnlyList<VariantSpec> Variants() => CatV3Art.Variants();
 
-    public static IReadOnlyList<StripSpec> Strips() => PetPack.Strips(FramesFor);
+    public static IReadOnlyList<StripSpec> Strips() => PetPack.Strips(FramesFor, PetPack.FlightStrips);
 
-    public static IReadOnlyDictionary<string, byte[]> Generate() => PetPack.Generate(DisplayName, FramesFor, Variants());
+    public static IReadOnlyDictionary<string, byte[]> Generate() => PetPack.Generate(DisplayName, FramesFor, Variants(), PetPack.FlightStrips);
 }

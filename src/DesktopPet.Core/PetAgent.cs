@@ -13,7 +13,7 @@ public enum AgentEvent { None, EatCompleted, SleepEntered, Woke, PlayArrived }
 /// cleared at every SetCursor, never logged or stored elsewhere (D-13).</summary>
 public readonly record struct CursorTarget(double X, bool ChaseAllowed, double? Y = null, bool Above = false);
 
-public enum AgentPhase { Falling, Resting, Walking, Running, Jumping, ClimbApproach, Clinging, Stunned, Held, Frozen, Crouching }
+public enum AgentPhase { Falling, Resting, Walking, Running, Jumping, ClimbApproach, Clinging, Stunned, Held, Frozen, Crouching, FlyUp, GlideDown }
 
 /// <summary>Anim is a logical name for AnimationChains.For: idle walk run sit sleep jump climb cling fall held.</summary>
 public readonly record struct AgentView(string Anim, bool FacingLeft, TimeSpan AnimStart, bool Moving);
@@ -249,7 +249,8 @@ public sealed partial class PetAgent
     public AgentView View => new(_anim, _facingLeft, _animStart, IsMoving);
 
     private bool IsMoving => Phase is AgentPhase.Falling or AgentPhase.Walking or AgentPhase.Running
-        or AgentPhase.Jumping or AgentPhase.ClimbApproach or AgentPhase.Clinging;
+        or AgentPhase.Jumping or AgentPhase.ClimbApproach or AgentPhase.Clinging
+        or AgentPhase.FlyUp or AgentPhase.GlideDown;
 
     public PetActivity Activity { get; private set; }
 
@@ -317,7 +318,8 @@ public sealed partial class PetAgent
 
     /// <summary>D-34: never reported while airborne, clinging or held.</summary>
     public bool SaveRequested => _save
-        && Phase is not (AgentPhase.Falling or AgentPhase.Jumping or AgentPhase.Clinging or AgentPhase.Held or AgentPhase.Crouching);
+        && Phase is not (AgentPhase.Falling or AgentPhase.Jumping or AgentPhase.Clinging or AgentPhase.Held or AgentPhase.Crouching
+            or AgentPhase.FlyUp or AgentPhase.GlideDown);
 
     public void AcknowledgeSave() => _save = false;
 
@@ -454,7 +456,10 @@ public sealed partial class PetAgent
             case AgentPhase.ClimbApproach: TickApproach(r); break;
             case AgentPhase.Clinging: TickClinging(r); break;
             case AgentPhase.Stunned: TickStunned(); break;
+            case AgentPhase.FlyUp: TickFlyUp(r); break;
+            case AgentPhase.GlideDown: TickGlideDown(r); break;
         }
+        EndPerchWhenNeeded();
         if (AnswersFood && _food is not null) TryRushToFood();
         if (_homeNapSeconds > 0) TryGoHome();
         if (_bowlSpot is not null && _food is null && _homeNapSeconds <= 0) TryWaitByBowl();
@@ -671,6 +676,8 @@ public sealed partial class PetAgent
         Activity = PetActivity.None;
         if (InCursorPrank) _prankStage = CursorPrankStage.GaveUp; // any other reaction ends the cursor prank
         _toyStage = ToyPlayStage.None; // and any toy play (PetAgent.Toys.cs)
+        _flightSpot = null; // and the flight bookkeeping (the simulation state is left to the caller)
+        _jumpFromFeetY = double.NaN;
     }
 
     public void Hold()
@@ -678,6 +685,8 @@ public sealed partial class PetAgent
         ClearPrankPin(); // ADR-0018
         if (_frozen) return;
         ClearReactions();
+        _perch = null;
+        _glideBlocked = false;
         _homeNapSeconds = 0;
         _reachPending = false;
         _sim.SetWalkIntent(0);
@@ -695,7 +704,7 @@ public sealed partial class PetAgent
         _sim.SetWalkIntent(0);
         _sim.Release(vxArt, vyArt, thrown);
         _previous = null;
-        EnterFalling();
+        EnterFalling(ontoWindows: !thrown);
         if (ExpressiveEnabled && thrown)
         {
             // LIFE-03: a distinct thrown pose, facing the throw direction.
@@ -708,7 +717,8 @@ public sealed partial class PetAgent
     public void Cancel()
     {
         ClearPrankPin(); // ADR-0018
-        if (_frozen) return;
+        // ADR 0023: a click waits, like every other reaction, until a flying pet has landed.
+        if (_frozen || Phase is AgentPhase.FlyUp or AgentPhase.GlideDown) return;
         ClearReactions();
         _sim.SetWalkIntent(0);
         _sim.Place(_sim.Cx, _sim.FeetY);
@@ -735,6 +745,7 @@ public sealed partial class PetAgent
         {
             case MotionState.Grounded: StartNext(); break;
             case MotionState.Airborne: EnterFalling(); break;
+            case MotionState.Flying: _sim.EndFlight(); EnterFalling(); break;
         }
     }
 
@@ -743,6 +754,7 @@ public sealed partial class PetAgent
         ClearPrankPin(); // ADR-0018
         _reachPending = false;
         ClearReactions();
+        _perch = null;
         if (frozen)
         {
             _frozen = true;
@@ -767,6 +779,8 @@ public sealed partial class PetAgent
                 if (_sim.Wall is ClimbableWall w) BeginCling(w, 1 + _rng.NextDouble() * 2);
                 break;
             case MotionState.Grounded:
+                _glideBlocked = false;
+                if (_sim.SupportSurfaceId is null) _perch = null;
                 _stunEnd = _now + StunSeconds;
                 _noSleepUntil = _now + NoSleepAfterLandingSeconds;
                 _save = true;
@@ -864,7 +878,7 @@ public sealed partial class PetAgent
         {
             _reachPending = false;
             _sim.SetWalkIntent(0);
-            if (_sim.Jump(_reachDir))
+            if (JumpFromTakeoff(_reachDir))
             {
                 Phase = AgentPhase.Jumping;
                 SetAnim("jump");
@@ -1034,7 +1048,7 @@ public sealed partial class PetAgent
     private void TickCrouching()
     {
         if (_now < _crouchEnd) return;
-        if (_sim.Jump(_crouchDir))
+        if (JumpFromTakeoff(_crouchDir))
         {
             Phase = AgentPhase.Jumping;
             SetAnim("jump");
@@ -1049,6 +1063,8 @@ public sealed partial class PetAgent
     {
         if (_sim.State == MotionState.Grounded) StartNext();
         else if (_sim.State == MotionState.Climbing && _sim.Wall is ClimbableWall w) BeginCling(w, 1 + _rng.NextDouble() * 2);
+        // ADR 0023: a bird that jumped off a window top does not plummet; more than a body below the takeoff it glides.
+        else if (FellPastTakeoff) EnterFalling();
     }
 
     private void TickApproach(StepResult r)
@@ -1181,6 +1197,14 @@ public sealed partial class PetAgent
         var forced = _forced;
         _forced = null;
         _rushing = forced is not null && _forcedRun;
+        // ADR 0023: a perch ends when the pet is off its window top; when its time is up the pet glides down instead of choosing.
+        if (_sim.State == MotionState.Grounded) _glideBlocked = false;
+        if (_sim.SupportSurfaceId is null) _perch = null;
+        else if (forced is null && _perch is not null && _now >= _perchUntil)
+        {
+            if (BeginGlideDown()) return;
+            _perch = null;
+        }
         var ctx0 = BuildContext();
         var plan = forced ?? (PlanOverride is { } ov ? ov(ctx0) : _selector.Next(ctx0));
         if (_restOnly)
@@ -1199,6 +1223,7 @@ public sealed partial class PetAgent
         }
         _previous = plan.Kind;
         var scale = _sim.Scale;
+        if (plan.Kind == Behavior.Walk && forced is null && TryBeginFlight()) return;
         if (FreeRoaming && StartFreePlan(plan)) return;
         switch (plan.Kind)
         {
@@ -1254,7 +1279,7 @@ public sealed partial class PetAgent
                     SetAnim("jump_ant");
                     break;
                 }
-                if (_sim.Jump(dir))
+                if (JumpFromTakeoff(dir))
                 {
                     _facingLeft = dir < 0;
                     Phase = AgentPhase.Jumping;
@@ -1294,7 +1319,7 @@ public sealed partial class PetAgent
                 }
                 if (plan.DistanceArt * scale < 1)
                 {
-                    if (_sim.Jump(dir))
+                    if (JumpFromTakeoff(dir))
                     {
                         Phase = AgentPhase.Jumping;
                         SetAnim("jump");
@@ -1335,12 +1360,13 @@ public sealed partial class PetAgent
         SetAnim(anim);
     }
 
-    private void EnterFalling()
+    private void EnterFalling(bool ontoWindows = false)
     {
         _reachPending = false;
         ClearReactions();
         Phase = AgentPhase.Falling;
         SetAnim("fall");
+        if (ShouldGlide()) BeginGlideDown(ontoWindows); // ADR 0023: a flyer's unthrown fall is a glide
     }
 
     /// <summary>Phase 15 wall chase: walk to the wall (capped at 8 s), cling up to 6 s, climb up only toward the cursor height.</summary>

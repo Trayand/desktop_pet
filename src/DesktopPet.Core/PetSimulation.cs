@@ -1,6 +1,6 @@
 namespace DesktopPet.Core;
 
-public enum MotionState { Grounded, Airborne, Held, Climbing, Frozen }
+public enum MotionState { Grounded, Airborne, Held, Climbing, Frozen, Flying }
 
 [Flags]
 public enum SimEvents
@@ -15,6 +15,7 @@ public enum SimEvents
     WallGrabbed = 64,
     ClimbCapReached = 128,
     ClimbFloorReached = 256,
+    FlightArrived = 512,
 }
 
 public readonly record struct StepResult(SimEvents Events, int Substeps, WallSide? Wall, double ImpactSpeedArt);
@@ -103,6 +104,7 @@ public sealed partial class PetSimulation
         if (!double.IsFinite(cx) || !double.IsFinite(feetY)) return;
         if (Mode == MovementMode.FreeRoam) (cx, feetY) = ClampFree(cx, feetY);
         ClearFreeGoal();
+        _flight = null;
         Cx = cx;
         FeetY = feetY;
         Vx = 0;
@@ -117,6 +119,7 @@ public sealed partial class PetSimulation
     public void BeginHold()
     {
         State = MotionState.Held;
+        _flight = null;
         Vx = 0;
         Vy = 0;
         Thrown = false;
@@ -137,6 +140,7 @@ public sealed partial class PetSimulation
         if (!double.IsFinite(vxArt)) vxArt = 0;
         if (!double.IsFinite(vyArt)) vyArt = 0;
         State = MotionState.Airborne;
+        _flight = null;
         Vx = vxArt * Scale;
         Vy = vyArt * Scale;
         Thrown = thrown;
@@ -153,6 +157,7 @@ public sealed partial class PetSimulation
         Vx = Math.Sign(dir) * _t.JumpVxArt * Scale;
         _bounces = 0;
         _jumpFlight = true;
+        _flight = null;
         Thrown = false;
         return true;
     }
@@ -201,6 +206,7 @@ public sealed partial class PetSimulation
         if (frozen)
         {
             State = MotionState.Frozen;
+            _flight = null;
             return;
         }
         if (State != MotionState.Frozen) return;
@@ -217,6 +223,7 @@ public sealed partial class PetSimulation
     {
         if (Mode == MovementMode.FreeRoam) return; // no walls to climb on the whole desktop
         State = MotionState.Climbing;
+        _flight = null;
         Wall = wall;
         Cx = wall.Side == WallSide.Left ? wall.X + BodyWidthPx / 2.0 : wall.X - BodyWidthPx / 2.0;
         Vx = 0;
@@ -237,6 +244,7 @@ public sealed partial class PetSimulation
         if (!double.IsFinite(outwardPushArt)) outwardPushArt = 0;
         var side = Wall?.Side ?? WallSide.Right;
         State = MotionState.Airborne;
+        _flight = null;
         Vx = (side == WallSide.Right ? -outwardPushArt : outwardPushArt) * Scale;
         Vy = 0;
         Thrown = false;
@@ -270,6 +278,7 @@ public sealed partial class PetSimulation
                 case MotionState.Grounded: GroundStep(h, ref ev, ref wall, ref impact); break;
                 case MotionState.Airborne: AirStep(h, ref ev, ref wall, ref impact); break;
                 case MotionState.Climbing: ClimbStep(h, ref ev); break;
+                case MotionState.Flying: FlyStep(h, ref ev); break;
                 default: _acc = 0; goto done;
             }
         }

@@ -15,8 +15,8 @@ public static class OwlArt
     public const string PackDir = "assets/builtin-pack-owl";
     public const string DisplayName = "Owl";
 
-    /// <summary>The 32 strips, in the cat's order.</summary>
-    public static IReadOnlyList<string> Names => PetPack.StripNames;
+    /// <summary>The 32 strips, in the cat's order, then fly and glide.</summary>
+    public static IReadOnlyList<string> Names => PetPack.WingedStripNames;
 
     private static V P(double x, double y) => new(x, y);
 
@@ -389,6 +389,13 @@ public static class OwlArt
         NA = P(34 - tuck * 2, 60 + dy - tuck * 2.5), FA = P(26 - tuck * 2, 59 + dy - tuck * 2.5), FootDeg = 20 + tuck * 15,
     };
 
+    /// <summary>In flight: level, tipped a little forward, the feet tucked up under the belly.</summary>
+    private static G Aloft(double dy, double near, double far, double tilt, double len) => new()
+    {
+        Dx = 1, Dy = dy, Tilt = tilt, Near = near, Far = far, WingLen = len, Head = P(33.5, 33),
+        NA = P(32.5, 57 + dy), FA = P(26, 56 + dy), FootDeg = 40,
+    };
+
     private static G Hold(double sway, OwEyes eyes, double open, double? near, double? far, double kick = 0) => new()
     {
         Tilt = sway * 7, Dy = -6, Dx = sway + 1.5, Near = near, Far = far, Eyes = eyes, Open = open, Blush = false,
@@ -448,6 +455,12 @@ public static class OwlArt
             Stand(new G { Turn = -1, Eyes = OwEyes.Half }),
             Stand(new G { Turn = 0 }),
         ],
+        "fly" => // wings up, level, down, level; the body lifts on the down stroke
+        [
+            Stand(Aloft(-5, -112, -68, 6, 16.5)), Stand(Aloft(-6, 182, -2, 6, 16.5)),
+            Stand(Aloft(-8, 132, 48, 6, 16)), Stand(Aloft(-6, 182, -2, 6, 16.5)),
+        ],
+        "glide" => [Stand(Aloft(-6, 186, -6, 9, 17)), Stand(Aloft(-6, 174, -15, 9, 17))],
         "jump_a" =>
         [
             Stand(Air(-5, -130, -55, OwEyes.Wide, 0.4, 0.4)),
@@ -543,8 +556,8 @@ public static class OwlArt
     /// <summary>The cat's variants; idle_a is the head turn, idle_happy the wing flutter.</summary>
     public static IReadOnlyList<VariantSpec> Variants() => CatV3Art.Variants();
 
-    public static IReadOnlyList<StripSpec> Strips() => PetPack.Strips(FramesFor);
+    public static IReadOnlyList<StripSpec> Strips() => PetPack.Strips(FramesFor, PetPack.FlightStrips);
 
     /// <summary>All pack files (file name -> bytes). Throws when a strip breaks a budget.</summary>
-    public static IReadOnlyDictionary<string, byte[]> Generate() => PetPack.Generate(DisplayName, FramesFor, Variants());
+    public static IReadOnlyDictionary<string, byte[]> Generate() => PetPack.Generate(DisplayName, FramesFor, Variants(), PetPack.FlightStrips);
 }

@@ -18,6 +18,41 @@ public class FreeRoamTests
 
     private static WorldGeometry World() => TestLayouts.Wg(Area);
 
+    [Theory]
+    [InlineData(HouseGuest.Owl, true)]
+    [InlineData(HouseGuest.Dog, false)]
+    public void A_flyer_flies_up_and_glides_down_its_wanders(HouseGuest species, bool flies)
+    {
+        var sim = PhysicsStepTests.Sim(World());
+        sim.Place(900, 500);
+        var agent = new PetAgent(sim, new BehaviorSelector(new Random(1)), new Random(2));
+        agent.SetSpecies(SpeciesTraits.For(species, 12));
+        var dir = 1;
+        agent.PlanOverride = _ =>
+        {
+            dir = -dir;
+            return new BehaviorPlan(Behavior.Walk, dir, 400, TimeSpan.FromSeconds(5));
+        };
+        agent.SetMovementMode(MovementMode.FreeRoam);
+        var seen = new HashSet<string>();
+        (double, double)? last = null;
+        for (var i = 0; i < 60000; i++)
+        {
+            agent.Tick(0.016);
+            if (agent.Phase != AgentPhase.Walking || sim.FreeGoal is not { } g || (g.Cx, g.FeetY) == last) continue;
+            last = (g.Cx, g.FeetY);
+            // The goal was chosen from within a few px of here (one step of the walk).
+            var rise = sim.FeetY - g.FeetY;
+            var anim = agent.View.Anim;
+            if (!flies || Math.Abs(rise) < 60) anim.ShouldBe("walk", $"rise {rise}");
+            else if (rise > 68) anim.ShouldBe("fly", $"rise {rise}");
+            else if (rise < -68) anim.ShouldBe("glide", $"rise {rise}");
+            seen.Add(anim);
+        }
+        if (flies) seen.ShouldBe(["walk", "fly", "glide"], ignoreOrder: true);
+        else seen.ShouldBe(["walk"]);
+    }
+
     private static (PetAgent Agent, PetSimulation Sim) Free(double cx = 960, double feet = 600, int seed = 7,
         Func<SelectionContext, BehaviorPlan>? plan = null, WorldGeometry? world = null)
     {

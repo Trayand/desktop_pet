@@ -115,7 +115,7 @@ The line under the switch tells you what happened, for example "You are up to da
 | Move the cursor around while you work | It looks at the cursor and sometimes chases it for a few seconds (same monitor only). |
 | Stop using the mouse and keyboard for 3 minutes | It naps. When you come back it stretches and shows a "!" (noticed within about 15 seconds, or at once if you click or hover over it). |
 | Press and drag (more than 4 px) | Is picked up, shows the held frame, swings with your cursor and struggles after a few seconds. *Unverified on screen.* |
-| Release slowly | Drops and falls. |
+| Release slowly | Drops and falls. The owl, baby dragon, duck and goose glide down instead (see "Flying"). |
 | Flick and release while moving | Flies with your throw velocity, bounces, then lands. A flick toward a screen edge at mid-height can grab the wall for 1-3 s before falling. *Unverified on screen.* |
 | Drop it off-screen | Glides to the nearest valid spot. |
 
@@ -222,6 +222,22 @@ In Whole desktop mode:
 Switching while the pet is out: from Whole desktop to Taskbar and windows, a pet that is not on a floor falls to the nearest floor below it. From Taskbar and windows to Whole desktop, the pet stays exactly where it is; if it was climbing, jumping or falling it just stops there. A pet you are holding switches when you let go.
 
 The same pet art is used for both modes: when it walks mostly up or down it uses its walk animation and keeps facing the way it last faced (on its way to the bowl, the house or an icon play spot it looks at that thing instead). Its own walks always go a little sideways too (never steeper than about 70 degrees), and a pet at a screen edge walks back into the room rather than straight along the edge.
+
+### Flying
+
+Four pets have wings and fly: the **owl**, the **baby dragon**, the **duck** and the **goose**. The other pets and custom skins do not, and there is no setting for it.
+
+On Taskbar and windows:
+
+- Now and then, instead of a walk, a flyer standing on the floor flies up to the top of an open window, rests there for about 30 to 90 seconds (it may walk along it, sit or sleep), and glides back down. A flight comes at most once every 4 minutes and is rarer when activity is Calm. It needs a window top at least a little above the pet, not maximized, not too close to the top of the screen, wide enough to stand on, not too far away, and on the same monitor.
+- If the window moves, closes or gets covered, the pet heads for where its top is now, or glides down.
+- A flyer never drops like a stone: let go of it slowly, or take away what it stands on, and it glides down. Let go slowly above a window and it glides onto that window; a perched pet that leaves its window glides to the taskbar. A thrown one still tumbles and bounces.
+- Pause in the middle of a flight and the pet stays in the air, wings out, until you resume.
+- While flying or gliding it does not react to clicks, food or calls; it does once it has landed. A pet resting on a window comes down early when food or its house calls it. No flight starts while a toy is out or a prank is running.
+
+On the whole desktop there is nothing to fall from: a flyer only uses its flying and gliding animation when a walk takes it clearly higher or lower.
+
+This is covered by automated tests only and has not been seen on screen.
 
 ## Chase climbing
 

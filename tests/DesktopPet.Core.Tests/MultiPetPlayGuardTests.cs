@@ -58,6 +58,7 @@ public sealed class MultiPetPlayGuardTests
         Enum.GetNames<AgentPhase>().ShouldBe(new[]
         {
             "Falling", "Resting", "Walking", "Running", "Jumping", "ClimbApproach", "Clinging", "Stunned", "Held", "Frozen", "Crouching",
+            "FlyUp", "GlideDown", // ADR 0023 (flying)
         });
     }
 

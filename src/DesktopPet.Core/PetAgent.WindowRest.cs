@@ -48,11 +48,12 @@ public sealed partial class PetAgent
         if (WindowRest.Pick(_sim.World.Surfaces, _sim.World, _sim.Cx, _sim.FeetY, _sim.SizePx, _sim.BodyWidthPx, _sim.Scale,
                 others(), _rng) is not { } spot) return false;
         _sim.SetWalkIntent(0);
-        GoTo(spot.Cx, spot.FeetY, BehaviorSelector.WalkSpeedArt);
+        var (anim, speed) = FreeGait(spot.FeetY);
+        GoTo(spot.Cx, spot.FeetY, speed);
         _windowRest = spot;
         _windowRestPending = true;
         Phase = AgentPhase.Walking;
-        SetAnim("walk");
+        SetAnim(anim);
         return true;
     }
 

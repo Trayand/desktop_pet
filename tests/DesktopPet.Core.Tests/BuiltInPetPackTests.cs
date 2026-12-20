@@ -44,10 +44,18 @@ public class BuiltInPetPackTests
         var pack = Load(folder);
         pack.IsBuiltIn.ShouldBeFalse(); // loaded like a skin over the cat, so a broken one falls back to the cat
         var cat = Load("builtin-pack-v3");
-        pack.Manifest.Animations.Count.ShouldBe(32);
+        // ADR 0023: the four winged pets add fly and glide after the cat's 32.
+        string[] flight = folder is "builtin-pack-owl" or "builtin-pack-dragon" or "builtin-pack-duck" or "builtin-pack-goose"
+            ? ["fly", "glide"] : [];
+        pack.Manifest.Animations.Count.ShouldBe(32 + flight.Length);
         pack.Manifest.Animations.Count.ShouldBeLessThanOrEqualTo(PackLimits.MaxAnimations);
         pack.Manifest.Animations.Keys.OrderBy(k => k, StringComparer.Ordinal)
-            .ShouldBe(cat.Manifest.Animations.Keys.OrderBy(k => k, StringComparer.Ordinal));
+            .ShouldBe(cat.Manifest.Animations.Keys.Concat(flight).OrderBy(k => k, StringComparer.Ordinal));
+        if (flight.Length > 0)
+        {
+            pack.FrameCounts["fly"].ShouldBe(4);
+            pack.FrameCounts["glide"].ShouldBe(2);
+        }
         pack.Manifest.FrameWidth.ShouldBe(64);
         pack.Manifest.FacesLeft.ShouldBeFalse();
         foreach (var name in PackLimits.RequiredAnimations) pack.FrameCounts[name].ShouldBeGreaterThan(0);

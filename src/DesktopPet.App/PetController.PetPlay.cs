@@ -65,7 +65,7 @@ public sealed partial class PetController
         var a = q.Agent;
         return !q._vis.IsHidden && !q._paused && !q._sleeping && !q._away.IsAway && !q._dragging && !q._drag.IsPressed
             && !q._gliding && !q._iconHold && q._shakeStart is null && !_prankInfo.NeedsFastTicks
-            && a.Phase is not (AgentPhase.Held or AgentPhase.Frozen)
+            && a.Phase is not (AgentPhase.Held or AgentPhase.Frozen or AgentPhase.FlyUp or AgentPhase.GlideDown) && !a.Perched
             && a.CursorPrank is CursorPrankStage.None or CursorPrankStage.GaveUp
             && !a.IsChasing && !a.Visiting && !a.WorkNapping && !a.HeadingHome && !a.WaitingByBowl && !a.RestingOnIcon
             && a.Activity is PetActivity.None or PetActivity.Napping
@@ -88,6 +88,7 @@ public sealed partial class PetController
     /// <summary>Once per tick, after the claim pass and the pair chase, before the per-pet ticks.</summary>
     private void UpdatePetPlay(TimeSpan now)
     {
+        foreach (var p in _pets) p.Agent.FlightsAllowed = !ToysActive && !_prankInfo.NeedsFastTicks; // ADR 0023
         // Toys own the pets while one is out (0.3.0 plan): pet-to-pet play stands aside and resumes when they are put away.
         if (ToysActive != _playSuppressed) PetPlaySuppressed = ToysActive;
         if (_playSession is { } s)

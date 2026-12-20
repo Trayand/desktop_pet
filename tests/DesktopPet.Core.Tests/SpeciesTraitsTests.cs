@@ -11,10 +11,18 @@ public class SpeciesTraitsTests
     [InlineData(HouseGuest.Hamster)]
     [InlineData(HouseGuest.Dog)]
     [InlineData(HouseGuest.Gecko)]
-    [InlineData(HouseGuest.Goose)]
     [InlineData(HouseGuest.Other)]
     public void Older_pets_and_skin_packs_behave_as_before(HouseGuest g) =>
         SpeciesTraits.For(g, 12).ShouldBe(SpeciesTraits.Neutral);
+
+    [Fact]
+    public void The_goose_moves_as_before_and_can_fly() =>
+        SpeciesTraits.For(HouseGuest.Goose, 12).ShouldBe(SpeciesTraits.Neutral with { Fly = 0.7 });
+
+    [Fact]
+    public void Exactly_the_four_winged_pets_fly() =>
+        Enum.GetValues<HouseGuest>().Where(g => SpeciesTraits.For(g, 12).Fly > 0)
+            .ShouldBe([HouseGuest.Goose, HouseGuest.Duck, HouseGuest.Owl, HouseGuest.Dragon], ignoreOrder: true);
 
     [Fact]
     public void Every_new_animal_has_habits_of_its_own()

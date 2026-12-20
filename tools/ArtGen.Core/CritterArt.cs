@@ -23,6 +23,7 @@ internal sealed record CrPose
     public CrEyes Eyes = CrEyes.Open;
     public bool Mouth;
     public bool Blush = true;
+    public double? Wing;             // a spread wing's screen direction (ADR 0023); null = folded or none
 }
 
 internal abstract class Critter
@@ -97,6 +98,11 @@ internal abstract class Critter
     public virtual void Thigh(Canvas c, V haunch) =>
         PaintOver(c, new Mask().Ellipse(haunch + P(0, 2.5), BodyRx * 0.62, BodyRy * 0.68), Shade, (_, _) => Fur);
     public virtual void BodyMarks(Canvas c, V haunch, V chest) { }
+    /// <summary>The body markings for a pose (a winged species leaves the folded wing off while it is spread).</summary>
+    public virtual void BodyMarks(Canvas c, V haunch, V chest, CrPose g) => BodyMarks(c, haunch, chest);
+    /// <summary>Parts of a pose behind everything else, and in front of everything else (the spread wings).</summary>
+    public virtual void FarSide(Canvas c, V haunch, V chest, CrPose g) { }
+    public virtual void NearSide(Canvas c, V haunch, V chest, CrPose g) { }
     public virtual void Nose(Canvas c, int x, int y) => c.Stamp(x - 1, y, "KKK", "KKK", ".K.");
     public virtual void EyeAt(Canvas c, int x, int y, CrEyes e)
     {
@@ -158,6 +164,7 @@ internal abstract class Critter
             Limb(hipB + P(3.5, -1), hind + P(4, -0.4), FarLeg, false);
             Limb(hipF + P(-3.5, -1), front + P(-4, -0.4), FarLeg, false);
         }
+        FarSide(c, haunch, chest, g);
         Ear(c, head, g.Ear, true);
         Tail(c, haunch + P(-BodyRx + 2.5, -1), g.Tail);
 
@@ -166,7 +173,7 @@ internal abstract class Critter
             .Ellipse(chest, BodyRx - 1.5 + g.Puff, BodyRy - 0.5 + g.Puff)
             .Capsule(chest, head + P(-2, 3), 6, 5.5);
         PaintOver(c, body, Shade, (x, y) => In(x, y, chest + P(5, 3), 6.5, 6.5) ? Belly : Fur);
-        BodyMarks(c, haunch, chest);
+        BodyMarks(c, haunch, chest, g);
 
         // thigh, then the near legs
         Thigh(c, haunch);
@@ -185,6 +192,7 @@ internal abstract class Critter
             var arm = new Mask().Capsule(hipF, raised, LegR + 0.7, LegR).Ellipse(raised, LegR + 0.6, LegR + 0.4);
             PaintOver(c, arm, 'K', (_, _) => Leg);
         }
+        NearSide(c, haunch, chest, g);
         after?.Invoke(c);
     }));
 

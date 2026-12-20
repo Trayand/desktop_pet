@@ -119,7 +119,20 @@ internal sealed partial class PetInstance
 
     private void PresentCurrent()
     {
-        if (_paused) Show(IdleName(), 0, false, TopLeft); else PresentView();
+        if (_paused) ShowPaused(); else PresentView();
+    }
+
+    /// <summary>A paused pet stands in its idle frame. ADR 0023: one paused in mid-flight keeps its wings out (first frame of the
+    /// clip it was playing) instead of hanging in the air standing.</summary>
+    private void ShowPaused()
+    {
+        if (_agent.Phase is not (AgentPhase.FlyUp or AgentPhase.GlideDown))
+        {
+            Show(IdleName(), 0, false, TopLeft);
+            return;
+        }
+        var (anim, _, mirror, _, _) = CurrentFrame();
+        Show(anim, 0, mirror, TopLeft);
     }
 
     /// <summary>Best-effort: a half-finished press must not wedge the pet. Each step is individually guarded.</summary>

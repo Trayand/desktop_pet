@@ -21,7 +21,11 @@ public sealed partial class PetController
     {
         var list = new List<WindowRestSpot>();
         foreach (var q in _pets)
-            if (!ReferenceEquals(q, p) && q.Agent.WindowRestClaim is { } c) list.Add(c);
+        {
+            if (ReferenceEquals(q, p)) continue;
+            if (q.Agent.WindowRestClaim is { } c) list.Add(c);
+            if (q.Agent.PerchClaim is { } perch) list.Add(perch); // ADR 0023
+        }
         return list;
     }
 }

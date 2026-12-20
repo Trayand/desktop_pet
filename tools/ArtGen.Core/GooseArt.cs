@@ -19,8 +19,8 @@ public static class GooseArt
     public const string PackDir = "assets/builtin-pack-goose";
     public const string DisplayName = "Goose";
 
-    /// <summary>The 32 strips, in the cat's order.</summary>
-    public static IReadOnlyList<string> Names => PetPack.StripNames;
+    /// <summary>The 32 strips, in the cat's order, then fly and glide.</summary>
+    public static IReadOnlyList<string> Names => PetPack.WingedStripNames;
 
     private static V P(double x, double y) => new(x, y);
 
@@ -528,6 +528,13 @@ public static class GooseArt
         NA = P(31 - tuck * 2, 59 + dy - tuck * 3.5), FA = P(26 - tuck * 2, 58.5 + dy - tuck * 3.5), NDeg = 25 + tuck * 25, FDeg = 25 + tuck * 25,
     });
 
+    /// <summary>In flight: the neck stretched ahead, the feet trailing under the tail.</summary>
+    private static Canvas Aloft(double dy, Wing near, Wing far) => Stand(new G
+    {
+        Dy = dy, Near = near, Far = far, Head = P(50, 31), BeakDeg = 4, Bend = 0.2,
+        NA = P(20, 54 + dy), FA = P(17, 52.5 + dy), NDeg = 165, FDeg = 165,
+    });
+
     private static IEnumerable<Canvas> Thrown()
     {
         // wings spread wide and flapping, legs dangling, honking; upright, no spin
@@ -596,6 +603,12 @@ public static class GooseArt
         ],
         "walk_a" => Walk(4, 3, i => new Face(i is 2 or 5 ? GsEyes.Happy : GsEyes.Open), headFwd: 2),
         "run_a" => Walk(5.5, 4, i => new Face(GsEyes.Wide, i % 3 == 0 ? 0.8 : 0.3, GsBrow.Angry), rock: 3, headFwd: 5, lean: 6, flap: true),
+        "fly" =>
+        [
+            Aloft(-6, Open(-115, 19), Open(-85, 18)), Aloft(-7, Open(-162, 19), Open(-125, 18)),
+            Aloft(-9, Open(140, 18), Open(115, 17)), Aloft(-7, Open(-162, 19), Open(-125, 18)),
+        ],
+        "glide" => [Aloft(-7, Open(-143, 22), Open(-108, 20)), Aloft(-7, Open(-151, 22), Open(-116, 20))],
         "jump_a" =>
         [
             Air(-5, Open(-115), Open(-90), new Face(GsEyes.Wide, 0.6), 0.6, 20, -10),
@@ -679,8 +692,8 @@ public static class GooseArt
     /// <summary>The cat's variants; happy and idle_happy are the honk.</summary>
     public static IReadOnlyList<VariantSpec> Variants() => CatV3Art.Variants();
 
-    public static IReadOnlyList<StripSpec> Strips() => PetPack.Strips(FramesFor);
+    public static IReadOnlyList<StripSpec> Strips() => PetPack.Strips(FramesFor, PetPack.FlightStrips);
 
     /// <summary>All pack files (file name -> bytes). Throws when a strip breaks a budget.</summary>
-    public static IReadOnlyDictionary<string, byte[]> Generate() => PetPack.Generate(DisplayName, FramesFor, Variants());
+    public static IReadOnlyDictionary<string, byte[]> Generate() => PetPack.Generate(DisplayName, FramesFor, Variants(), PetPack.FlightStrips);
 }
