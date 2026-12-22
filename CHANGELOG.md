@@ -4,6 +4,9 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+- The rabbit, frog and fox jump higher than other pets (about 1.6, 1.8 and 1.4 times), so they can hop onto window tops the others cannot reach. Every other pet jumps exactly as before (ADR 0027). These heights have not been seen on screen yet.
+
 ## [0.7.0] - 2026-12-19
 
 ### Added
