@@ -65,7 +65,9 @@ public sealed record AppSettingsFile(
     bool ShowHouse = true,       // 0.3.1: the house can be hidden
     [property: JsonConverter(typeof(OnUnlessFalseConverter))]
     bool ShowBowl = true,        // 0.3.1: the food bowl can be hidden (it still appears while it holds food)
-    bool BalloonHouse = false)   // 0.4.0: the house floats on balloons while a pet sleeps inside
+    bool BalloonHouse = false,   // 0.4.0: the house floats on balloons while a pet sleeps inside
+    [property: JsonConverter(typeof(OnUnlessFalseConverter))]
+    bool ReachWindows = true)    // ADR 0026 (0.8.0): the go-up-onto-windows switch (flights, later window climbs): on by default; only a literal false turns it off
 {
     public const int CurrentSchema = 2;
 

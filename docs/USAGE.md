@@ -225,7 +225,7 @@ The same pet art is used for both modes: when it walks mostly up or down it uses
 
 ### Flying
 
-Four pets have wings and fly: the **owl**, the **baby dragon**, the **duck** and the **goose**. The other pets and custom skins do not, and there is no setting for it.
+Four pets have wings and fly: the **owl**, the **baby dragon**, the **duck** and the **goose**. The other pets and custom skins do not. Settings, Behavior, **Pets go up onto windows** (on by default) switches it: with it off no pet flies up onto a window, a pet already resting on a window glides down when it next chooses what to do, and a pet in the middle of a flight glides down from where it is. It applies at once to every pet. Ordinary hops onto low window tops, and the gliding when you let go of a flyer, do not change. It is saved in `settings.json` as `"reachWindows": true` or `false`; a missing or unreadable value means on.
 
 On Taskbar and windows:
 
