@@ -13,7 +13,7 @@ public enum AgentEvent { None, EatCompleted, SleepEntered, Woke, PlayArrived }
 /// cleared at every SetCursor, never logged or stored elsewhere (D-13).</summary>
 public readonly record struct CursorTarget(double X, bool ChaseAllowed, double? Y = null, bool Above = false);
 
-public enum AgentPhase { Falling, Resting, Walking, Running, Jumping, ClimbApproach, Clinging, Stunned, Held, Frozen, Crouching, FlyUp, GlideDown }
+public enum AgentPhase { Falling, Resting, Walking, Running, Jumping, ClimbApproach, Clinging, Stunned, Held, Frozen, Crouching, FlyUp, GlideDown, WindowClimb }
 
 /// <summary>Anim is a logical name for AnimationChains.For: idle walk run sit sleep jump climb cling fall held.</summary>
 public readonly record struct AgentView(string Anim, bool FacingLeft, TimeSpan AnimStart, bool Moving);
@@ -250,7 +250,7 @@ public sealed partial class PetAgent
 
     private bool IsMoving => Phase is AgentPhase.Falling or AgentPhase.Walking or AgentPhase.Running
         or AgentPhase.Jumping or AgentPhase.ClimbApproach or AgentPhase.Clinging
-        or AgentPhase.FlyUp or AgentPhase.GlideDown;
+        or AgentPhase.FlyUp or AgentPhase.GlideDown or AgentPhase.WindowClimb;
 
     public PetActivity Activity { get; private set; }
 
@@ -319,7 +319,7 @@ public sealed partial class PetAgent
     /// <summary>D-34: never reported while airborne, clinging or held.</summary>
     public bool SaveRequested => _save
         && Phase is not (AgentPhase.Falling or AgentPhase.Jumping or AgentPhase.Clinging or AgentPhase.Held or AgentPhase.Crouching
-            or AgentPhase.FlyUp or AgentPhase.GlideDown);
+            or AgentPhase.FlyUp or AgentPhase.GlideDown or AgentPhase.WindowClimb);
 
     public void AcknowledgeSave() => _save = false;
 
@@ -458,6 +458,7 @@ public sealed partial class PetAgent
             case AgentPhase.Stunned: TickStunned(); break;
             case AgentPhase.FlyUp: TickFlyUp(r); break;
             case AgentPhase.GlideDown: TickGlideDown(r); break;
+            case AgentPhase.WindowClimb: TickWindowClimb(r); break;
         }
         EndPerchWhenNeeded();
         if (AnswersFood && _food is not null) TryRushToFood();
@@ -678,6 +679,7 @@ public sealed partial class PetAgent
         if (InCursorPrank) _prankStage = CursorPrankStage.GaveUp; // any other reaction ends the cursor prank
         _toyStage = ToyPlayStage.None; // and any toy play (PetAgent.Toys.cs)
         _flightSpot = null; // and the flight bookkeeping (the simulation state is left to the caller)
+        _wc = null; // and a window climb (ADR 0029)
         _jumpFromFeetY = double.NaN;
     }
 
@@ -719,7 +721,7 @@ public sealed partial class PetAgent
     {
         ClearPrankPin(); // ADR-0018
         // ADR 0023: a click waits, like every other reaction, until a flying pet has landed.
-        if (_frozen || Phase is AgentPhase.FlyUp or AgentPhase.GlideDown) return;
+        if (_frozen || Phase is AgentPhase.FlyUp or AgentPhase.GlideDown or AgentPhase.WindowClimb) return;
         ClearReactions();
         _sim.SetWalkIntent(0);
         _sim.Place(_sim.Cx, _sim.FeetY);
@@ -1224,7 +1226,7 @@ public sealed partial class PetAgent
         }
         _previous = plan.Kind;
         var scale = _sim.Scale;
-        if (plan.Kind == Behavior.Walk && forced is null && TryBeginFlight()) return;
+        if (plan.Kind == Behavior.Walk && forced is null && (TryBeginFlight() || TryBeginWindowClimb())) return;
         if (FreeRoaming && StartFreePlan(plan)) return;
         switch (plan.Kind)
         {

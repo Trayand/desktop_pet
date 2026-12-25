@@ -13,7 +13,7 @@ public class SpeciesTraitsTests
     [InlineData(HouseGuest.Gecko)]
     [InlineData(HouseGuest.Other)]
     public void Older_pets_and_skin_packs_behave_as_before(HouseGuest g) =>
-        SpeciesTraits.For(g, 12).ShouldBe(SpeciesTraits.Neutral);
+        SpeciesTraits.For(g, 12).ShouldBe(SpeciesTraits.Neutral with { WindowClimb = g is HouseGuest.Cat or HouseGuest.Gecko ? 1 : 0 }); // ADR 0029: only the window climb differs
 
     [Fact]
     public void The_goose_moves_as_before_and_can_fly() =>

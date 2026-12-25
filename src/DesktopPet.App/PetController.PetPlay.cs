@@ -66,7 +66,7 @@ public sealed partial class PetController
         var a = q.Agent;
         return !q._vis.IsHidden && !q._paused && !q._sleeping && !q._away.IsAway && !q._dragging && !q._drag.IsPressed
             && !q._gliding && !q._iconHold && q._shakeStart is null && !_prankInfo.NeedsFastTicks
-            && a.Phase is not (AgentPhase.Held or AgentPhase.Frozen or AgentPhase.FlyUp or AgentPhase.GlideDown) && !a.Perched
+            && a.Phase is not (AgentPhase.Held or AgentPhase.Frozen or AgentPhase.FlyUp or AgentPhase.GlideDown) && !a.Perched && !a.WindowClimbing
             && a.CursorPrank is CursorPrankStage.None or CursorPrankStage.GaveUp
             && !a.IsChasing && !a.Visiting && !a.WorkNapping && !a.HeadingHome && !a.WaitingByBowl && !a.RestingOnIcon
             && a.Activity is PetActivity.None or PetActivity.Napping

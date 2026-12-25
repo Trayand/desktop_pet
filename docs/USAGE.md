@@ -240,6 +240,22 @@ On the whole desktop there is nothing to fall from: a flyer only uses its flying
 
 This is covered by automated tests only and has not been seen on screen.
 
+### Climbing windows
+
+The **cat, gecko, monkey, red panda and snake** can climb the outside of a window. Other pets and custom skins do not. It follows the same switch as flying, Settings, Behavior, **Pets go up onto windows**: with it off no climb starts, and a pet in the middle of one lets go and falls.
+
+On Taskbar and windows only (never Whole desktop):
+
+- Now and then, instead of a walk, a climber standing on the floor walks to the side of an open window, climbs the outside of that side and steps onto the top corner. At most once every 4 minutes (not in the first minute), rarer on Calm.
+- It only tries when the bottom of the window is within a hop of the floor, no other window covers that side, and a wide enough piece of the top is visible at the corner. Maximized windows and the app's own windows are never climbed. No climb starts while a toy or prank is running, or when food, the house or a visit is calling.
+- If the window moves, closes or gets covered while the pet is climbing, or the corner is covered when it gets there, it lets go and falls.
+- A pet on a window top is still never offered a wall to climb. Climbing the edges of the screen works as before.
+- On the top it stays about 30 to 90 seconds, then glides down; it also comes down early when food, its house or the bowl calls it, or when the switch is turned off.
+- There is no art for the step onto the top yet, so it shows the ordinary climb animation.
+- A window dragged away during a climb is only noticed at the next refresh of the window list, so the pet may follow it a moment before letting go.
+
+This is covered by automated tests only and has not been seen on screen.
+
 ## Chase climbing
 
 When **Chase the cursor** is on, activity is not **Calm** and the cursor is above the pet (well above its head, on the same monitor), the pet may climb toward it instead of only walking along the floor. It either hops onto a low window top or walks to the nearest screen edge and climbs it up to the cursor's height, then lets go and drops. Honest limits:

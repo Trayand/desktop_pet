@@ -42,6 +42,7 @@ public sealed partial class PetAgent
         get
         {
             if (Phase == AgentPhase.FlyUp) return _flightSpot;
+            if (Phase == AgentPhase.WindowClimb) return _wc?.Spot; // ADR 0029: a climb claims its top spot too
             return _perch is { } s && _sim.SupportSurfaceId == s.WindowId
                 && Math.Abs(_sim.Cx - s.Cx) <= WindowRest.HoldTolPx && Math.Abs(_sim.FeetY - s.FeetY) <= WindowRest.HoldTolPx
                 ? s : null;

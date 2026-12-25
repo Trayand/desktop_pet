@@ -110,6 +110,7 @@ internal sealed partial class PetInstance
         _sim.SetWorld(_world);
         _agent.RevalidateWindowRest(); // whole desktop: a window that moved, closed or was covered ends a rest on its top
         _agent.RevalidateFlight(); // ADR 0023: the same for a flight towards a window
+        if (_agent.CanWindowClimb) { _agent.SetWindowEdges(WindowEdges.Compute(_facts)); _agent.RevalidateWindowClimb(); } // ADR 0029: window sides, only for climbers
         if (glideToFloor) GlideToFloor();
     }
 

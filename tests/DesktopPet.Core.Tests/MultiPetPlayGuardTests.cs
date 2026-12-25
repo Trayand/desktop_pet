@@ -59,6 +59,7 @@ public sealed class MultiPetPlayGuardTests
         {
             "Falling", "Resting", "Walking", "Running", "Jumping", "ClimbApproach", "Clinging", "Stunned", "Held", "Frozen", "Crouching",
             "FlyUp", "GlideDown", // ADR 0023 (flying)
+            "WindowClimb", // ADR 0029 (window climb)
         });
     }
 
