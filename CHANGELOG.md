@@ -4,6 +4,9 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+- Settings, Behavior: **Pets go up onto windows** (on by default; saved as `reachWindows`, a missing or unreadable value means on). Off stops flights, sends a pet resting on a window gliding down at its next choice, and turns a flight in progress into a glide; hops onto low window tops and the glide when you let go of a flyer are unchanged. Later window climbs follow the same switch (ADR 0026).
+
 ## [0.7.0] - 2026-12-19
 
 ### Added

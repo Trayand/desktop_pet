@@ -1200,7 +1200,7 @@ public sealed partial class PetAgent
         // ADR 0023: a perch ends when the pet is off its window top; when its time is up the pet glides down instead of choosing.
         if (_sim.State == MotionState.Grounded) _glideBlocked = false;
         if (_sim.SupportSurfaceId is null) _perch = null;
-        else if (forced is null && _perch is not null && _now >= _perchUntil)
+        else if (forced is null && _perch is not null && (_now >= _perchUntil || !ReachWindows))
         {
             if (BeginGlideDown()) return;
             _perch = null;

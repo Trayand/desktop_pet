@@ -1657,6 +1657,7 @@ public sealed partial class PetController : IDisposable
         }
         ApplyWorkWatch(s); // "React to how you work" (PetController.WorkWatch.cs): after Expressive, which gates it
         ApplyPetPlay(s); // "Pets play together" (PetController.PetPlay.cs): after Expressive, which gates it
+        _reachWindows = s.ReachWindows; // "Pets go up onto windows" (ADR 0026): live; every tick hands it to every pet (UpdatePetPlay)
 
         var pct = ScalePolicy.NormalizeUserPercent(s.PetScale);
         if (pct != _userScalePercent)
