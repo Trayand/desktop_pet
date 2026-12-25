@@ -153,7 +153,7 @@ public sealed partial class PetSimulation
     {
         if (State != MotionState.Grounded || Mode == MovementMode.FreeRoam) return false;
         State = MotionState.Airborne;
-        Vy = -_t.JumpImpulseArt * Scale;
+        Vy = -JumpImpulseArt * Scale;
         Vx = Math.Sign(dir) * _t.JumpVxArt * Scale;
         _bounces = 0;
         _jumpFlight = true;
@@ -162,15 +162,20 @@ public sealed partial class PetSimulation
         return true;
     }
 
+    /// <summary>ADR 0027: the species' jump height multiplier (SpeciesTraits.JumpHeight); 1 is the plain jump.</summary>
+    public double JumpHeightScale { get; set; } = 1;
+
+    private double JumpImpulseArt => JumpHeightScale == 1 ? _t.JumpImpulseArt : _t.JumpImpulseArt * Math.Sqrt(JumpHeightScale);
+
     /// <summary>Apex height of a standing jump in physical px (continuous model).</summary>
-    public double JumpHeightPx => _t.JumpImpulseArt * _t.JumpImpulseArt / (2 * _t.GravityArt) * Scale;
+    public double JumpHeightPx => JumpImpulseArt * JumpImpulseArt / (2 * _t.GravityArt) * Scale;
 
     /// <summary>Horizontal px travelled by a jump while the arc descends back through risePx above the takeoff
     /// height (JumpTravelPx(0) is the full-arc range); null when the rise is not finite, negative or above the apex.</summary>
     public double? JumpTravelPx(double risePx)
     {
         if (!double.IsFinite(risePx) || risePx < 0 || risePx > JumpHeightPx) return null;
-        var v0 = _t.JumpImpulseArt * Scale;
+        var v0 = JumpImpulseArt * Scale;
         var g = _t.GravityArt * Scale;
         var disc = Math.Max(0, v0 * v0 - 2 * g * risePx);
         var t = (v0 + Math.Sqrt(disc)) / g;

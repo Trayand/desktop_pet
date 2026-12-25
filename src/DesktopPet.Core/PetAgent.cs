@@ -510,6 +510,7 @@ public sealed partial class PetAgent
     {
         _selector.Traits = traits;
         _sim.SpeedScale = traits.Speed;
+        _sim.JumpHeightScale = double.IsFinite(traits.JumpHeight) && traits.JumpHeight > 0 ? traits.JumpHeight : 1;
     }
 
     /// <summary>D-10: scales Idle/Sit durations. Non-finite or non-positive input is ignored; clamped 0.25..4 (T-06-12).</summary>
