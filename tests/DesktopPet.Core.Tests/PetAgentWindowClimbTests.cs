@@ -20,10 +20,10 @@ public class PetAgentWindowClimbTests
     private static BehaviorPlan Walk(int dir) => new(Behavior.Walk, dir, 30, TimeSpan.FromSeconds(1));
 
     private static (PetAgent A, PetSimulation S) Climber(IReadOnlyList<WindowEdge>? edges = null, SurfaceSegment[]? tops = null,
-        HouseGuest species = HouseGuest.Cat, int seed = 3, double cx = 300, double feet = 1032)
+        HouseGuest species = HouseGuest.Cat, int seed = 3, double cx = 300, double feet = 1032, PxRect? area = null, double scale = 1)
     {
-        var world = TestLayouts.Wg(Area).WithSurfaces(tops ?? new[] { Top });
-        var (a, s) = PetAgentTests.Make(world, seed, cx, feet);
+        var world = TestLayouts.Wg(area ?? Area).WithSurfaces(tops ?? new[] { Top });
+        var (a, s) = PetAgentTests.Make(world, seed, cx, feet, scale);
         a.SetSpecies(SpeciesTraits.For(species, 12));
         a.WindowRestTakenByOthers = () => Array.Empty<WindowRestSpot>();
         a.PlanOverride = _ => Idle();
@@ -101,7 +101,8 @@ public class PetAgentWindowClimbTests
         s.SupportSurfaceId.ShouldBe(11);
         s.FeetY.ShouldBe(500);
         a.WindowClimbCount.ShouldBe(1);
-        a.Perched.ShouldBeFalse();
+        a.Perched.ShouldBeTrue(); // ADR 0029: it keeps a perch, so it keeps its claim and can be called down
+        a.PerchClaim.ShouldNotBeNull();
         a.SaveRequested.ShouldBeTrue();
         fromLeft.ShouldBeTrue();
         s.Cx.ShouldBeInRange(700, 760); // the left corner
@@ -186,7 +187,6 @@ public class PetAgentWindowClimbTests
     [Theory]
     [InlineData("switch off")]
     [InlineData("not allowed")]
-    [InlineData("settled")]
     [InlineData("not wired")]
     [InlineData("frozen")]
     [InlineData("house request")]
@@ -206,10 +206,6 @@ public class PetAgentWindowClimbTests
         {
             case "switch off": a.ReachWindows = false; break;
             case "not allowed": a.FlightsAllowed = false; break; // toys and pranks
-            case "settled":
-                a.SetSettled(true);
-                a.PlanOverride = _ => Idle(1);
-                break;
             case "not wired": a.WindowRestTakenByOthers = null; break;
             case "frozen": a.SetFrozen(true); break;
             case "house request":
@@ -272,9 +268,9 @@ public class PetAgentWindowClimbTests
             case "sides covered": edges = Edges(Win(12, new PxRect(500, 600, 1500, 900)), Win(11, Frame)); break;
             case "corner covered": tops = new[] { new SurfaceSegment(11, 900, 1100, 500) }; break;
             case "top too narrow": tops = new[] { new SurfaceSegment(11, 700, 780, 500) }; break;
-            case "maximized":
-                edges = Edges(Win(11, Area));
-                tops = new[] { new SurfaceSegment(11, 0, 1920, 0) };
+            case "maximized": // same window as the control test below, only its top is the screen edge
+                edges = Edges(Win(11, new PxRect(100, 0, 1800, 1032)));
+                tops = new[] { new SurfaceSegment(11, 100, 1800, 0) };
                 break;
             case "claimed by another pet": claims = () => new[] { new WindowRestSpot(11, 760, 500) }; break;
             case "no top piece": tops = Array.Empty<SurfaceSegment>(); break;
@@ -282,6 +278,24 @@ public class PetAgentWindowClimbTests
         }
         var (a, _) = Climber(edges, tops);
         if (claims is not null) a.WindowRestTakenByOthers = claims;
+        Climbs(a, 600).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_maximized_case_is_only_blocked_by_the_top_being_the_screen_edge()
+    {
+        // Control: the same wide window one pet-height lower is climbed, so the maximized case above fails for the top alone.
+        var (a, _) = Climber(Edges(Win(11, new PxRect(100, 70, 1800, 1032))), new[] { new SurfaceSegment(11, 100, 1800, 70) });
+        Climbs(a).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_settled_pet_never_climbs_but_the_same_pet_unsettled_does()
+    {
+        var (control, _) = Climber();
+        Climbs(control).ShouldBeTrue();
+        var (a, _) = Climber();
+        a.SetSettled(true);
         Climbs(a, 600).ShouldBeFalse();
     }
 
@@ -424,6 +438,93 @@ public class PetAgentWindowClimbTests
         e.RightClearBottom.ShouldBe(1000);
         e.X(WallSide.Left).ShouldBe(700);
         e.ClearBottom(WallSide.Right).ShouldBe(1000);
+    }
+
+    private static void Climbed(PetAgent a)
+    {
+        Climbs(a).ShouldBeTrue();
+        Until(a, () => a.Phase != AgentPhase.WindowClimb, 200).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_claim_is_kept_after_arrival_so_nobody_else_picks_the_same_spot()
+    {
+        var (a, _) = Climber();
+        Climbed(a);
+        a.Perched.ShouldBeTrue();
+        var claim = a.PerchClaim!.Value;
+        claim.WindowId.ShouldBe(11);
+        var (b, _) = Climber(species: HouseGuest.Monkey, seed: 4);
+        b.WindowRestTakenByOthers = () => new[] { claim };
+        Climbs(b, 600).ShouldBeFalse(); // the corner is taken
+        var (c, _) = Climber(species: HouseGuest.Monkey, seed: 4);
+        Climbs(c, 600).ShouldBeTrue(); // control: free corner
+    }
+
+    [Fact]
+    public void A_tall_climb_is_not_cut_short()
+    {
+        var tall = new PxRect(0, 0, 1920, 3000);
+        var (a, s) = Climber(Edges(Win(11, new PxRect(700, 600, 1300, 2968))), new[] { new SurfaceSegment(11, 700, 1300, 600) },
+            feet: 3000, area: tall);
+        Climbs(a).ShouldBeTrue();
+        Until(a, () => a.Phase != AgentPhase.WindowClimb, 300).ShouldBeTrue();
+        s.SupportSurfaceId.ShouldBe(11); // 2400 px at 60 art px/s is 40 s of climbing alone
+        s.FeetY.ShouldBe(600);
+    }
+
+    [Fact]
+    public void A_small_pet_climbs_and_stands_on_the_top_too()
+    {
+        var (a, s) = Climber(Edges(Win(11, new PxRect(700, 500, 1300, 1010))), species: HouseGuest.Gecko, scale: 0.5, cx: 550); // the walk limit scales with the pet
+        Climbed(a);
+        s.SupportSurfaceId.ShouldBe(11);
+        s.FeetY.ShouldBe(500);
+        a.WindowClimbCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_climbed_pet_glides_down_at_the_end_of_its_perch_and_lands_on_the_floor()
+    {
+        var (a, s) = Climber();
+        Climbed(a);
+        Until(a, () => a.Phase == AgentPhase.GlideDown, PetAgent.PerchMaxSeconds + 10).ShouldBeTrue();
+        Until(a, () => s.State == MotionState.Grounded, 30).ShouldBeTrue();
+        s.FeetY.ShouldBe(1032);
+        a.Perched.ShouldBeFalse();
+        a.PerchClaim.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_food_request_brings_a_climbed_pet_down()
+    {
+        var (a, s) = Climber();
+        Climbed(a);
+        a.AnswersFood = true;
+        a.SetFood(new PropTarget(100, 500, 99));
+        Until(a, () => a.Phase == AgentPhase.GlideDown, 5).ShouldBeTrue();
+        Until(a, () => s.State == MotionState.Grounded, 30).ShouldBeTrue();
+        s.SupportSurfaceId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_house_request_brings_a_climbed_pet_down()
+    {
+        var (a, s) = Climber();
+        Climbed(a);
+        a.RequestHome(TimeSpan.FromSeconds(30), run: false);
+        Until(a, () => a.Phase == AgentPhase.GlideDown, 5).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Switching_the_setting_off_brings_a_climbed_pet_down_at_its_next_choice()
+    {
+        var (a, s) = Climber();
+        Climbed(a);
+        a.ReachWindows = false;
+        Until(a, () => a.Phase == AgentPhase.GlideDown, 12).ShouldBeTrue();
+        Until(a, () => s.State == MotionState.Grounded, 30).ShouldBeTrue();
+        s.SupportSurfaceId.ShouldBeNull();
     }
 
     private static WindowFacts WindowFacts_Tool(long id) =>

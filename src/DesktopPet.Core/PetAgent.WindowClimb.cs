@@ -10,7 +10,7 @@ namespace DesktopPet.Core;
 public sealed partial class PetAgent
 {
     public const double WindowClimbChance = 0.25, WindowClimbGapSeconds = 240, FirstWindowClimbDelaySeconds = 60;
-    public const double WindowClimbSpeedArt = 60, WindowTopStepSpeedArt = 45, WindowClimbStageMaxSeconds = 40;
+    public const double WindowClimbSpeedArt = 60, WindowTopStepSpeedArt = 45, WindowClimbStageCapSeconds = 300;
 
     /// <summary>A top less than this (art px) above the floor is left to the hop.</summary>
     public const double WindowClimbMinRiseArt = 48;
@@ -61,7 +61,7 @@ public sealed partial class PetAgent
             return true;
         }
         _wcStage = WindowClimbStage.Approach;
-        _wcEnd = _now + WindowClimbStageMaxSeconds;
+        _wcEnd = _now + StageSeconds(plan.ClimbCx, _sim.FeetY, BehaviorSelector.WalkSpeedArt);
         _facingLeft = plan.Dir < 0;
         _sim.SetWalkIntent(plan.Dir * BehaviorSelector.WalkSpeedArt);
         Phase = AgentPhase.WindowClimb;
@@ -133,7 +133,7 @@ public sealed partial class PetAgent
         _sim.SetWalkIntent(0);
         if (!_sim.BeginFlight(p.ClimbCx, p.TopY, WindowClimbSpeedArt)) { AbortWindowClimb(); return; }
         _wcStage = WindowClimbStage.Up;
-        _wcEnd = _now + WindowClimbStageMaxSeconds;
+        _wcEnd = _now + StageSeconds(p.ClimbCx, p.TopY, WindowClimbSpeedArt);
         _facingLeft = p.Side == WallSide.Right; // faces the wall
         Phase = AgentPhase.WindowClimb;
         SetAnim("climb");
@@ -159,24 +159,32 @@ public sealed partial class PetAgent
                 if ((r.Events & SimEvents.FlightArrived) == 0 || !WindowClimbHolds(p)) { AbortWindowClimb(); return; } // corner covered: drop
                 if (!_sim.BeginFlight(p.Spot.Cx, p.Spot.FeetY, WindowTopStepSpeedArt)) { AbortWindowClimb(); return; }
                 _wcStage = WindowClimbStage.Step;
-                _wcEnd = _now + WindowClimbStageMaxSeconds;
+                _wcEnd = _now + StageSeconds(p.Spot.Cx, p.Spot.FeetY, WindowTopStepSpeedArt);
                 _facingLeft = p.Side == WallSide.Right;
                 SetAnim("climb_top");
                 return;
             case WindowClimbStage.Step:
                 if (_sim.State == MotionState.Flying) return;
-                if (_sim.State == MotionState.Grounded && _sim.SupportSurfaceId == p.Id) { FinishWindowClimb(); return; }
+                if (_sim.State == MotionState.Grounded && _sim.SupportSurfaceId == p.Id) { FinishWindowClimb(p); return; }
                 AbortWindowClimb();
                 return;
         }
     }
 
-    private void FinishWindowClimb()
+    /// <summary>Time allowed for one stage: the straight-line trip at its speed, times 1.5, plus 5 s, never more than the cap (nothing can hang).</summary>
+    private double StageSeconds(double goalCx, double goalFeetY, double speedArt)
+    {
+        var dist = Math.Sqrt((goalCx - _sim.Cx) * (goalCx - _sim.Cx) + (goalFeetY - _sim.FeetY) * (goalFeetY - _sim.FeetY));
+        var speed = speedArt * _sim.SpeedScale * _sim.Scale;
+        return speed > 0 ? Math.Min(WindowClimbStageCapSeconds, dist / speed * 1.5 + 5) : WindowClimbStageCapSeconds;
+    }
+
+    /// <summary>On the top: the pet keeps its claim and a perch end time like a flyer, so it comes down at its next choice, on a request or when the switch goes off.</summary>
+    private void FinishWindowClimb(WindowClimbPlan p)
     {
         _wc = null;
         WindowClimbCount++;
-        _save = true;
-        EnterOrdinaryRest();
+        BeginPerch(p.Spot);
     }
 
     /// <summary>Lets go: the pet stands where it is (on a floor) or falls normally.</summary>

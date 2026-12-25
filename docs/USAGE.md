@@ -249,7 +249,9 @@ On Taskbar and windows only (never Whole desktop):
 - It only tries when the bottom of the window is within a hop of the floor, no other window covers that side, and a wide enough piece of the top is visible at the corner. Maximized windows and the app's own windows are never climbed. No climb starts while a toy or prank is running, or when food, the house or a visit is calling.
 - If the window moves, closes or gets covered while the pet is climbing, or the corner is covered when it gets there, it lets go and falls.
 - A pet on a window top is still never offered a wall to climb. Climbing the edges of the screen works as before.
+- On the top it stays about 30 to 90 seconds, then glides down; it also comes down early when food, its house or the bowl calls it, or when the switch is turned off.
 - There is no art for the step onto the top yet, so it shows the ordinary climb animation.
+- A window dragged away during a climb is only noticed at the next refresh of the window list, so the pet may follow it a moment before letting go.
 
 This is covered by automated tests only and has not been seen on screen.
 
