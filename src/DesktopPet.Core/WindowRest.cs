@@ -76,6 +76,48 @@ public static class WindowRest
         return null;
     }
 
+    /// <summary>
+    /// ADR 0028: the spot on one given window's visible top nearest to (<paramref name="wantCx"/>, <paramref name="wantFeetY"/>),
+    /// under the same rules as <see cref="Pick"/> (piece wide enough, whole sprite inside the pet's own work area, at least
+    /// <paramref name="minRisePx"/> above the feet, at most <see cref="MaxDistanceArt"/> away, no overlap with another pet's claim),
+    /// with x moved inside the piece. Draws no random number. Null when the window's top cannot hold the pet there.
+    /// </summary>
+    public static WindowRestSpot? Fit(IReadOnlyList<SurfaceSegment> tops, WorldGeometry world, long windowId, double wantCx,
+        double wantFeetY, double cx, double feetY, int sizePx, int bodyWidthPx, double scale,
+        IEnumerable<WindowRestSpot>? claimedByOthers, double minRisePx)
+    {
+        if (!double.IsFinite(wantCx) || !double.IsFinite(wantFeetY) || !double.IsFinite(cx) || !double.IsFinite(feetY)
+            || !double.IsFinite(scale) || scale <= 0) return null;
+        if (FreeRoam.AreaFor(world, cx, feetY, sizePx) is not { } area) return null;
+        var bounds = FreeRoam.BoundsIn(area, sizePx);
+        var halfBody = bodyWidthPx / 2.0 + EdgeMarginArt * scale;
+        var minTop = Math.Max(MinTopArt * scale, 2 * halfBody);
+        var claims = claimedByOthers?.ToList() ?? new List<WindowRestSpot>();
+        WindowRestSpot? best = null;
+        var bestDistance = double.MaxValue;
+        foreach (var s in tops)
+        {
+            if (s.Id != windowId || Math.Abs(s.Y - wantFeetY) > HoldTolPx || s.X1 - s.X0 < minTop) continue;
+            double y = s.Y;
+            if (y < bounds.MinFeetY || y > bounds.MaxFeetY || feetY - y < minRisePx) continue;
+            var lo = Math.Max(s.X0 + halfBody, bounds.MinCx);
+            var hi = Math.Min(s.X1 - halfBody, bounds.MaxCx);
+            if (hi < lo) continue;
+            if (FreeRoam.AreaFor(world, (lo + hi) / 2, y, sizePx) != area) continue;
+            var x = Math.Clamp(wantCx, lo, hi);
+            var dx = x - cx;
+            var dy = y - feetY;
+            if (Math.Sqrt(dx * dx + dy * dy) > MaxDistanceArt * scale) continue;
+            var spot = new WindowRestSpot(s.Id, x, y);
+            if (claims.Any(o => Overlaps(o, spot, sizePx))) continue;
+            var distance = Math.Abs(x - wantCx);
+            if (distance >= bestDistance) continue;
+            bestDistance = distance;
+            best = spot;
+        }
+        return best;
+    }
+
     /// <summary>True when two pets standing on these spots would overlap (one sprite size apart or less on both axes).</summary>
     public static bool Overlaps(WindowRestSpot a, WindowRestSpot b, int sizePx) =>
         Math.Abs(a.Cx - b.Cx) < sizePx && Math.Abs(a.FeetY - b.FeetY) < sizePx;

@@ -22,6 +22,7 @@ public sealed partial class PetAgent
     private string _visitGlance = "idle";
     private bool _visitPending;
     private bool _visitSitting;
+    private bool _visitFlying; // ADR 0028: flying up to the window top to peek from there
     private double _visitGlanceAt;
     private double _visitGlanceEnd;
     private bool _workNap;
@@ -29,7 +30,7 @@ public sealed partial class PetAgent
     private double _nextClipSeconds;
 
     /// <summary>True from the request until the visit's sit ends (walking there, hopping there, or sitting).</summary>
-    public bool Visiting => _visitSpot is not null || _visitPending || _visitSitting;
+    public bool Visiting => _visitSpot is not null || _visitPending || _visitSitting || _visitFlying;
 
     /// <summary>True while the pet sits at its visit spot.</summary>
     public bool AtVisit => _visitSitting && Phase == AgentPhase.Resting;
@@ -44,12 +45,16 @@ public sealed partial class PetAgent
     /// </summary>
     public bool RequestVisit(PropTarget spot, TimeSpan sit, int face, string glanceAnim)
     {
-        if (Finite(spot) is not { } s || !CanPlay() || !CanReachProp(s)) return false;
-        _visitSpot = s;
-        _visitRequestEnds = _now + VisitRequestSeconds;
+        if (Finite(spot) is not { } s || !CanPlay()) return false;
+        var reach = CanReachProp(s);
+        // ADR 0028: a flyer that cannot hop onto the window's top flies up to it instead.
+        if (!reach && !CanFlyToPeek(s)) return false;
         _visitSitSeconds = Math.Clamp(double.IsFinite(sit.TotalSeconds) ? sit.TotalSeconds : 0, VisitSitMinSeconds, VisitSitMaxSeconds);
         _visitFace = Math.Sign(face);
         _visitGlance = ActionNames.IsAction(glanceAnim) ? glanceAnim : "idle";
+        if (!reach) return BeginVisitFlight(s);
+        _visitSpot = s;
+        _visitRequestEnds = _now + VisitRequestSeconds;
         TryVisit();
         return true;
     }
@@ -59,7 +64,11 @@ public sealed partial class PetAgent
     {
         var sitting = AtVisit;
         ClearVisit();
-        if (sitting && !_frozen) _restEnd = _now;
+        if (sitting && !_frozen)
+        {
+            _restEnd = _now;
+            if (_perch is not null) _perchUntil = _now; // a peeking flyer glides down now
+        }
     }
 
     /// <summary>Reading mode: a nap right where the pet rests (the ordinary sleep pose), for 10 s..10 min. Calm resting only.</summary>
@@ -102,6 +111,7 @@ public sealed partial class PetAgent
         _visitSpot = null;
         _visitPending = false;
         _visitSitting = false;
+        _visitFlying = false;
     }
 
     /// <summary>Called every tick while a request is open: start the walk, or a hop toward the spot's surface.</summary>
@@ -195,6 +205,7 @@ public sealed partial class PetAgent
     {
         _visitPending = false;
         _visitSitting = false;
+        _visitFlying = false; // a flight only reaches StartNext when it failed
         _workNap = false;
         if (!keepRequest) _visitSpot = null;
     }

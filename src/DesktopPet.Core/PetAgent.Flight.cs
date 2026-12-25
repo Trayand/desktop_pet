@@ -87,18 +87,65 @@ public sealed partial class PetAgent
             case MotionState.Flying:
                 if (_now < _flightEnd && ReachWindows) return;
                 _flightSpot = null; // ADR 0026: switched off in flight (or timed out): glide down from where it is
+                _visitFlying = false;
                 _sim.EndFlight();
                 EnterFalling();
                 return;
             case MotionState.Grounded:
-                if (_flightSpot is { } s && _sim.SupportSurfaceId == s.WindowId) BeginPerch(s);
+                if (_flightSpot is { } s && _sim.SupportSurfaceId == s.WindowId)
+                {
+                    if (_visitFlying) BeginVisitPerch(s);
+                    else BeginPerch(s);
+                }
                 else StartNext();
                 return;
             case MotionState.Airborne:
+                _visitFlying = false;
                 if ((r.Events & SimEvents.HitWall) != 0) _glideBlocked = true; // left the work areas: an ordinary fall
                 EnterFalling();
                 return;
         }
+    }
+
+    /// <summary>
+    /// ADR 0028: true when this flyer, standing on a floor, could fly to the peek spot on a window's top: the switch is on and the
+    /// spot passes the window-rest rules (<see cref="WindowRest.Fit"/>). Draws no random number.
+    /// </summary>
+    private bool CanFlyToPeek(PropTarget spot) => PeekFlightSpot(spot) is not null;
+
+    private WindowRestSpot? PeekFlightSpot(PropTarget spot)
+    {
+        if (!CanFly || FreeRoaming || !FlightsAllowed || !ReachWindows || _settled || _restOnly || _frozen) return null;
+        if (spot.SurfaceId is not { } window || _sim.State != MotionState.Grounded || _sim.SupportSurfaceId is not null) return null;
+        if (WindowRestTakenByOthers is not { } others) return null;
+        return WindowRest.Fit(_sim.World.Surfaces, _sim.World, window, spot.Cx, spot.FeetY, _sim.Cx, _sim.FeetY, _sim.SizePx,
+            _sim.BodyWidthPx, _sim.Scale, others(), MinFlyRiseArt * _sim.Scale);
+    }
+
+    /// <summary>Starts the peek flight (a flight that ends in the visit sit instead of an ordinary perch rest).</summary>
+    private bool BeginVisitFlight(PropTarget target)
+    {
+        if (PeekFlightSpot(target) is not { } spot) return false;
+        _sim.SetWalkIntent(0);
+        if (!_sim.BeginFlight(spot.Cx, spot.FeetY, FlyUpSpeedArt)) return false;
+        _flightSpot = spot;
+        _flightEnd = _now + FlightMaxSeconds;
+        _visitFlying = true;
+        Phase = AgentPhase.FlyUp;
+        SetAnim("fly");
+        FaceFlightGoal(spot.Cx);
+        return true;
+    }
+
+    /// <summary>Arrived on the window top for a peek: perch for exactly the visit's sit, then the ordinary glide-down.</summary>
+    private void BeginVisitPerch(WindowRestSpot spot)
+    {
+        _visitFlying = false;
+        _flightSpot = null;
+        _perch = spot;
+        _perchUntil = _now + _visitSitSeconds;
+        PerchCount++;
+        ArriveAtVisit();
     }
 
     private void BeginPerch(WindowRestSpot spot)
@@ -234,6 +281,7 @@ public sealed partial class PetAgent
             FaceFlightGoal(moved.Cx);
             return;
         }
+        _visitFlying = false;
         _sim.EndFlight();
         EnterFalling();
     }

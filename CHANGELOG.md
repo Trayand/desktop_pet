@@ -8,6 +8,10 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 - Settings, Behavior: **Pets go up onto windows** (on by default; saved as `reachWindows`, a missing or unreadable value means on). Off stops flights, sends a pet resting on a window gliding down at its next choice, and turns a flight in progress into a glide; hops onto low window tops and the glide when you let go of a flyer are unchanged. Later window climbs follow the same switch (ADR 0026).
 - **Climbing windows:** the cat, gecko, monkey, red panda and snake now and then walk to the side of an open window, climb the outside of it and step onto its top, and let go and fall if the window moves, closes or gets covered. Follows the **Pets go up onto windows** switch; Taskbar and windows only; not seen on screen yet (ADR 0029).
 
+### Changed
+- The rabbit, frog and fox jump higher than other pets (about 1.6, 1.8 and 1.4 times), so they can hop onto window tops the others cannot reach. Every other pet jumps exactly as before (ADR 0027). These heights have not been seen on screen yet.
+- Flying pets fly up to the top of the window you are working in to watch you: when a hop cannot reach its top edge, the owl, baby dragon, duck or goose flies up, sits on the edge for the peek and glides down afterwards. Off with **Pets go up onto windows**; then, or if the spot fails, the pet looks up from below as before (ADR 0028).
+
 ## [0.7.0] - 2026-12-19
 
 ### Added
