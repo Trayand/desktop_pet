@@ -179,9 +179,9 @@ public class JumpAnticipationTests
     public void AgentPhase_set_is_closed_and_new_phases_are_appended()
     {
         var values = Enum.GetValues<AgentPhase>();
-        values.Length.ShouldBe(13); // ADR 0023 appended FlyUp and GlideDown
+        values.Length.ShouldBe(14); // ADR 0023 appended FlyUp and GlideDown, ADR 0029 WindowClimb
         ((int)AgentPhase.Crouching).ShouldBe(10);
-        values[^1].ShouldBe(AgentPhase.GlideDown);
+        values[^1].ShouldBe(AgentPhase.WindowClimb);
         ((int)AgentPhase.Frozen).ShouldBe(9);
     }
 }
