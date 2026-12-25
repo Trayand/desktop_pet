@@ -82,6 +82,8 @@
               <CheckBox x:Name="PetPlayCheck" Content="Pets play together" AutomationProperties.Name="Pets play together" />
               <TextBlock Text="With two or more pets out they play tag, play-fight, groom each other, nap side by side and share the bowl. On Calm only the gentle ones." TextWrapping="Wrap" Opacity="0.7" />
             </StackPanel>
+            <CheckBox x:Name="ReachWindowsCheck" Content="Pets go up onto windows" AutomationProperties.Name="Pets go up onto windows" />
+            <TextBlock Text="Winged pets fly up to the top of an open window and glide back down. Off keeps every pet on the taskbar and on low window tops it can hop onto." TextWrapping="Wrap" Opacity="0.7" />
 
           </StackPanel>
         </ScrollViewer>

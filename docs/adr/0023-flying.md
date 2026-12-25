@@ -1,6 +1,6 @@
 # ADR 0023: Flying
 
-Status: accepted (0.7.0, issue #35)
+Status: accepted (0.7.0, issue #35). Section 1 "No new setting" is superseded by [ADR 0026](0026-reach-windows-switch.md) (0.8.0).
 
 ## Context
 In Taskbar and windows mode a pet reaches a window top only by a hop (`ReachPlanner`, at most 0.85 of a jump's height), so most open windows are out of reach. The owner approved "build flying first" for the four pets with wings: the owl, the baby dragon, the duck and the goose. They should fly up to the top edge of an open window, rest or play there, and glide back down. The other twenty pets stay as they are. Nothing may fly while pets are hidden or paused or a full-screen app is up, and Calm activity, near-zero idle CPU and the safety rules must still hold.
@@ -18,7 +18,7 @@ What exists:
 ### 1. Who flies
 - `SpeciesTraits` gets `double Fly = 0`. Owl 1.0, Dragon 1.0, Duck 0.7, Goose 0.7. Every other species, `Neutral` and `Other` (custom skins) keep 0. A pet can fly when `Traits.Fly > 0` (`PetAgent.CanFly`).
 - Custom skins never fly, even when their manifest has a `fly` strip. There is no manifest flag (left out, see below).
-- No new setting. Flying is part of these species' habits, like climbing.
+- ~~No new setting.~~ Superseded by [ADR 0026](0026-reach-windows-switch.md): Settings, Behavior, **Pets go up onto windows** (on by default) turns flying off and on. Flying is otherwise part of these species' habits, like climbing.
 
 ### 2. Simulation: one goal-directed flight state
 New in `PetSimulation` (new file `PetSimulation.Flight.cs`, Platform mode only):

@@ -30,6 +30,9 @@ public sealed partial class PetAgent
     /// <summary>False while the pets are busy with toys or a prank: no flight starts then (set by the controller every tick).</summary>
     public bool FlightsAllowed { get; set; } = true;
 
+    /// <summary>ADR 0026, the "Pets go up onto windows" setting (set by the controller every tick). Off: no flight starts, a perched pet glides down at its next choice and a flight in progress turns into a glide. Slice 5 (window climbs) checks it too.</summary>
+    public bool ReachWindows { get; set; } = true;
+
     /// <summary>True from a landing on a window top (after a flight) until the pet is back on a floor or handled.</summary>
     public bool Perched => _perch is not null;
 
@@ -51,7 +54,7 @@ public sealed partial class PetAgent
     /// <summary>Rolls a flight for a walk. Draws nothing from the random source unless the pet could fly right now.</summary>
     private bool TryBeginFlight()
     {
-        if (!CanFly || FreeRoaming || !FlightsAllowed || _settled || _restOnly || _frozen) return false;
+        if (!CanFly || FreeRoaming || !FlightsAllowed || !ReachWindows || _settled || _restOnly || _frozen) return false;
         if (_sim.State != MotionState.Grounded || _sim.SupportSurfaceId is not null || _now < _nextFlightAt) return false;
         if (Activity != PetActivity.None || _homeNapSeconds > 0 || (AnswersFood && _food is not null) || _bowlSpot is not null
             || _visitSpot is not null || InCursorPrank || _toyStage != ToyPlayStage.None) return false;
@@ -81,7 +84,8 @@ public sealed partial class PetAgent
         switch (_sim.State)
         {
             case MotionState.Flying:
-                if (_now < _flightEnd) return;
+                if (_now < _flightEnd && ReachWindows) return;
+                _flightSpot = null; // ADR 0026: switched off in flight (or timed out): glide down from where it is
                 _sim.EndFlight();
                 EnterFalling();
                 return;

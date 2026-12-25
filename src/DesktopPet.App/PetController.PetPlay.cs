@@ -21,6 +21,7 @@ public sealed partial class PetController
     private PetPlaySession? _playSession;
     private bool _playOn = true;
     private bool _playSuppressed;
+    private bool _reachWindows = true; // ADR 0026: the "Pets go up onto windows" switch
 
     private static readonly TimeSpan s_playEmote = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan s_playMood = TimeSpan.FromSeconds(8);
@@ -89,6 +90,7 @@ public sealed partial class PetController
     private void UpdatePetPlay(TimeSpan now)
     {
         foreach (var p in _pets) p.Agent.FlightsAllowed = !ToysActive && !_prankInfo.NeedsFastTicks; // ADR 0023
+        foreach (var p in _pets) p.Agent.ReachWindows = _reachWindows; // ADR 0026
         // Toys own the pets while one is out (0.3.0 plan): pet-to-pet play stands aside and resumes when they are put away.
         if (ToysActive != _playSuppressed) PetPlaySuppressed = ToysActive;
         if (_playSession is { } s)
