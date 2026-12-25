@@ -4,6 +4,8 @@ All notable changes to Desktop Pet are recorded here. Format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
 ### Added
 - Settings, Behavior: **Pets go up onto windows** (on by default; saved as `reachWindows`, a missing or unreadable value means on). Off stops flights, sends a pet resting on a window gliding down at its next choice, and turns a flight in progress into a glide; hops onto low window tops and the glide when you let go of a flyer are unchanged. Later window climbs follow the same switch (ADR 0026).
 - **Climbing windows:** the cat, gecko, monkey, red panda and snake now and then walk to the side of an open window, climb the outside of it and step onto its top, and let go and fall if the window moves, closes or gets covered. Follows the **Pets go up onto windows** switch; Taskbar and windows only; not seen on screen yet (ADR 0029).
